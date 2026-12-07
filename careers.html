@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://images.unsplash.com https://www.transparenttextures.com https://play.google.com https://res.cloudinary.com https://oborglvlgafnglzqczot.supabase.co; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://elegets-chatbot1.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Careers at Elegets Electronics | Join Our Team</title>
     <meta name="description" content="Explore exciting career opportunities at Elegets Electronics. Join our team of innovators in electronics technology.">
@@ -361,6 +364,19 @@
             // **MODIFICATION: Job data is now an empty array to show the "no openings" message.**
             const jobData = [];
 
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            };
+            const safeUrl = (url) => {
+                if (!url) return '#';
+                try {
+                    const parsed = new URL(url, window.location.origin);
+                    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '#';
+                } catch { return '#'; }
+            };
+
             const renderJobs = (filter = 'all') => {
                 jobsList.innerHTML = '';
                 const filteredJobs = filter === 'all' ? jobData : jobData.filter(job => job.category === filter);
@@ -370,7 +386,7 @@
                         <div class="no-jobs fade-in visible">
                             <i class="fas fa-search"></i>
                             <h3>No Openings for this Category</h3>
-                            <p>We don't have any ${filter === 'all' ? '' : `<strong>${filter}</strong>`} positions available right now. Please check back later or view all open positions.</p>
+                            <p>We don't have any ${filter === 'all' ? '' : `<strong>${escapeHtml(filter)}</strong>`} positions available right now. Please check back later or view all open positions.</p>
                             <a href="#" class="hero-cta" data-filter="all">View All Jobs</a>
                         </div>`;
                 } else {
@@ -381,16 +397,16 @@
                         jobCard.innerHTML = `
                             <div class="job-card-header">
                                 <div>
-                                    <h3 class="job-title">${job.title}</h3>
+                                    <h3 class="job-title">${escapeHtml(job.title)}</h3>
                                     <div class="job-meta">
-                                        <span class="job-meta-item"><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
-                                        <span class="job-meta-item"><i class="fas fa-briefcase"></i> ${job.category}</span>
+                                        <span class="job-meta-item"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(job.location)}</span>
+                                        <span class="job-meta-item"><i class="fas fa-briefcase"></i> ${escapeHtml(job.category)}</span>
                                     </div>
                                 </div>
-                                <span class="job-type">${job.type}</span>
+                                <span class="job-type">${escapeHtml(job.type)}</span>
                             </div>
                             <div class="job-card-footer">
-                                <a href="${job.applyLink}" class="hero-cta">Apply Now</a>
+                                <a href="${escapeHtml(safeUrl(job.applyLink))}" class="hero-cta">Apply Now</a>
                             </div>`;
                         jobsList.appendChild(jobCard);
                     });

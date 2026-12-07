@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://images.unsplash.com https://www.transparenttextures.com https://play.google.com https://res.cloudinary.com https://oborglvlgafnglzqczot.supabase.co; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://elegets-chatbot1.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us | Elegets Electronics</title>
     <meta name="description" content="Learn about Elegets Electronics - our journey from components seller to a full-fledged electronics innovator and manufacturer.">
@@ -734,14 +737,34 @@
                     return;
                 }
                 
+                const escapeHtml = (str) => {
+                    const div = document.createElement('div');
+                    div.textContent = str ?? '';
+                    return div.innerHTML;
+                };
+                const safeUrl = (url) => {
+                    if (!url) return '';
+                    try {
+                        const parsed = new URL(url, window.location.origin);
+                        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+                    } catch { return ''; }
+                };
+
                 teamGrid.innerHTML = employees.map((employee) => {
                     const placeholderImg = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                    const profilePic = employee.profile_pic_url || placeholderImg;
+                    const profilePic = safeUrl(employee.profile_pic_url) || placeholderImg;
+                    const safeName = escapeHtml(employee.full_name);
+                    const safePos = escapeHtml(employee.position);
+                    const safeDept = escapeHtml(employee.department);
+                    const safeEmail = escapeHtml(employee.email || 'Not Available');
+                    const liUrl = safeUrl(employee.linkedin_url);
+                    const ghUrl = safeUrl(employee.github_url);
+                    const igUrl = safeUrl(employee.instagram_url);
 
                     const socialLinksHTML = `
-                        ${employee.linkedin_url ? `<a href="${employee.linkedin_url}" target="_blank" title="LinkedIn" aria-label="${employee.full_name}'s LinkedIn"><i class="fab fa-linkedin-in"></i></a>` : ''}
-                        ${employee.github_url ? `<a href="${employee.github_url}" target="_blank" title="GitHub" aria-label="${employee.full_name}'s GitHub"><i class="fab fa-github"></i></a>` : ''}
-                        ${employee.instagram_url ? `<a href="${employee.instagram_url}" target="_blank" title="Instagram" aria-label="${employee.full_name}'s Instagram"><i class="fab fa-instagram"></i></a>` : ''}
+                        ${liUrl ? `<a href="${escapeHtml(liUrl)}" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="${safeName}'s LinkedIn"><i class="fab fa-linkedin-in"></i></a>` : ''}
+                        ${ghUrl ? `<a href="${escapeHtml(ghUrl)}" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="${safeName}'s GitHub"><i class="fab fa-github"></i></a>` : ''}
+                        ${igUrl ? `<a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="${safeName}'s Instagram"><i class="fab fa-instagram"></i></a>` : ''}
                     `.trim();
 
                     const hireDate = employee.hire_date ? new Date(employee.hire_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) : 'N/A';
@@ -749,16 +772,16 @@
                     return `
                         <div class="team-card">
                             <div class="team-card-header">
-                                <img src="${profilePic}" alt="Profile picture of ${employee.full_name}" class="profile-pic" loading="lazy">
-                                <h3>${employee.full_name}</h3>
-                                <p class="position">${employee.position}</p>
-                                ${employee.department ? `<span class="department-badge">${employee.department}</span>` : ''}
+                                <img src="${escapeHtml(profilePic)}" alt="Profile picture of ${safeName}" class="profile-pic" loading="lazy">
+                                <h3>${safeName}</h3>
+                                <p class="position">${safePos}</p>
+                                ${safeDept ? `<span class="department-badge">${safeDept}</span>` : ''}
                             </div>
                             
                             <ul class="team-details">
                                 <li>
                                     <i class="fas fa-envelope fa-fw"></i>
-                                    <span>${employee.email || 'Not Available'}</span>
+                                    <span>${safeEmail}</span>
                                 </li>
                                 <li>
                                     <i class="fas fa-calendar-alt fa-fw"></i>

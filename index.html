@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://images.unsplash.com https://www.transparenttextures.com https://play.google.com https://res.cloudinary.com https://oborglvlgafnglzqczot.supabase.co; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://elegets-chatbot1.vercel.app; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elegets Electronics | Next-Gen Electronic Solutions</title>
     <meta name="description" content="Elegets Electronics - Innovating the future of electronics with cutting-edge solutions for IoT, embedded systems, and smart technology.">
@@ -11,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <style>
         :root {
             --primary: #0D253F;
@@ -1230,7 +1234,8 @@
                 contentDiv.className = 'content';
                 
                 if (isMarkdown && window.marked) {
-                    contentDiv.innerHTML = marked.parse(text);
+                    const rawHtml = marked.parse(text);
+                    contentDiv.innerHTML = window.DOMPurify ? DOMPurify.sanitize(rawHtml) : rawHtml;
                 } else {
                     contentDiv.innerText = text;
                 }

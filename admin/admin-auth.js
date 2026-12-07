@@ -14,7 +14,8 @@
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const ALLOWED_ADMIN_EMAILS = [
         'contact.elegets@gmail.com',
-        'internships.elegets@gmail.com'
+        'internships.elegets@gmail.com',
+        'pavankumarmadeti143@gmail.com'
     ].map(e => e.toLowerCase());
     const isLoginPage = /(?:^|\/)login\.html(?:$|\?)/i.test(window.location.pathname);
 
@@ -32,7 +33,7 @@
     }
 
     const auth = firebase.auth();
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => { });
 
     const getSessionTimestamp = () => {
         const raw = localStorage.getItem(SESSION_KEY);
@@ -120,14 +121,14 @@
 
         if (!isAuthorizedAdmin(user)) {
             clearLoginSession();
-            try { await auth.signOut(); } catch (_) {}
+            try { await auth.signOut(); } catch (_) { }
             redirectToLogin('unauthorized');
             return;
         }
 
         if (!isWithinSevenDays()) {
             clearLoginSession();
-            try { await auth.signOut(); } catch (_) {}
+            try { await auth.signOut(); } catch (_) { }
             redirectToLogin('session_expired');
             return;
         }
