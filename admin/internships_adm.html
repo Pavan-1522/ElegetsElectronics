@@ -3,551 +3,890 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Internship Management | Elegets Electronics</title>
-    <meta name="description" content="Add, edit, or remove internship opportunities at Elegets Electronics.">
+    <title>Internship &amp; Candidates Admin | Elegets Electronics</title>
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="admin-auth.js"></script>
     <style>
         :root {
-            --primary: #0D253F; /* Deeper, more professional blue */
+            --primary: #0D253F;
             --primary-light: #2A4A6E;
             --primary-dark: #071729;
-            --secondary: #01B4E4; /* Vibrant cyan accent */
+            --secondary: #01B4E4;
             --secondary-light: #e0f7fa;
-            --accent: #F4A261; /* A warm, inviting accent */
-            --dark: #121212; /* True dark for high contrast */
+            --accent: #F4A261;
+            --dark: #121212;
             --light: #F8F9FA;
             --light-gray: #f1f3f5;
             --medium-gray: #dee2e6;
             --gray: #6c757d;
             --white: #ffffff;
             --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
             --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.1);
-            --transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
             --border-radius: 12px;
-            --border-radius-lg: 20px;
             --font-primary: 'Montserrat', sans-serif;
             --font-secondary: 'Poppins', sans-serif;
-        }
-
-        * {
-            margin: 0; padding: 0; box-sizing: border-box;
         }
 
         body {
             font-family: var(--font-secondary);
             background-color: var(--light-gray);
             color: var(--dark);
-            overflow-x: hidden;
-            line-height: 1.7;
+            padding-top: 82px;
         }
-        body.no-scroll { overflow: hidden; }
+        h1, h2, h3, h4, h5 { font-family: var(--font-primary); font-weight: 700; color: var(--primary); }
 
-        .container {
-            width: 100%;
-            max-width: 1300px;
-            margin: 0 auto;
-            padding: 0 30px;
-        }
-
-        h1, h2, h3, h4 {
-            font-family: var(--font-primary);
-            font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 1.5rem;
-            color: var(--primary);
-        }
-
-        a { text-decoration: none; color: inherit; transition: var(--transition); }
-
-        /* Header Styles */
-        header {
+        .admin-header {
             position: fixed; top: 0; left: 0; width: 100%;
-            background: rgba(13, 37, 63, 0.9);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            z-index: 1000; padding: 20px 0; box-shadow: var(--shadow-sm);
-            transition: var(--transition); border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(13, 37, 63, 0.96); backdrop-filter: blur(10px);
+            z-index: 1000; padding: 14px 0;
+            box-shadow: var(--shadow-sm); border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        header.scrolled { padding: 12px 0; box-shadow: var(--shadow-md); }
-        nav { display: flex; justify-content: space-between; align-items: center; }
-        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 700; color: var(--white); }
-        .nav-logo { width: 45px; height: 45px; transition: var(--transition); }
-        .nav-links { display: flex; gap: 2.5rem; list-style: none; margin: 0; padding: 0; }
-        .nav-links a { 
-            color: rgba(255, 255, 255, 0.9); font-weight: 500; position: relative; transition: var(--transition);
-            font-size: 1.05rem; letter-spacing: 0.5px; font-family: var(--font-primary);
+        .admin-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--white); font-weight: 700; font-size: 1.35rem; text-decoration: none;
+            font-family: var(--font-primary);
         }
-        .nav-links a::after { 
-            content: ''; position: absolute; bottom: -8px; left: 50%;
-            transform: translateX(-50%); width: 0; height: 2px;
-            background: var(--secondary); transition: var(--transition); 
-        }
-        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
-        .nav-links a:hover, .nav-links a.active { color: var(--white); }
-        .mobile-menu-btn { display: none; }
-        .overlay { display: none; }
-
-        /* Admin Page Specific Styles */
-        .admin-hero {
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: var(--white);
-            padding: 100px 0 100px;
-            margin-top: 85px;
-            text-align: center;
-        }
-        .admin-hero h1 { color: var(--white); font-size: 2.5rem; }
-        .admin-hero p { color: rgba(255, 255, 255, 0.8); max-width: 600px; margin: 0 auto; }
-
-        .form-container-card {
-            background: var(--white);
-            border-radius: var(--border-radius-lg);
-            padding: 3rem;
-            box-shadow: var(--shadow-lg);
-            margin-top: -60px;
-            position: relative;
-            z-index: 2;
-            max-width: 900px;
-            margin-left: auto;
-            margin-right: auto;
-            margin-bottom: 5rem;
-        }
-
-        .tabs {
-            display: flex; border-bottom: 2px solid var(--medium-gray); margin-bottom: 2.5rem;
-        }
-        .tab-btn {
-            padding: 0.75rem 1.5rem; background: none; border: none;
-            border-bottom: 3px solid transparent; margin-bottom: -2px;
-            font-weight: 600; font-family: var(--font-primary);
-            font-size: 1.1rem; color: var(--gray); cursor: pointer;
+        .brand img { width: 38px; height: 38px; }
+        .nav-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .nav-pill {
+            color: rgba(255, 255, 255, 0.88); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500; padding: 7px 14px;
+            border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.16);
             transition: var(--transition);
         }
+        .nav-pill:hover, .nav-pill.active {
+            background: var(--secondary); color: var(--primary-dark);
+            border-color: var(--secondary); font-weight: 600;
+        }
+
+        .page-banner {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: var(--white); padding: 36px 0 64px;
+        }
+        .page-banner h1 { color: var(--white); font-size: 2rem; margin-bottom: 0.35rem; }
+        .page-banner p { color: rgba(255, 255, 255, 0.78); margin: 0; font-size: 0.96rem; }
+
+        .main-wrap { margin-top: -40px; padding-bottom: 60px; }
+
+        .panel-card {
+            background: var(--white); border-radius: var(--border-radius);
+            padding: 1.5rem; box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(13, 37, 63, 0.06); margin-bottom: 1.5rem;
+        }
+
+        .tabs-bar {
+            display: flex; gap: 0.5rem; border-bottom: 2px solid var(--medium-gray);
+            margin-bottom: 1.5rem; flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 0.7rem 1.35rem; background: none; border: none;
+            border-bottom: 3px solid transparent; margin-bottom: -2px;
+            font-weight: 600; font-family: var(--font-primary); font-size: 0.98rem;
+            color: var(--gray); cursor: pointer; transition: var(--transition);
+        }
         .tab-btn.active { color: var(--primary); border-bottom-color: var(--secondary); }
-
-        .tab-content.active { display: block; }
         .tab-content { display: none; }
-        
-        /* Form Styling */
-        .form-label { font-weight: 600; color: var(--primary); margin-bottom: 0.5rem; }
-        .form-control, .form-select {
-             border: 1px solid var(--medium-gray); border-radius: var(--border-radius);
-             padding: 12px 15px; transition: var(--transition);
-        }
-        .form-control:focus, .form-select:focus {
-             border-color: var(--secondary);
-             box-shadow: 0 0 0 4px rgba(1, 180, 228, 0.2);
-        }
-        .btn-submit {
-            background: var(--secondary); color: var(--primary-dark); border: none;
-            padding: 15px 25px; border-radius: 50px; font-weight: 600;
-            width: 100%; transition: var(--transition); text-transform: uppercase;
-            letter-spacing: 1px; font-size: 1rem; cursor: pointer;
-            box-shadow: 0 5px 20px rgba(1, 180, 228, 0.2);
-        }
-        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(1, 180, 228, 0.3); }
+        .tab-content.active { display: block; }
 
-        /* Table Styling */
-        .table-responsive-wrapper { overflow-x: auto; }
-        .internship-table { width: 100%; border-collapse: collapse; }
-        .internship-table th, .internship-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--medium-gray); vertical-align: middle; }
-        .internship-table thead th {
-            background-color: var(--secondary-light); color: var(--primary);
-            font-family: var(--font-primary); font-weight: 600;
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 1rem; margin-bottom: 1.5rem;
         }
-        .internship-table tbody tr:hover { background-color: var(--secondary-light); }
-        .action-btn {
-            padding: 6px 12px; margin: 0 3px; border: none;
-            border-radius: var(--border-radius); cursor: pointer;
-            transition: var(--transition); color: var(--white);
+        .kpi-card {
+            background: var(--light); border-radius: var(--border-radius);
+            padding: 1rem 1.15rem; border: 1px solid var(--medium-gray);
+            display: flex; align-items: center; gap: 0.9rem;
         }
-        .edit-btn { background-color: var(--accent); }
-        .edit-btn:hover { background-color: #d88945; }
-        .delete-btn { background-color: #dc3545; }
-        .delete-btn:hover { background-color: #c82333; }
-        
-        #alert-box {
-            position: fixed; top: 100px; right: 20px; z-index: 1100;
-            max-width: 400px;
+        .kpi-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+        }
+        .kpi-val { font-family: var(--font-primary); font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+        .kpi-lbl { font-size: 0.74rem; color: var(--gray); text-transform: uppercase; font-weight: 600; }
+
+        .controls-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.85rem; margin-bottom: 1.25rem;
         }
 
-        /* Footer */
-        footer { background: var(--dark); color: var(--white); padding: 120px 0 40px; position: relative; margin-top: 5rem; }
-        footer::before {
-            content: ''; position: absolute; top: 0; left: 0;
-            width: 100%; height: 5px;
-            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .data-table th {
+            background: var(--light-gray); color: var(--primary);
+            font-family: var(--font-primary); font-weight: 600; font-size: 0.78rem;
+            text-transform: uppercase; padding: 0.85rem 0.75rem;
+            border-bottom: 2px solid var(--medium-gray); white-space: nowrap;
         }
-        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; margin-bottom: 4rem; }
-        .footer-col h3 { 
-            color: var(--white); margin-bottom: 2rem; font-size: 1.4rem; position: relative; 
-            padding-bottom: 15px; font-weight: 600;
+        .data-table td {
+            padding: 0.9rem 0.75rem; border-bottom: 1px solid var(--light-gray); vertical-align: top;
         }
-        .footer-col h3::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; background: var(--secondary); }
-        .footer-links { list-style: none; padding: 0; }
-        .footer-links li { margin-bottom: 1rem; }
-        .footer-links a { color: rgba(255, 255, 255, 0.7); transition: var(--transition); font-size: 1.05rem; }
-        .footer-links a:hover { color: var(--secondary); padding-left: 5px; }
-        .footer-contact-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 1.5rem; }
-        .footer-contact-icon {
-            width: 40px; height: 40px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--secondary); font-size: 1.1rem; flex-shrink: 0;
+        .data-table tbody tr:hover { background-color: #f8fbff; }
+
+        .status-badge {
+            display: inline-block; padding: 4px 10px; border-radius: 50px;
+            font-size: 0.75rem; font-weight: 600; white-space: nowrap;
         }
-        .footer-contact-text p { color: rgba(255, 255, 255, 0.7); margin-bottom: 0; }
-        .footer-social { display: flex; gap: 1rem; margin-top: 2rem; }
-        .footer-social a {
-            width: 45px; height: 45px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; color: var(--white);
-            font-size: 1.2rem; transition: var(--transition);
+        .st-Received { background: #e2e8f0; color: #334155; }
+        .st-Review { background: #dbeafe; color: #1d4ed8; }
+        .st-Shortlisted { background: #ede9fe; color: #6d28d9; }
+        .st-Interview { background: #fef3c7; color: #b45309; }
+        .st-Selected { background: #dcfce7; color: #15803d; }
+        .st-Rejected { background: #fee2e2; color: #b91c1c; }
+
+        .action-btns { display: flex; gap: 6px; }
+        .btn-icon {
+            width: 33px; height: 33px; border-radius: 8px;
+            border: 1px solid var(--medium-gray); background: var(--white);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition);
         }
-        .footer-social a:hover { background: var(--secondary); color: var(--primary-dark); transform: translateY(-5px); }
-        .footer-bottom { 
-            border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 30px; 
-            text-align: center; color: rgba(255, 255, 255, 0.6); font-size: 0.95rem;
+        .btn-icon.mail { color: #0f766e; }
+        .btn-icon.mail:hover { background: #0f766e; color: #fff; border-color: #0f766e; }
+        .btn-icon.edit { color: #0d6efd; }
+        .btn-icon.edit:hover { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+        .btn-icon.delete { color: #dc3545; }
+        .btn-icon.delete:hover { background: #dc3545; color: #fff; border-color: #dc3545; }
+
+        .email-preview-frame {
+            border: 1px solid var(--medium-gray); border-radius: 10px;
+            background: #f4f6f9; max-height: 400px; overflow-y: auto; padding: 14px;
         }
 
-        /* Responsive */
         @media (max-width: 768px) {
-             .mobile-menu-btn {
-                display: flex; flex-direction: column; justify-content: center; align-items: center;
-                width: 45px; height: 45px; background: none; border: none;
-                color: var(--white); font-size: 1.5rem; cursor: pointer; transition: var(--transition); z-index: 1001;
-            }
-            .mobile-menu-btn span { 
-                display: block; width: 26px; height: 2px; background: var(--white); 
-                margin: 4px 0; transition: var(--transition); transform-origin: center; 
-            }
-            .mobile-menu-btn.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-            .mobile-menu-btn.active span:nth-child(2) { opacity: 0; }
-            .mobile-menu-btn.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-            
-            .nav-links {
-                position: fixed; top: 0; left: -100%; width: 85%; max-width: 350px; height: 100vh;
-                background: var(--primary-dark); flex-direction: column; align-items: flex-start;
-                justify-content: flex-start; gap: 1.5rem; padding: 120px 40px;
-                transition: var(--transition); z-index: 1000; box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
-            }
-            .nav-links.active { left: 0; }
-            .overlay { 
-                display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-                background: rgba(0, 0, 0, 0.7); z-index: 999; opacity: 0; 
-                visibility: hidden; transition: var(--transition); 
-            }
-            .overlay.active { opacity: 1; visibility: visible; }
-            .container { padding: 0 20px; }
+            .controls-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <header id="header">
+
+    <header class="admin-header">
         <div class="container">
-            <nav>
-                <a href="index.html" class="logo">
-                    <img src="elegets-logo-cut.png" alt="Elegets logo" class="nav-logo">
-                    <span>Elegets</span>
+            <nav class="admin-nav">
+                <a href="index.html" class="brand">
+                    <img src="elegets-logo-cut.png" alt="Elegets Logo">
+                    <span>Elegets Admin</span>
                 </a>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="careers.html">Careers</a></li>
-                    <li><a href="intern.html" class="active">Internships</a></li>
-                    <li><a href="projects.html">Projects</a></li>
-                    <li><a href="contact.html">Contact</a></li>
-                </ul>
-                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
-                    <span></span><span></span><span></span>
-                </button>
+                <div class="nav-actions">
+                    <a href="index.html" class="nav-pill"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    <a href="project_admin.html" class="nav-pill"><i class="fas fa-microchip me-1"></i> Projects</a>
+                    <a href="internships_adm.html" class="nav-pill active"><i class="fas fa-graduation-cap me-1"></i> Internships</a>
+                    <a href="../intern.html" target="_blank" class="nav-pill"><i class="fas fa-external-link-alt me-1"></i> Public Page</a>
+                    <button type="button" data-admin-logout class="nav-pill bg-transparent"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                </div>
             </nav>
         </div>
-        <div class="overlay" id="overlay"></div>
     </header>
 
-    <main>
-        <section class="admin-hero">
-            <div class="container">
-                <h1>Internship Management</h1>
-                <p>Add new internship positions or edit existing ones on our platform.</p>
+    <section class="page-banner">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-graduation-cap me-2"></i>Internships &amp; Candidates Management</h1>
+                <p>Review applied candidates &amp; resumes, update selection status, send status emails, and manage internship postings.</p>
             </div>
-        </section>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#sqlSetupModal">
+                    <i class="fas fa-database me-1"></i> DB Setup SQL
+                </button>
+                <button id="refreshBtn" class="btn btn-info btn-sm fw-semibold text-dark">
+                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </section>
 
-        <div class="container">
-            <div class="form-container-card">
-                <div class="tabs">
-                    <button class="tab-btn active" data-tab="add-tab">Add Internship</button>
-                    <button class="tab-btn" data-tab="edit-tab">Manage Internships</button>
+    <div class="container main-wrap">
+        <div id="alert-box"></div>
+
+        <div class="panel-card">
+            <div class="tabs-bar">
+                <button class="tab-btn active" data-tab="candidates-tab">
+                    <i class="fas fa-users me-1"></i> Applied Candidates (<span id="tabCandCount">0</span>)
+                </button>
+                <button class="tab-btn" data-tab="add-tab">
+                    <i class="fas fa-plus-circle me-1"></i> Post Internship
+                </button>
+                <button class="tab-btn" data-tab="edit-tab">
+                    <i class="fas fa-briefcase me-1"></i> Manage Listings
+                </button>
+            </div>
+
+            <!-- TAB 1: Applied Candidates -->
+            <div id="candidates-tab" class="tab-content active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-user-graduate"></i></div>
+                        <div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Total Applied</div></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#f1f5f9;color:#475569;"><i class="fas fa-inbox"></i></div>
+                        <div><div class="kpi-val" id="kpiReceived">0</div><div class="kpi-lbl">Received</div></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#fef3c7;color:#b45309;"><i class="fas fa-star"></i></div>
+                        <div><div class="kpi-val" id="kpiShortlisted">0</div><div class="kpi-lbl">Shortlisted / Int.</div></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="fas fa-check-circle"></i></div>
+                        <div><div class="kpi-val" id="kpiSelected">0</div><div class="kpi-lbl">Selected</div></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#fee2e2;color:#b91c1c;"><i class="fas fa-times-circle"></i></div>
+                        <div><div class="kpi-val" id="kpiRejected">0</div><div class="kpi-lbl">Rejected</div></div>
+                    </div>
                 </div>
-                
-                <div id="alert-box"></div>
-                
-                <div id="add-tab" class="tab-content active">
-                    <h2 class="text-center mb-4">Post a New Internship</h2>
-                    <form id="internshipForm">
+
+                <div class="controls-grid">
+                    <input type="text" id="candSearch" class="form-control" placeholder="Search candidate name, email, college, role, interest...">
+                    <select id="candStatusFilter" class="form-select">
+                        <option value="ALL">All Statuses</option>
+                        <option value="Application Received">Application Received</option>
+                        <option value="Under Review">Under Review</option>
+                        <option value="Shortlisted">Shortlisted</option>
+                        <option value="Interview Scheduled">Interview Scheduled</option>
+                        <option value="Selected">Selected</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                    <select id="candSort" class="form-select">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name_asc">Name (A-Z)</option>
+                        <option value="status">Status</option>
+                    </select>
+                    <button id="resetCandFilters" class="btn btn-outline-secondary">Reset</button>
+                </div>
+
+                <div class="table-responsive" id="candidatesTableContainer">
+                    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Post Internship -->
+            <div id="add-tab" class="tab-content">
+                <h4 class="mb-3">Post a New Internship</h4>
+                <form id="internshipForm">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input type="text" class="form-control" name="title" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input type="text" class="form-control" name="company" value="Elegets Electronics" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input type="text" class="form-control" name="location" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input type="text" class="form-control" name="duration" placeholder="e.g., 3 Months" required></div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Type *</label>
+                            <select class="form-select" name="type" required>
+                                <option value="">Select Type</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Remote">Remote</option>
+                                <option value="Hybrid">Hybrid</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input type="text" class="form-control" name="stipend" placeholder="e.g., ₹10,000/month"></div>
+                        <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea class="form-control" name="description" rows="4" required></textarea></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-1"></i> Publish Internship</button></div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3: Manage Listings -->
+            <div id="edit-tab" class="tab-content">
+                <h4 class="mb-3">Manage Existing Internships</h4>
+                <div id="internshipTableContainer" class="table-responsive"></div>
+                <div id="editFormContainer" style="display: none;" class="mt-4">
+                    <h5 class="mb-3">Edit Internship Details</h5>
+                    <form id="editInternshipForm">
+                        <input type="hidden" id="editId" name="id">
                         <div class="row g-3">
-                            <div class="col-md-6"><label class="form-label">Title *</label><input type="text" class="form-control" name="title" required></div>
-                            <div class="col-md-6"><label class="form-label">Company *</label><input type="text" class="form-control" name="company" required></div>
-                            <div class="col-md-6"><label class="form-label">Location *</label><input type="text" class="form-control" name="location" required></div>
-                            <div class="col-md-6"><label class="form-label">Duration *</label><input type="text" class="form-control" name="duration" placeholder="e.g., 3 Months" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input type="text" class="form-control" name="title" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input type="text" class="form-control" name="company" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input type="text" class="form-control" name="location" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input type="text" class="form-control" name="duration" required></div>
                             <div class="col-md-6">
-                                <label class="form-label">Type *</label>
+                                <label class="form-label fw-semibold">Type *</label>
                                 <select class="form-select" name="type" required>
-                                    <option value="">Select Type</option>
-                                    <option value="Full-time">Full-time</option><option value="Part-time">Part-time</option>
-                                    <option value="Remote">Remote</option><option value="Hybrid">Hybrid</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Hybrid">Hybrid</option>
                                 </select>
                             </div>
-                            <div class="col-md-6"><label class="form-label">Stipend</label><input type="text" class="form-control" name="stipend" placeholder="e.g., ₹10,000/month"></div>
-                            <div class="col-12"><label class="form-label">Apply Link *</label><input type="url" class="form-control" name="apply_link" placeholder="https://" required></div>
-                            <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" name="description" rows="5" required></textarea></div>
-                            <div class="col-12 mt-4"><button type="submit" class="btn-submit"><i class="fas fa-paper-plane me-2"></i> Submit Internship</button></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input type="text" class="form-control" name="stipend"></div>
+                            <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea class="form-control" name="description" rows="4" required></textarea></div>
+                            <div class="col-12 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Changes</button>
+                                <button type="button" id="cancelEdit" class="btn btn-outline-secondary">Cancel</button>
+                            </div>
                         </div>
                     </form>
                 </div>
-                
-                <div id="edit-tab" class="tab-content">
-                    <h2 class="text-center mb-4">Manage Existing Internships</h2>
-                    <div id="internshipTableContainer" class="table-responsive-wrapper">
-                         </div>
-                    <div id="editFormContainer" style="display: none;">
-                        <h3 class="mt-4 mb-3">Edit Internship Details</h3>
-                        <form id="editInternshipForm">
-                            <input type="hidden" id="editId" name="id">
-                            <div class="row g-3">
-                                <div class="col-md-6"><label class="form-label">Title *</label><input type="text" class="form-control" id="editTitle" name="title" required></div>
-                                <div class="col-md-6"><label class="form-label">Company *</label><input type="text" class="form-control" id="editCompany" name="company" required></div>
-                                <div class="col-md-6"><label class="form-label">Location *</label><input type="text" class="form-control" id="editLocation" name="location" required></div>
-                                <div class="col-md-6"><label class="form-label">Duration *</label><input type="text" class="form-control" id="editDuration" name="duration" required></div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Type *</label>
-                                    <select class="form-select" id="editType" name="type" required>
-                                        <option value="">Select Type</option>
-                                        <option value="Full-time">Full-time</option><option value="Part-time">Part-time</option>
-                                        <option value="Remote">Remote</option><option value="Hybrid">Hybrid</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6"><label class="form-label">Stipend</label><input type="text" class="form-control" id="editStipend" name="stipend"></div>
-                                <div class="col-12"><label class="form-label">Apply Link *</label><input type="url" class="form-control" id="editApplyLink" name="apply_link" required></div>
-                                <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" id="editDescription" name="description" rows="5" required></textarea></div>
-                                <div class="col-12 mt-4 d-grid gap-2">
-                                    <button type="submit" class="btn-submit"><i class="fas fa-save me-2"></i> Save Changes</button>
-                                    <button type="button" id="cancelEdit" class="btn btn-outline-secondary"><i class="fas fa-times me-2"></i> Cancel</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
             </div>
         </div>
-    </main>
+    </div>
 
-    <footer id="footer">
-        <div class="container">
-             <div class="footer-grid">
-                <div class="footer-col">
-                    <div class="logo" style="margin-bottom: 1.5rem;"><img src="elegets-logo-cut.png" alt="Elegets Electronics" class="nav-logo"><span>Elegets</span></div>
-                    <p style="color: rgba(255, 255, 255, 0.7);">Innovating the future of electronics for a smarter, more connected world.</p>
-                    <div class="footer-social">
-                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    <!-- Send Candidate Status Email Modal -->
+    <div class="modal fade" id="sendMailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--primary); color: #fff;">
+                    <h5 class="modal-title text-white"><i class="fas fa-envelope-open-text me-2"></i>Send Internship Status Email</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Select Email Status Template</label>
+                            <select id="mailStatusSelect" class="form-select">
+                                <option value="Application Received">Application Received</option>
+                                <option value="Under Review">Under Review</option>
+                                <option value="Shortlisted">Shortlisted</option>
+                                <option value="Interview Scheduled">Interview Scheduled</option>
+                                <option value="Selected">Selected (Offer)</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Candidate Email</label>
+                            <input type="email" id="mailTo" class="form-control" readonly>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Email Subject</label>
+                            <input type="text" id="mailSubject" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Additional Message / Interview Link / Joining Date (Optional)</label>
+                            <input type="text" id="mailCustomNote" class="form-control" placeholder="e.g., Interview on 12 Dec at 11:00 AM via Google Meet: https://...">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="syncStatusCheckbox" checked>
+                                <label class="form-check-label small fw-semibold" for="syncStatusCheckbox">
+                                    Also update candidate's database status to match selected email status
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="form-label fw-semibold small">Professional Email Preview</label>
+                    <div id="emailPreviewContainer" class="email-preview-frame"></div>
+                    <div id="mailStatusMsg" class="mt-3"></div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between flex-wrap gap-2">
+                    <div class="d-flex gap-2">
+                        <button type="button" id="copyHtmlBtn" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-copy me-1"></i> Copy HTML
+                        </button>
+                        <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt me-1"></i> Open Mail App
+                        </a>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" id="sendEmailNowBtn" class="btn btn-success px-4">
+                            <i class="fas fa-paper-plane me-1"></i> Send Mail Now
+                        </button>
                     </div>
                 </div>
-                <div class="footer-col">
-                    <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="careers.html">Careers</a></li>
-                        <li><a href="intern.html">Internships</a></li><li><a href="projects.html">Projects</a></li><li><a href="contact.html">Contact</a></li>
-                    </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- DB Setup SQL Modal -->
+    <div class="modal fade" id="sqlSetupModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-database me-2"></i>Supabase <code>internship_applications</code> Table SQL</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="footer-col">
-                    <h3>Our Services</h3>
-                    <ul class="footer-links">
-                        <li><a href="#">Electronic Design</a></li><li><a href="#">Product Development</a></li><li><a href="#">IoT Solutions</a></li>
-                        <li><a href="#">Embedded Systems</a></li><li><a href="#">Consulting</a></li><li><a href="#">Technical Support</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h3>Contact Us</h3>
-                    <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div><div class="footer-contact-text"><p>123 Tech Park, Visakhapatnam, India 530041</p></div></div>
-                    <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-envelope"></i></div><div class="footer-contact-text"><p>contact.elegets@gmail.com</p></div></div>
-                    <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-phone"></i></div><div class="footer-contact-text"><p>+91 6302085024</p></div></div>
+                <div class="modal-body">
+                    <p class="small text-muted">Run this SQL once in your Supabase SQL Editor if <code>internship_applications</code> does not exist yet:</p>
+                    <pre class="bg-dark text-light p-3 rounded small" style="white-space: pre-wrap;">CREATE TABLE IF NOT EXISTS public.internship_applications (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  internship_id UUID REFERENCES public.internships(id) ON DELETE SET NULL,
+  internship_title TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  college TEXT NOT NULL,
+  major TEXT NOT NULL,
+  internship_type TEXT NOT NULL,
+  interest TEXT NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  resume_url TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Application Received'
+);
+
+ALTER TABLE public.internship_applications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert" ON public.internship_applications FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public read" ON public.internship_applications FOR SELECT USING (true);
+CREATE POLICY "Allow public update" ON public.internship_applications FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE USING (true);</pre>
                 </div>
             </div>
-            <div class="footer-bottom"><p>&copy; 2025 Elegets Electronics. All Rights Reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p></div>
         </div>
-    </footer>
-    
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- UI & Navigation ---
-            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-            const navLinks = document.getElementById('navLinks');
-            const overlay = document.getElementById('overlay');
-            const body = document.body;
-
-            mobileMenuBtn.addEventListener('click', () => {
-                mobileMenuBtn.classList.toggle('active');
-                navLinks.classList.toggle('active');
-                overlay.classList.toggle('active');
-                body.classList.toggle('no-scroll');
-            });
-
-            overlay.addEventListener('click', () => {
-                mobileMenuBtn.classList.remove('active');
-                navLinks.classList.remove('active');
-                overlay.classList.remove('active');
-                body.classList.remove('no-scroll');
-            });
-
-            window.addEventListener('scroll', () => {
-                const header = document.getElementById('header');
-                header.classList.toggle('scrolled', window.scrollY > 50);
-            });
-
-            // --- Admin Panel Logic ---
             const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            const addInternshipForm = document.getElementById('internshipForm');
-            const editInternshipForm = document.getElementById('editInternshipForm');
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwlkauGCOlt7q2DS9ibqoFmDKsNbmpE1ctvtMPmChHvgHwKGaMmXX9p_JxWjT7GtAy9pg/exec';
+
             const alertBox = document.getElementById('alert-box');
+            const candidatesTableContainer = document.getElementById('candidatesTableContainer');
             const internshipTableContainer = document.getElementById('internshipTableContainer');
             const editFormContainer = document.getElementById('editFormContainer');
-            const cancelEditBtn = document.getElementById('cancelEdit');
+            const sendMailModal = new bootstrap.Modal(document.getElementById('sendMailModal'));
+
+            let allCandidates = [];
+            let activeCandidate = null;
+            let activeMailHtml = '';
+
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            };
+
+            const showAlert = (msg, type = 'success') => {
+                alertBox.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show shadow-sm" role="alert">
+                    ${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>`;
+            };
+
+            const statusBadgeClass = (st) => {
+                if (st === 'Under Review') return 'st-Review';
+                if (st === 'Shortlisted') return 'st-Shortlisted';
+                if (st === 'Interview Scheduled') return 'st-Interview';
+                if (st === 'Selected') return 'st-Selected';
+                if (st === 'Rejected') return 'st-Rejected';
+                return 'st-Received';
+            };
 
             // --- Tab Switching ---
-            const tabBtns = document.querySelectorAll('.tab-btn');
-            tabBtns.forEach(btn => {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const tabId = btn.dataset.tab;
-                    tabBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                    document.getElementById(tabId).classList.add('active');
-
-                    if (tabId === 'edit-tab') {
-                        loadInternshipsForEditing();
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.tab).classList.add('active');
+                    if (btn.dataset.tab === 'edit-tab') {
                         editFormContainer.style.display = 'none';
                         internshipTableContainer.style.display = 'block';
+                        loadInternshipsForEditing();
                     }
                 });
             });
 
-            // --- Alert Function ---
-            const showAlert = (message, type = 'success') => {
-                alertBox.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                    ${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>`;
-                setTimeout(() => {
-                    const alert = alertBox.querySelector('.alert');
-                    if(alert) bootstrap.Alert.getOrCreateInstance(alert).close();
-                }, 5000);
-            };
-
-            // --- CRUD Functions ---
-            const loadInternshipsForEditing = async () => {
-                internshipTableContainer.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
-                const { data, error } = await supabase.from('internships').select('*').order('created_at', { ascending: false });
-
+            // --- Load Candidates ---
+            const loadCandidates = async () => {
+                candidatesTableContainer.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>';
+                const { data, error } = await supabase.from('internship_applications').select('*').order('created_at', { ascending: false });
                 if (error) {
-                    showAlert('Error loading internships: ' + error.message, 'danger');
-                    internshipTableContainer.innerHTML = '<p class="text-danger text-center">Failed to load data.</p>';
+                    showAlert(`Error loading candidates: ${escapeHtml(error.message)}. Click <strong>DB Setup SQL</strong> if the table is not created yet.`, 'danger');
+                    candidatesTableContainer.innerHTML = '<p class="text-danger text-center py-4 mb-0">Failed to load candidates.</p>';
                     return;
                 }
-                
-                const table = document.createElement('table');
-                table.className = 'internship-table';
-                table.innerHTML = `<thead><tr>
-                    <th>Title</th><th>Location</th><th>Duration</th><th>Actions</th>
-                </tr></thead><tbody></tbody>`;
-                const tbody = table.querySelector('tbody');
-
-                if (data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="text-center">No internships found.</td></tr>';
-                } else {
-                    data.forEach(item => {
-                        const row = tbody.insertRow();
-                        row.innerHTML = `
-                            <td>${item.title}</td><td>${item.location}</td><td>${item.duration}</td>
-                            <td>
-                                <button class="action-btn edit-btn" data-id="${item.id}"><i class="fas fa-edit"></i></button>
-                                <button class="action-btn delete-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
-                            </td>`;
-                    });
-                }
-                internshipTableContainer.innerHTML = '';
-                internshipTableContainer.appendChild(table);
+                allCandidates = data || [];
+                updateCandidateKpis();
+                renderCandidatesTable();
             };
 
-            const populateEditForm = (id) => {
-                supabase.from('internships').select('*').eq('id', id).single().then(({ data, error }) => {
-                    if (error) return showAlert('Error fetching internship data.', 'danger');
-                    for (const key in data) {
-                        if (editInternshipForm.elements[key]) {
-                            editInternshipForm.elements[key].value = data[key];
-                        }
+            const updateCandidateKpis = () => {
+                document.getElementById('tabCandCount').textContent = allCandidates.length;
+                document.getElementById('kpiTotal').textContent = allCandidates.length;
+                document.getElementById('kpiReceived').textContent = allCandidates.filter(c => c.status === 'Application Received').length;
+                document.getElementById('kpiShortlisted').textContent = allCandidates.filter(c => ['Shortlisted', 'Interview Scheduled', 'Under Review'].includes(c.status)).length;
+                document.getElementById('kpiSelected').textContent = allCandidates.filter(c => c.status === 'Selected').length;
+                document.getElementById('kpiRejected').textContent = allCandidates.filter(c => c.status === 'Rejected').length;
+            };
+
+            const renderCandidatesTable = () => {
+                const q = document.getElementById('candSearch').value.trim().toLowerCase();
+                const stFilter = document.getElementById('candStatusFilter').value;
+                const sort = document.getElementById('candSort').value;
+
+                let list = allCandidates.filter(c => {
+                    if (stFilter !== 'ALL' && c.status !== stFilter) return false;
+                    if (q) {
+                        const hay = [c.full_name, c.email, c.phone, c.college, c.major, c.internship_title, c.interest].join(' ').toLowerCase();
+                        if (!hay.includes(q)) return false;
                     }
-                    document.getElementById('editId').value = data.id;
-                    internshipTableContainer.style.display = 'none';
-                    editFormContainer.style.display = 'block';
+                    return true;
                 });
+
+                list.sort((a, b) => {
+                    if (sort === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
+                    if (sort === 'name_asc') return (a.full_name || '').localeCompare(b.full_name || '');
+                    if (sort === 'status') return (a.status || '').localeCompare(b.status || '');
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+
+                if (list.length === 0) {
+                    candidatesTableContainer.innerHTML = '<p class="text-center text-muted py-4 mb-0">No candidate applications found.</p>';
+                    return;
+                }
+
+                const statuses = ['Application Received', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected'];
+                const rows = list.map(c => {
+                    const appliedDate = c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                    return `
+                        <tr>
+                            <td><strong>#INT-${c.id}</strong><br><small class="text-muted">${appliedDate}</small></td>
+                            <td>
+                                <strong>${escapeHtml(c.full_name)}</strong><br>
+                                <small class="text-muted"><i class="fas fa-envelope me-1"></i>${escapeHtml(c.email)}</small><br>
+                                <small class="text-muted"><i class="fas fa-phone me-1"></i>${escapeHtml(c.phone)}</small>
+                            </td>
+                            <td>
+                                <span>${escapeHtml(c.college)}</span><br>
+                                <small class="text-muted">${escapeHtml(c.major)}</small>
+                            </td>
+                            <td>
+                                <strong class="text-primary">${escapeHtml(c.internship_title)}</strong><br>
+                                <small class="text-muted">${escapeHtml(c.internship_type)} &bull; ${escapeHtml(c.interest)}</small><br>
+                                <small class="text-muted">${escapeHtml(c.start_date)} to ${escapeHtml(c.end_date)}</small>
+                            </td>
+                            <td>
+                                <a href="${escapeHtml(c.resume_url)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-file-alt me-1"></i> View Resume
+                                </a>
+                            </td>
+                            <td>
+                                <select class="form-select form-select-sm status-select mb-1" data-id="${c.id}" style="min-width:165px;">
+                                    ${statuses.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                <span class="status-badge ${statusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn-icon mail" data-action="mail" data-id="${c.id}" title="Send Status Email">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                    <button class="btn-icon delete" data-action="delete" data-id="${c.id}" title="Delete Application">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join('');
+
+                candidatesTableContainer.innerHTML = `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID / Date</th>
+                                <th>Candidate</th>
+                                <th>College &amp; Major</th>
+                                <th>Role &amp; Availability</th>
+                                <th>Resume</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>`;
             };
 
-            // --- Event Listeners ---
-            addInternshipForm.addEventListener('submit', async (e) => {
+            // --- Status-Based Professional Email Builder ---
+            const getEmailTemplateCopy = (status, c, customNote) => {
+                const role = escapeHtml(c.internship_title);
+                const noteHtml = customNote
+                    ? `<div style="background:#f0f9ff;border-left:4px solid #01B4E4;padding:12px 16px;margin:16px 0;border-radius:6px;font-size:13.5px;color:#0D253F;"><strong>Note from Elegets Team:</strong><br>${escapeHtml(customNote)}</div>`
+                    : '';
+
+                const templates = {
+                    'Application Received': {
+                        subject: `[Elegets Electronics] Application Received — ${c.internship_title} (#INT-${c.id})`,
+                        badgeBg: '#e2e8f0', badgeFg: '#334155',
+                        headline: 'We Have Received Your Application!',
+                        body: `Thank you for applying for the <strong>${role}</strong> internship at <strong>Elegets Electronics</strong>. We have successfully received your details and resume. Our engineering hiring team is reviewing applications and will get back to you soon.`
+                    },
+                    'Under Review': {
+                        subject: `[Elegets Electronics] Your Application is Under Review — ${c.internship_title}`,
+                        badgeBg: '#dbeafe', badgeFg: '#1d4ed8',
+                        headline: 'Your Application is Currently Under Review',
+                        body: `Your application for <strong>${role}</strong> (Ref #INT-${c.id}) is currently being evaluated by our technical team. We appreciate your patience and will update you on the next steps shortly.`
+                    },
+                    'Shortlisted': {
+                        subject: `[Elegets Electronics] Congratulations! You Are Shortlisted — ${c.internship_title}`,
+                        badgeBg: '#ede9fe', badgeFg: '#6d28d9',
+                        headline: 'Congratulations! You Have Been Shortlisted',
+                        body: `We are pleased to inform you that your profile for the <strong>${role}</strong> internship has been <strong>shortlisted</strong>! Our team will reach out shortly with interview details.`
+                    },
+                    'Interview Scheduled': {
+                        subject: `[Elegets Electronics] Interview Invitation — ${c.internship_title} (#INT-${c.id})`,
+                        badgeBg: '#fef3c7', badgeFg: '#b45309',
+                        headline: 'Internship Interview Scheduled',
+                        body: `Great news! We would like to invite you for an interview for the <strong>${role}</strong> internship at Elegets Electronics. Please check the schedule details below and be ready with your projects and resume.`
+                    },
+                    'Selected': {
+                        subject: `[Elegets Electronics] Congratulations! You Are Selected — ${c.internship_title}`,
+                        badgeBg: '#dcfce7', badgeFg: '#15803d',
+                        headline: 'Welcome to Elegets Electronics! You Are Selected',
+                        body: `Congratulations! We are thrilled to offer you the <strong>${role}</strong> internship position at <strong>Elegets Electronics</strong>. Your skills and enthusiasm stood out during our review. Please reply to this email to confirm your acceptance.`
+                    },
+                    'Rejected': {
+                        subject: `[Elegets Electronics] Update on Your Internship Application — ${c.internship_title}`,
+                        badgeBg: '#fee2e2', badgeFg: '#b91c1c',
+                        headline: 'Update on Your Internship Application',
+                        body: `Thank you for taking the time to apply for the <strong>${role}</strong> internship at Elegets Electronics. After careful consideration, we are unable to move forward with your application at this time. We truly appreciate your interest and encourage you to apply for future openings.`
+                    }
+                };
+                const tpl = templates[status] || templates['Application Received'];
+
+                const html = '<!DOCTYPE html><ht' + 'ml><bo' + 'dy style="margin:0;padding:0;background:#f4f6f9;font-family:\'Segoe UI\',Arial,sans-serif;color:#1e293b;">' + `
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:24px 12px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(13,37,63,0.08);">
+        <tr>
+          <td style="background:linear-gradient(135deg,#071729,#0D253F);padding:26px 30px;border-bottom:4px solid #01B4E4;">
+            <h1 style="margin:0;color:#ffffff;font-size:21px;">ELEGETS ELECTRONICS</h1>
+            <p style="margin:5px 0 0;color:#93c5fd;font-size:13px;">Internship Recruitment &amp; Talent Team</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:26px 30px;">
+            <div style="margin-bottom:16px;">
+              <span style="display:inline-block;padding:5px 14px;border-radius:50px;background:${tpl.badgeBg};color:${tpl.badgeFg};font-weight:700;font-size:12px;text-transform:uppercase;">${escapeHtml(status)}</span>
+            </div>
+            <h2 style="margin:0 0 12px;font-size:19px;color:#0D253F;">${tpl.headline}</h2>
+            <p style="margin:0 0 14px;font-size:14.5px;">Dear <strong>${escapeHtml(c.full_name)}</strong>,</p>
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#475569;">${tpl.body}</p>
+            ${noteHtml}
+            <table width="100%" cellpadding="8" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;margin-top:16px;">
+              <tr><td width="40%" style="color:#64748b;">Application ID</td><td style="font-weight:600;">#INT-${escapeHtml(c.id)}</td></tr>
+              <tr><td style="color:#64748b;">Applied Role</td><td style="font-weight:600;color:#0D253F;">${role}</td></tr>
+              <tr><td style="color:#64748b;">College / Major</td><td>${escapeHtml(c.college)} (${escapeHtml(c.major)})</td></tr>
+              <tr><td style="color:#64748b;">Type / Interest</td><td>${escapeHtml(c.internship_type)} &bull; ${escapeHtml(c.interest)}</td></tr>
+              <tr><td style="color:#64748b;">Availability</td><td>${escapeHtml(c.start_date)} to ${escapeHtml(c.end_date)}</td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#0D253F;padding:16px 30px;text-align:center;color:#cbd5e1;font-size:12px;">
+            <p style="margin:0 0 4px;">Elegets Electronics &bull; 123 Tech Park, Visakhapatnam, India 530041</p>
+            <p style="margin:0;">internships.elegets@gmail.com &bull; +91 6302085024</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>` + '<' + '/body><' + '/html>';
+
+                return { subject: tpl.subject, html };
+            };
+
+            const refreshMailPreview = () => {
+                if (!activeCandidate) return;
+                const status = document.getElementById('mailStatusSelect').value;
+                const customNote = document.getElementById('mailCustomNote').value.trim();
+                const { subject, html } = getEmailTemplateCopy(status, activeCandidate, customNote);
+                document.getElementById('mailSubject').value = subject;
+                activeMailHtml = html;
+                document.getElementById('emailPreviewContainer').innerHTML = html;
+                document.getElementById('mailtoFallbackBtn').href =
+                    `mailto:${encodeURIComponent(activeCandidate.email)}?subject=${encodeURIComponent(subject)}`;
+            };
+
+            document.getElementById('mailStatusSelect').addEventListener('change', refreshMailPreview);
+            document.getElementById('mailCustomNote').addEventListener('input', refreshMailPreview);
+
+            const openMailModal = (id) => {
+                const c = allCandidates.find(item => String(item.id) === String(id));
+                if (!c) return;
+                activeCandidate = c;
+                document.getElementById('mailTo').value = c.email;
+                document.getElementById('mailStatusSelect').value = c.status || 'Application Received';
+                document.getElementById('mailCustomNote').value = '';
+                document.getElementById('mailStatusMsg').innerHTML = '';
+                refreshMailPreview();
+                sendMailModal.show();
+            };
+
+            document.getElementById('copyHtmlBtn').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(activeMailHtml);
+                    document.getElementById('mailStatusMsg').innerHTML = '<div class="alert alert-info py-2 mb-0 small">HTML copied to clipboard!</div>';
+                } catch {
+                    document.getElementById('mailStatusMsg').innerHTML = '<div class="alert alert-warning py-2 mb-0 small">Could not copy automatically.</div>';
+                }
+            });
+
+            document.getElementById('sendEmailNowBtn').addEventListener('click', async () => {
+                if (!activeCandidate) return;
+                const btn = document.getElementById('sendEmailNowBtn');
+                const msgEl = document.getElementById('mailStatusMsg');
+                const to = document.getElementById('mailTo').value.trim();
+                const subject = document.getElementById('mailSubject').value.trim();
+                const chosenStatus = document.getElementById('mailStatusSelect').value;
+                const syncStatus = document.getElementById('syncStatusCheckbox').checked;
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+                msgEl.innerHTML = '';
+
+                try {
+                    const res = await fetch(MAIL_WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ to, subject, htmlBody: activeMailHtml, candidate: activeCandidate })
+                    });
+                    if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
+
+                    if (syncStatus && activeCandidate.status !== chosenStatus) {
+                        await supabase.from('internship_applications').update({ status: chosenStatus }).eq('id', activeCandidate.id);
+                        await loadCandidates();
+                    }
+
+                    msgEl.innerHTML = `<div class="alert alert-success py-2 mb-0 small"><i class="fas fa-check-circle me-1"></i> Email sent to <strong>${escapeHtml(to)}</strong>!</div>`;
+                } catch (err) {
+                    console.error('Mail error:', err);
+                    msgEl.innerHTML = `<div class="alert alert-danger py-2 mb-0 small">Send failed: ${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send Mail Now';
+                }
+            });
+
+            // --- Candidate Table Events ---
+            candidatesTableContainer.addEventListener('change', async (e) => {
+                const sel = e.target.closest('.status-select');
+                if (!sel) return;
+                const id = sel.dataset.id;
+                const newStatus = sel.value;
+                const { error } = await supabase.from('internship_applications').update({ status: newStatus }).eq('id', id);
+                if (error) showAlert('Failed to update status: ' + escapeHtml(error.message), 'danger');
+                else {
+                    showAlert(`Candidate #INT-${escapeHtml(id)} status updated to <strong>${escapeHtml(newStatus)}</strong>.`, 'success');
+                    await loadCandidates();
+                }
+            });
+
+            candidatesTableContainer.addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const { action, id } = btn.dataset;
+                if (action === 'mail') openMailModal(id);
+                else if (action === 'delete') {
+                    if (!confirm(`Delete candidate application #INT-${id}?`)) return;
+                    const { error } = await supabase.from('internship_applications').delete().eq('id', id);
+                    if (error) showAlert('Error deleting: ' + escapeHtml(error.message), 'danger');
+                    else {
+                        showAlert(`Application #INT-${escapeHtml(id)} deleted.`, 'success');
+                        await loadCandidates();
+                    }
+                }
+            });
+
+            ['candSearch', 'candStatusFilter', 'candSort'].forEach(id => {
+                document.getElementById(id).addEventListener('input', renderCandidatesTable);
+                document.getElementById(id).addEventListener('change', renderCandidatesTable);
+            });
+            document.getElementById('resetCandFilters').addEventListener('click', () => {
+                document.getElementById('candSearch').value = '';
+                document.getElementById('candStatusFilter').value = 'ALL';
+                document.getElementById('candSort').value = 'newest';
+                renderCandidatesTable();
+            });
+
+            // --- Internship Listings CRUD ---
+            const loadInternshipsForEditing = async () => {
+                internshipTableContainer.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+                const { data, error } = await supabase.from('internships').select('*').order('created_at', { ascending: false });
+                if (error) {
+                    internshipTableContainer.innerHTML = '<p class="text-danger text-center">Failed to load internships.</p>';
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    internshipTableContainer.innerHTML = '<p class="text-muted text-center py-4">No internship listings posted yet.</p>';
+                    return;
+                }
+                internshipTableContainer.innerHTML = `
+                    <table class="data-table">
+                        <thead><tr><th>Title</th><th>Location</th><th>Type</th><th>Duration</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            ${data.map(item => `
+                                <tr>
+                                    <td><strong>${escapeHtml(item.title)}</strong></td>
+                                    <td>${escapeHtml(item.location)}</td>
+                                    <td>${escapeHtml(item.type)}</td>
+                                    <td>${escapeHtml(item.duration)}</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="btn-icon edit" data-edit-id="${item.id}"><i class="fas fa-edit"></i></button>
+                                            <button class="btn-icon delete" data-del-id="${item.id}"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            };
+
+            document.getElementById('internshipForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const formData = Object.fromEntries(new FormData(e.target).entries());
                 const { error } = await supabase.from('internships').insert([formData]);
-                if (error) showAlert('Error adding internship: ' + error.message, 'danger');
+                if (error) showAlert('Error posting internship: ' + escapeHtml(error.message), 'danger');
                 else {
-                    showAlert('Internship added successfully!', 'success');
+                    showAlert('Internship published successfully!', 'success');
                     e.target.reset();
                 }
             });
 
-            editInternshipForm.addEventListener('submit', async (e) => {
+            internshipTableContainer.addEventListener('click', async (e) => {
+                const editBtn = e.target.closest('[data-edit-id]');
+                const delBtn = e.target.closest('[data-del-id]');
+                if (editBtn) {
+                    const { data, error } = await supabase.from('internships').select('*').eq('id', editBtn.dataset.editId).single();
+                    if (error) return showAlert('Error fetching internship.', 'danger');
+                    const form = document.getElementById('editInternshipForm');
+                    for (const k in data) { if (form.elements[k]) form.elements[k].value = data[k] ?? ''; }
+                    internshipTableContainer.style.display = 'none';
+                    editFormContainer.style.display = 'block';
+                } else if (delBtn) {
+                    if (!confirm('Delete this internship listing?')) return;
+                    const { error } = await supabase.from('internships').delete().eq('id', delBtn.dataset.delId);
+                    if (error) showAlert('Error deleting: ' + escapeHtml(error.message), 'danger');
+                    else {
+                        showAlert('Internship listing deleted.', 'success');
+                        loadInternshipsForEditing();
+                    }
+                }
+            });
+
+            document.getElementById('editInternshipForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const formData = Object.fromEntries(new FormData(e.target).entries());
                 const id = formData.id;
                 delete formData.id;
                 const { error } = await supabase.from('internships').update(formData).eq('id', id);
-                if (error) showAlert('Error updating internship: ' + error.message, 'danger');
+                if (error) showAlert('Error updating: ' + escapeHtml(error.message), 'danger');
                 else {
-                    showAlert('Internship updated successfully!', 'success');
+                    showAlert('Internship updated!', 'success');
                     editFormContainer.style.display = 'none';
                     internshipTableContainer.style.display = 'block';
                     loadInternshipsForEditing();
                 }
             });
 
-            cancelEditBtn.addEventListener('click', () => {
+            document.getElementById('cancelEdit').addEventListener('click', () => {
                 editFormContainer.style.display = 'none';
                 internshipTableContainer.style.display = 'block';
             });
-            
-            internshipTableContainer.addEventListener('click', (e) => {
-                if (e.target.closest('.edit-btn')) {
-                    populateEditForm(e.target.closest('.edit-btn').dataset.id);
-                }
-                if (e.target.closest('.delete-btn')) {
-                    const id = e.target.closest('.delete-btn').dataset.id;
-                    if (confirm('Are you sure you want to delete this internship?')) {
-                        supabase.from('internships').delete().eq('id', id).then(({ error }) => {
-                            if (error) showAlert('Error deleting internship: ' + error.message, 'danger');
-                            else {
-                                showAlert('Internship deleted successfully.', 'success');
-                                loadInternshipsForEditing();
-                            }
-                        });
-                    }
-                }
-            });
+
+            document.getElementById('refreshBtn').addEventListener('click', loadCandidates);
+            loadCandidates();
         });
     </script>
 </body>

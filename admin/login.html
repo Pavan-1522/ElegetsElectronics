@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign In | Elegets Electronics</title>
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-dark: #071729;
+            --secondary: #01B4E4;
+            --white: #ffffff;
+            --muted: #94a3b8;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 20%, rgba(1, 180, 228, 0.16), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(244, 162, 97, 0.12), transparent 45%),
+                        linear-gradient(135deg, var(--primary-dark), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--white);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            padding: 2.4rem 2rem;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+        }
+        .brand-head { text-align: center; margin-bottom: 1.8rem; }
+        .brand-head img { width: 54px; height: 54px; margin-bottom: 10px; }
+        .brand-head h1 { font-family: 'Montserrat', sans-serif; font-size: 1.55rem; letter-spacing: 0.5px; }
+        .brand-head p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+        .alert-msg {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            margin-bottom: 1.1rem;
+        }
+        .alert-msg.error { display: block; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+        .alert-msg.info { display: block; background: rgba(1, 180, 228, 0.18); border: 1px solid rgba(1, 180, 228, 0.45); color: #bae6fd; }
+
+        .form-group { margin-bottom: 1.1rem; }
+        .form-group label {
+            display: block; font-size: 0.82rem; font-weight: 500;
+            color: #e2e8f0; margin-bottom: 6px;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap i {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 0.92rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(7, 23, 41, 0.65);
+            color: var(--white);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(1, 180, 228, 0.2);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--secondary);
+            color: var(--primary-dark);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            margin-top: 0.35rem;
+        }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 1.25rem 0; color: var(--muted); font-size: 0.78rem;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: background 0.2s ease;
+        }
+        .btn-google:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
+
+        .session-note {
+            margin-top: 1.35rem;
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+        .session-note i { color: var(--secondary); margin-right: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="brand-head">
+            <img src="elegets-logo-cut.png" alt="Elegets Logo">
+            <h1>Elegets Admin</h1>
+            <p>Sign in with your authorized Firebase account</p>
+        </div>
+
+        <div id="loginAlert" class="alert-msg"></div>
+
+        <form id="emailLoginForm">
+            <div class="form-group">
+                <label for="loginEmail">Admin Email</label>
+                <div class="input-wrap">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="admin@elegets.com" required autocomplete="email">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+            </div>
+            <button type="submit" id="emailSignInBtn" class="btn-primary">
+                <i class="fas fa-sign-in-alt me-1"></i> Sign In
+            </button>
+        </form>
+
+        <div class="divider">OR</div>
+
+        <button type="button" id="googleSignInBtn" class="btn-google">
+            <i class="fab fa-google"></i>
+            <span>Continue with Google</span>
+        </button>
+
+        <p class="session-note">
+            <i class="fas fa-shield-alt"></i>
+            Remembered for 7 days on this device. Re-login required after 7 days.
+        </p>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="admin-auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertEl = document.getElementById('loginAlert');
+            const params = new URLSearchParams(window.location.search);
+            const redirectDest = params.get('redirect') || 'index.html';
+            const reason = params.get('reason');
+
+            if (reason === 'session_expired') {
+                alertEl.textContent = 'Your 7-day admin session has expired. Please sign in again.';
+                alertEl.className = 'alert-msg info';
+            } else if (reason === 'unauthorized') {
+                alertEl.textContent = 'Access denied: your account is not in the authorized admin list.';
+                alertEl.className = 'alert-msg error';
+            }
+
+            const showError = (msg) => {
+                alertEl.textContent = msg;
+                alertEl.className = 'alert-msg error';
+            };
+
+            const finishLogin = async (user) => {
+                if (!window.ElegetsAuth.isAuthorizedAdmin(user)) {
+                    window.ElegetsAuth.clearLoginSession();
+                    try { await window.ElegetsAuth.auth.signOut(); } catch (_) {}
+                    showError(`Access denied: ${user?.email || 'This account'} is not an authorized administrator.`);
+                    return false;
+                }
+                window.ElegetsAuth.recordLoginSession();
+                window.location.replace(redirectDest);
+                return true;
+            };
+
+            document.getElementById('emailLoginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('emailSignInBtn');
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+
+                btn.disabled = true;
+                btn.textContent = 'Signing in...';
+                alertEl.className = 'alert-msg';
+
+                try {
+                    const cred = await window.ElegetsAuth.auth.signInWithEmailAndPassword(email, password);
+                    const ok = await finishLogin(cred.user);
+                    if (!ok) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-sign-in-alt me-1"></i> Sign In';
+                    }
+                } catch (err) {
+                    console.error('Email login error:', err?.code, err?.message);
+                    const code = err?.code || 'unknown';
+                    if (code === 'auth/operation-not-allowed') {
+                        showError(`[${code}] Email/Password sign-in is disabled in Firebase Console. Use "Continue with Google" or enable Email/Password in Firebase Authentication.`);
+                    } else if (code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
+                        showError(`[${code}] Invalid email or password for this Firebase user.`);
+                    } else {
+                        showError(`[${code}] ${err.message || 'Sign-in failed.'}`);
+                    }
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sign-in-alt me-1"></i> Sign In';
+                }
+            });
+
+            document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('googleSignInBtn');
+                btn.disabled = true;
+                alertEl.className = 'alert-msg';
+
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    const cred = await window.ElegetsAuth.auth.signInWithPopup(provider);
+                    const ok = await finishLogin(cred.user);
+                    if (!ok) btn.disabled = false;
+                } catch (err) {
+                    showError(err.message || 'Google sign-in failed.');
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

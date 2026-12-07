@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Internships | Elegets Electronics</title>
-    <meta name="description" content="Explore exciting internship opportunities at Elegets Electronics and kickstart your career in technology.">
+    <meta name="description" content="Explore internship opportunities at Elegets Electronics, learn with our engineers, and apply online with your resume.">
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,13 +13,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary: #0D253F; /* Deeper, more professional blue */
+            --primary: #0D253F;
             --primary-light: #2A4A6E;
             --primary-dark: #071729;
-            --secondary: #01B4E4; /* Vibrant cyan accent */
+            --secondary: #01B4E4;
             --secondary-light: #e0f7fa;
-            --accent: #F4A261; /* A warm, inviting accent */
-            --dark: #121212; /* True dark for high contrast */
+            --accent: #F4A261;
+            --dark: #121212;
             --light: #F8F9FA;
             --light-gray: #f1f3f5;
             --medium-gray: #dee2e6;
@@ -35,10 +35,8 @@
             --font-secondary: 'Poppins', sans-serif;
         }
 
-        * {
-            margin: 0; padding: 0; box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: var(--font-secondary);
             background-color: var(--light);
@@ -48,253 +46,221 @@
         }
         body.no-scroll { overflow: hidden; }
 
-        .container {
-            width: 100%;
-            max-width: 1300px;
-            margin: 0 auto;
-            padding: 0 30px;
-        }
-
-        section { padding: 100px 0; }
-
-        h1, h2, h3, h4 {
-            font-family: var(--font-primary);
-            font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 1.5rem;
-            color: var(--primary);
-        }
-
-        p { margin-bottom: 1.5rem; color: var(--gray); font-size: 1.05rem; }
+        .container { width: 100%; max-width: 1300px; margin: 0 auto; padding: 0 30px; }
+        section { padding: 90px 0; }
+        h1, h2, h3, h4 { font-family: var(--font-primary); font-weight: 700; line-height: 1.2; color: var(--primary); }
+        p { color: var(--gray); font-size: 1.02rem; }
         a { text-decoration: none; color: inherit; transition: var(--transition); }
-        img { max-width: 100%; height: auto; object-fit: cover; }
 
-        /* Header Styles */
+        /* Header */
         header {
-            position: fixed;
-            top: 0; left: 0; width: 100%;
-            background: rgba(13, 37, 63, 0.9);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 1000;
-            padding: 20px 0;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition);
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(13, 37, 63, 0.92); backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px); z-index: 1000; padding: 20px 0;
+            box-shadow: var(--shadow-sm); transition: var(--transition);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         header.scrolled { padding: 12px 0; box-shadow: var(--shadow-md); }
         nav { display: flex; justify-content: space-between; align-items: center; }
         .logo { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 700; color: var(--white); }
-        .nav-logo { width: 45px; height: 45px; transition: var(--transition); }
+        .nav-logo { width: 45px; height: 45px; }
         .nav-links { display: flex; gap: 2.5rem; list-style: none; margin: 0; padding: 0; }
-        .nav-links a { 
-            color: rgba(255, 255, 255, 0.9); 
-            font-weight: 500; 
-            position: relative; 
-            transition: var(--transition);
-            font-size: 1.05rem;
-            letter-spacing: 0.5px;
-            font-family: var(--font-primary);
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.9); font-weight: 500; position: relative;
+            font-size: 1.05rem; letter-spacing: 0.5px; font-family: var(--font-primary);
         }
-        .nav-links a::after { 
-            content: ''; 
-            position: absolute; 
-            bottom: -8px; 
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0; 
-            height: 2px; 
-            background: var(--secondary); 
-            transition: var(--transition); 
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -8px; left: 50%;
+            transform: translateX(-50%); width: 0; height: 2px;
+            background: var(--secondary); transition: var(--transition);
         }
         .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
         .nav-links a:hover, .nav-links a.active { color: var(--white); }
-        
         .mobile-menu-btn { display: none; }
         .overlay { display: none; }
 
-        /* Hero Section */
+        /* Hero */
         .internship-hero {
-            height: 70vh;
-            min-height: 500px;
+            height: 58vh; min-height: 440px; margin-top: 85px;
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: var(--white);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 85px;
-            position: relative;
-            overflow: hidden;
-            text-align: center;
+            color: var(--white); display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; text-align: center;
             clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
         }
         .internship-hero::before {
-            content: ''; 
-            position: absolute; 
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center/cover;
-            opacity: 0.1; 
-            z-index: 1;
+            content: ''; position: absolute; inset: 0;
+            background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1920&q=80') no-repeat center/cover;
+            opacity: 0.12; z-index: 1;
         }
-        .hero-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; padding: 0 30px; }
-        .internship-hero h1 { 
-            font-size: 3.5rem; 
-            margin-bottom: 1.5rem; 
-            line-height: 1.1;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-            color: var(--white);
+        .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; }
+        .internship-hero h1 { font-size: 3.2rem; color: var(--white); margin-bottom: 1rem; }
+        .internship-hero p { font-size: 1.2rem; color: rgba(255, 255, 255, 0.88); max-width: 680px; margin: 0 auto 1.75rem; }
+        .hero-cta-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .btn-hero {
+            padding: 13px 28px; border-radius: 50px; font-weight: 600; font-family: var(--font-primary);
+            font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer;
+            transition: var(--transition); border: 2px solid transparent;
         }
-        .internship-hero p { 
-            font-size: 1.3rem; 
-            opacity: 0.9; 
-            color: rgba(255, 255, 255, 0.85); 
-            max-width: 700px;
-            margin: 0 auto;
-        }
+        .btn-hero-primary { background: var(--secondary); color: var(--primary-dark); }
+        .btn-hero-primary:hover { background: var(--white); color: var(--primary); transform: translateY(-2px); }
+        .btn-hero-outline { background: transparent; border-color: rgba(255,255,255,0.65); color: var(--white); }
+        .btn-hero-outline:hover { background: var(--white); color: var(--primary); }
 
-        /* Internship Listing Section */
-        .internship-listings { background-color: var(--white); }
-        .section-title { text-align: center; margin-bottom: 5rem; }
-        .section-title h2 { font-size: 2.8rem; margin-bottom: 1.5rem; position: relative; display: inline-block; }
+        /* Section Titles */
+        .section-title { text-align: center; margin-bottom: 3.5rem; }
+        .section-title h2 { font-size: 2.5rem; margin-bottom: 1rem; position: relative; display: inline-block; }
         .section-title h2::after {
-            content: ''; position: absolute; bottom: -15px; left: 50%;
+            content: ''; position: absolute; bottom: -12px; left: 50%;
             transform: translateX(-50%); width: 70px; height: 4px;
             background: var(--secondary); border-radius: 2px;
         }
-        .section-title p { max-width: 700px; margin: 0 auto; font-size: 1.1rem; }
-        
+        .section-title p { max-width: 720px; margin: 0.75rem auto 0; }
+
+        /* Listings Section */
+        .internship-listings { background: var(--white); }
         .internship-card {
             background: var(--white);
             border: 1px solid var(--medium-gray);
             border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
+            box-shadow: var(--shadow-sm);
             transition: var(--transition);
-            margin-bottom: 2rem;
-            height: calc(100% - 2rem);
-            display: flex;
-            flex-direction: column;
+            display: flex; flex-direction: column; width: 100%;
+            overflow: hidden;
         }
         .internship-card:hover {
-            transform: translateY(-10px);
+            transform: translateY(-6px);
             box-shadow: var(--shadow-lg);
             border-color: var(--secondary);
         }
-        .internship-card .card-body {
-            padding: 2.5rem;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
+        .internship-card-top {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: 1.35rem 1.5rem;
         }
-        .internship-card .card-title { font-size: 1.5rem; color: var(--primary); }
-        .internship-card .card-subtitle { font-weight: 600; color: var(--accent); margin-bottom: 1rem; }
-        .internship-card .card-text { color: var(--gray); flex-grow: 1; }
-
+        .internship-card-top h3 { color: var(--white); font-size: 1.25rem; margin-bottom: 0.3rem; }
+        .internship-card-top .company-loc {
+            font-size: 0.85rem; color: rgba(255, 255, 255, 0.82); margin: 0;
+        }
+        .internship-card-body {
+            padding: 1.5rem;
+            display: flex; flex-direction: column; flex: 1;
+        }
+        .internship-card-body .desc {
+            font-size: 0.94rem; color: var(--gray); flex: 1; margin-bottom: 1.25rem;
+        }
         .internship-meta {
-            display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;
-            padding-top: 1.5rem; border-top: 1px solid var(--light-gray);
+            display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.35rem;
         }
-        .meta-item { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-        .meta-item i { color: var(--primary); }
-        
+        .meta-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--secondary-light); color: var(--primary);
+            padding: 5px 12px; border-radius: 50px;
+            font-size: 0.78rem; font-weight: 600;
+        }
         .btn-apply {
-            display: block; width: 100%; text-align: center;
-            background: var(--secondary); color: var(--primary-dark);
-            padding: 12px 25px; border-radius: 50px; font-weight: 600;
-            text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;
-            margin-top: 2rem; transition: var(--transition);
-            box-shadow: 0 4px 15px rgba(1, 180, 228, 0.2);
+            width: 100%;
+            background: var(--primary); color: var(--white);
+            border: none; padding: 12px 20px; border-radius: 50px;
+            font-family: var(--font-primary); font-weight: 600; font-size: 0.9rem;
+            text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer;
+            transition: var(--transition);
         }
         .btn-apply:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(1, 180, 228, 0.4);
-            color: var(--primary-dark);
+            background: var(--secondary); color: var(--primary-dark);
         }
 
         .no-internships {
-            text-align: center; padding: 4rem; background: var(--white);
-            border-radius: var(--border-radius-lg); box-shadow: var(--shadow-md);
+            text-align: center; padding: 3rem 1.5rem;
+            background: var(--light); border-radius: var(--border-radius-lg);
+            border: 1px dashed var(--medium-gray);
         }
-        .no-internships i { font-size: 3rem; color: var(--secondary); margin-bottom: 1.5rem; }
+        .no-internships i { font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem; }
 
+        /* Benefits Section (merged from intern_apply.html) */
+        .benefits-section { background: var(--light); }
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.5rem;
+        }
+        .benefit-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(13, 37, 63, 0.06);
+            transition: var(--transition);
+        }
+        .benefit-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        .benefit-icon {
+            width: 60px; height: 60px; border-radius: 16px;
+            background: var(--secondary-light); color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin: 0 auto 1.15rem;
+        }
+        .benefit-card h3 { font-size: 1.15rem; margin-bottom: 0.6rem; }
+        .benefit-card p { font-size: 0.9rem; margin: 0; }
+
+        /* Resume Upload Dropzone */
+        .resume-drop {
+            border: 2px dashed var(--secondary);
+            background: #f0faff;
+            border-radius: var(--border-radius);
+            padding: 1.15rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .resume-drop:hover { background: #e0f5fe; }
+        .resume-status { font-size: 0.84rem; margin-top: 0.5rem; }
 
         /* Footer */
-        footer { background: var(--dark); color: var(--white); padding: 120px 0 40px; position: relative; }
+        footer { background: var(--dark); color: var(--white); padding: 90px 0 40px; position: relative; }
         footer::before {
-            content: ''; position: absolute; top: 0; left: 0;
-            width: 100%; height: 5px;
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
             background: linear-gradient(90deg, var(--secondary), var(--accent));
         }
-        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; margin-bottom: 4rem; }
-        .footer-col h3 { 
-            color: var(--white); margin-bottom: 2rem; font-size: 1.4rem; position: relative; 
-            padding-bottom: 15px; font-weight: 600;
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; margin-bottom: 3rem; }
+        .footer-col h3 {
+            color: var(--white); margin-bottom: 1.5rem; font-size: 1.3rem;
+            position: relative; padding-bottom: 12px;
         }
-        .footer-col h3::after { 
-            content: ''; position: absolute; bottom: 0; left: 0; 
-            width: 50px; height: 3px; background: var(--secondary); 
-        }
+        .footer-col h3::after { content: ''; position: absolute; bottom: 0; left: 0; width: 45px; height: 3px; background: var(--secondary); }
         .footer-links { list-style: none; padding: 0; }
-        .footer-links li { margin-bottom: 1rem; }
-        .footer-links a { color: rgba(255, 255, 255, 0.7); transition: var(--transition); font-size: 1.05rem; }
+        .footer-links li { margin-bottom: 0.8rem; }
+        .footer-links a { color: rgba(255, 255, 255, 0.72); }
         .footer-links a:hover { color: var(--secondary); padding-left: 5px; }
-        .footer-contact-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 1.5rem; }
-        .footer-contact-icon {
-            width: 40px; height: 40px; background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            color: var(--secondary); font-size: 1.1rem; flex-shrink: 0;
-        }
-        .footer-contact-text p { color: rgba(255, 255, 255, 0.7); margin-bottom: 0; }
-        .footer-social { display: flex; gap: 1rem; margin-top: 2rem; }
-        .footer-social a {
-            width: 45px; height: 45px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; color: var(--white);
-            font-size: 1.2rem; transition: var(--transition);
-        }
-        .footer-social a:hover { background: var(--secondary); color: var(--primary-dark); transform: translateY(-5px); }
-        .footer-bottom { 
-            border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 30px; 
-            text-align: center; color: rgba(255, 255, 255, 0.6); font-size: 0.95rem;
-        }
+        .footer-contact-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 0.9rem; color: rgba(255,255,255,0.75); }
+        .footer-contact-item p { margin: 0; color: inherit; font-size: 0.95rem; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; text-align: center; color: rgba(255,255,255,0.6); font-size: 0.9rem; }
 
-        /* Responsive Styles */
         @media (max-width: 768px) {
+            section { padding: 70px 0; }
+            .internship-hero { min-height: 370px; clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%); }
+            .internship-hero h1 { font-size: 2.2rem; }
             .mobile-menu-btn {
                 display: flex; flex-direction: column; justify-content: center; align-items: center;
-                width: 45px; height: 45px; background: none; border: none;
-                color: var(--white); font-size: 1.5rem; cursor: pointer; transition: var(--transition); z-index: 1001;
+                width: 45px; height: 45px; background: none; border: none; cursor: pointer; z-index: 1001;
             }
-            .mobile-menu-btn span { 
-                display: block; width: 26px; height: 2px; background: var(--white); 
-                margin: 4px 0; transition: var(--transition); transform-origin: center; 
+            .mobile-menu-btn span {
+                display: block; width: 26px; height: 2px; background: var(--white);
+                margin: 4px 0; transition: var(--transition);
             }
             .mobile-menu-btn.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
             .mobile-menu-btn.active span:nth-child(2) { opacity: 0; }
             .mobile-menu-btn.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-            
             .nav-links {
-                position: fixed; top: 0; left: -100%; width: 85%; max-width: 350px; height: 100vh;
+                position: fixed; top: 0; left: -100%; width: 85%; max-width: 340px; height: 100vh;
                 background: var(--primary-dark); flex-direction: column; align-items: flex-start;
-                justify-content: flex-start; gap: 1.5rem; padding: 120px 40px;
-                transition: var(--transition); z-index: 1000; box-shadow: 5px 0 25px rgba(0, 0, 0, 0.3);
+                gap: 1.5rem; padding: 110px 36px; transition: var(--transition); z-index: 1000;
             }
             .nav-links.active { left: 0; }
-            .overlay { 
-                display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-                background: rgba(0, 0, 0, 0.7); z-index: 999; opacity: 0; 
-                visibility: hidden; transition: var(--transition); 
+            .overlay {
+                display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+                z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition);
             }
             .overlay.active { opacity: 1; visibility: visible; }
-            
-            .internship-hero { clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%); }
-            .internship-hero h1 { font-size: 2.5rem; }
-        }
-
-        @media (max-width: 576px) {
-            .container { padding: 0 20px; }
-            section { padding: 80px 0; }
-            .internship-hero { margin-top: 70px; }
-            .internship-hero h1, .section-title h2 { font-size: 2.2rem; }
-            .footer-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -314,7 +280,7 @@
                     <li><a href="projects.html">Projects</a></li>
                     <li><a href="contact.html">Contact</a></li>
                 </ul>
-                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu">
                     <span></span><span></span><span></span>
                 </button>
             </nav>
@@ -325,27 +291,184 @@
     <main>
         <section class="internship-hero">
             <div class="hero-content">
-                <h1>Internship Opportunities</h1>
-                <p>Launch your career with hands-on experience at Elegets Electronics. Work on real projects with our team of experts.</p>
+                <h1>Launch Your Career at Elegets</h1>
+                <p>Explore live internship roles in Embedded Systems, IoT, Robotics, PCB Design, and Software. Apply directly online with your resume.</p>
+                <div class="hero-cta-group">
+                    <a href="#open-internships" class="btn-hero btn-hero-primary">Browse Open Roles</a>
+                    <button type="button" id="generalApplyBtn" class="btn-hero btn-hero-outline">Quick Apply</button>
+                </div>
             </div>
         </section>
 
-        <section class="internship-listings">
+        <!-- Open Internships Cards -->
+        <section class="internship-listings" id="open-internships">
             <div class="container">
                 <div class="section-title">
-                    <h2>Available Internships</h2>
+                    <h2>Open Internship Positions</h2>
+                    <p>Select an internship role below and click <strong>Apply Now</strong> to submit your application and resume.</p>
                 </div>
-                <div class="row" id="internship-container">
+
+                <div class="row g-4" id="internship-container">
                     <div class="col-12 text-center py-5">
-                        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-3">Fetching opportunities...</p>
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Loading internship opportunities...</p>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits Section (merged from intern_apply.html) -->
+        <section class="benefits-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Why Intern With Us?</h2>
+                    <p>Gain real-world engineering experience alongside industry mentors at Elegets Electronics.</p>
+                </div>
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fas fa-microchip"></i></div>
+                        <h3>Hands-on Experience</h3>
+                        <p>Work on live IoT, embedded hardware, PCB, and full-stack engineering projects.</p>
                     </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <h3>Expert Mentorship</h3>
+                        <p>Receive 1-on-1 guidance from experienced electronics and software engineers.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fas fa-certificate"></i></div>
+                        <h3>Certification</h3>
+                        <p>Earn an official internship completion certificate and letter of recommendation.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fas fa-briefcase"></i></div>
+                        <h3>Career Opportunities</h3>
+                        <p>Top-performing interns are considered for full-time engineering roles.</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon"><i class="fas fa-rupee-sign"></i></div>
+                        <h3>Competitive Stipend</h3>
+                        <p>Performance-based stipends to support your learning and project work.</p>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
+
+    <!-- Application Modal -->
+    <div class="modal fade" id="applyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--primary); color: #fff;">
+                    <div>
+                        <h5 class="modal-title text-white mb-0"><i class="fas fa-paper-plane me-2"></i>Internship Application</h5>
+                        <small id="modalRoleSubtitle" class="text-info">Apply to Elegets Electronics</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="internshipApplicationForm">
+                    <div class="modal-body p-4">
+                        <div id="applyAlert"></div>
+
+                        <input type="hidden" id="app_internship_id" name="internship_id">
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Applying For Role <span class="text-danger">*</span></label>
+                                <input type="text" id="app_internship_title" name="internship_title" class="form-control" placeholder="e.g., Embedded Systems Intern" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" id="app_full_name" name="full_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" id="app_email" name="email" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                                <input type="tel" id="app_phone" name="phone" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">College / University <span class="text-danger">*</span></label>
+                                <input type="text" id="app_college" name="college" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Major / Field of Study <span class="text-danger">*</span></label>
+                                <input type="text" id="app_major" name="major" class="form-control" placeholder="e.g., ECE, CSE, EEE" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Internship Type <span class="text-danger">*</span></label>
+                                <select id="app_internship_type" name="internship_type" class="form-select" required>
+                                    <option value="">Select an option</option>
+                                    <option value="Summer Internship">Summer Internship</option>
+                                    <option value="Semester Internship">Semester Internship</option>
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Area of Interest <span class="text-danger">*</span></label>
+                                <select id="app_interest" name="interest" class="form-select" required>
+                                    <option value="">Select an option</option>
+                                    <option value="Embedded Systems">Embedded Systems</option>
+                                    <option value="IoT">IoT</option>
+                                    <option value="Web Development">Web Development</option>
+                                    <option value="PCB Design">PCB Design</option>
+                                    <option value="AI & Robotics">AI &amp; Robotics</option>
+                                    <option value="Mobile App Development">Mobile App Development</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Available Start Date <span class="text-danger">*</span></label>
+                                <input type="date" id="app_start_date" name="start_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Available End Date <span class="text-danger">*</span></label>
+                                <input type="date" id="app_end_date" name="end_date" class="form-control" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Upload Resume (PDF or Image, auto-compressed) <span class="text-danger">*</span></label>
+                                <label for="app_resume_file" class="resume-drop d-block">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-info mb-2"></i>
+                                    <div class="fw-semibold text-primary">Click to select your Resume (PDF, JPG, PNG)</div>
+                                    <small class="text-muted">Images are automatically compressed for fast upload (Max 5 MB)</small>
+                                    <input type="file" id="app_resume_file" accept=".pdf,image/jpeg,image/png,image/webp" class="d-none" required>
+                                </label>
+                                <div id="resumeFileInfo" class="resume-status text-muted">No file selected</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="submitAppBtn" class="btn btn-primary px-4">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size: 3.5rem;"></i></div>
+                <h4 class="mb-2">Application Submitted!</h4>
+                <p class="text-muted mb-2">Thank you for applying to Elegets Electronics. Your resume and details have been saved.</p>
+                <p class="mb-3">Application ID: <strong id="successAppId" class="text-primary"></strong></p>
+                <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">Done</button>
+            </div>
+        </div>
+    </div>
 
     <footer id="footer">
         <div class="container">
@@ -356,12 +479,6 @@
                         <span>Elegets</span>
                     </div>
                     <p style="color: rgba(255, 255, 255, 0.7);">Innovating the future of electronics for a smarter, more connected world.</p>
-                    <div class="footer-social">
-                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                    </div>
                 </div>
                 <div class="footer-col">
                     <h3>Quick Links</h3>
@@ -375,117 +492,276 @@
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h3>Our Services</h3>
-                    <ul class="footer-links">
-                        <li><a href="#">Electronic Design</a></li>
-                        <li><a href="#">Product Development</a></li>
-                        <li><a href="#">IoT Solutions</a></li>
-                        <li><a href="#">Embedded Systems</a></li>
-                        <li><a href="#">Consulting</a></li>
-                        <li><a href="#">Technical Support</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
                     <h3>Contact Us</h3>
-                    <div class="footer-contact-item">
-                        <div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-                        <div class="footer-contact-text"><p>123 Tech Park, Visakhapatnam, India 530041</p></div>
-                    </div>
-                    <div class="footer-contact-item">
-                        <div class="footer-contact-icon"><i class="fas fa-envelope"></i></div>
-                        <div class="footer-contact-text"><p>contact.elegets@gmail.com</p></div>
-                    </div>
-                    <div class="footer-contact-item">
-                        <div class="footer-contact-icon"><i class="fas fa-phone"></i></div>
-                        <div class="footer-contact-text"><p>+91 6302085024</p></div>
-                    </div>
+                    <div class="footer-contact-item"><i class="fas fa-map-marker-alt mt-1"></i><p>123 Tech Park, Visakhapatnam, India 530041</p></div>
+                    <div class="footer-contact-item"><i class="fas fa-envelope mt-1"></i><p>internships.elegets@gmail.com</p></div>
+                    <div class="footer-contact-item"><i class="fas fa-phone mt-1"></i><p>+91 6302085024</p></div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2025 Elegets Electronics. All Rights Reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+                <p>&copy; 2025 Elegets Electronics. All Rights Reserved.</p>
             </div>
         </div>
     </footer>
-    
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- UI & Navigation ---
+            // --- Navigation ---
             const header = document.getElementById('header');
             const mobileMenuBtn = document.getElementById('mobileMenuBtn');
             const navLinks = document.getElementById('navLinks');
             const overlay = document.getElementById('overlay');
-            const body = document.body;
 
-            const toggleMenu = () => {
-                mobileMenuBtn.classList.toggle('active');
-                navLinks.classList.toggle('active');
-                overlay.classList.toggle('active');
-                body.classList.toggle('no-scroll');
+            const toggleMenu = (force) => {
+                const active = typeof force === 'boolean' ? force : !navLinks.classList.contains('active');
+                mobileMenuBtn.classList.toggle('active', active);
+                navLinks.classList.toggle('active', active);
+                overlay.classList.toggle('active', active);
+                document.body.classList.toggle('no-scroll', active);
             };
+            mobileMenuBtn.addEventListener('click', () => toggleMenu());
+            overlay.addEventListener('click', () => toggleMenu(false));
+            window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50), { passive: true });
 
-            mobileMenuBtn.addEventListener('click', toggleMenu);
-            overlay.addEventListener('click', toggleMenu);
-
-            window.addEventListener('scroll', () => {
-                header.classList.toggle('scrolled', window.scrollY > 50);
-            });
-
-            // --- Supabase Integration ---
+            // --- Supabase & Cloudinary Config ---
             const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            async function fetchInternships() {
+            const CLOUDINARY_CLOUD_NAME = 'dtz9eajwg';
+            const CLOUDINARY_UPLOAD_PRESET = 'elegets_unsigned';
+
+            const applyModal = new bootstrap.Modal(document.getElementById('applyModal'));
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            let internshipsList = [];
+
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            };
+
+            // --- Fetch & Render Internship Cards ---
+            const fetchInternships = async () => {
                 const container = document.getElementById('internship-container');
                 try {
                     const { data, error } = await supabase.from('internships').select('*').order('created_at', { ascending: false });
+                    if (error) throw error;
+                    internshipsList = data || [];
+
+                    if (internshipsList.length === 0) {
+                        container.innerHTML = `
+                            <div class="col-12">
+                                <div class="no-internships">
+                                    <i class="fas fa-search"></i>
+                                    <h3>No Specific Roles Listed Right Now</h3>
+                                    <p>You can still submit a general internship application with your resume.</p>
+                                    <button type="button" class="btn btn-primary rounded-pill px-4 mt-2" id="emptyApplyBtn">Apply Now</button>
+                                </div>
+                            </div>`;
+                        document.getElementById('emptyApplyBtn').addEventListener('click', () => openApplyModal(null));
+                        return;
+                    }
+
+                    container.innerHTML = internshipsList.map(item => `
+                        <div class="col-lg-4 col-md-6 d-flex align-items-stretch">
+                            <div class="internship-card">
+                                <div class="internship-card-top">
+                                    <h3>${escapeHtml(item.title)}</h3>
+                                    <p class="company-loc"><i class="fas fa-building me-1"></i>${escapeHtml(item.company || 'Elegets Electronics')} &bull; <i class="fas fa-map-marker-alt me-1"></i>${escapeHtml(item.location)}</p>
+                                </div>
+                                <div class="internship-card-body">
+                                    <p class="desc">${escapeHtml(item.description)}</p>
+                                    <div class="internship-meta">
+                                        <span class="meta-pill"><i class="fas fa-briefcase"></i> ${escapeHtml(item.type)}</span>
+                                        <span class="meta-pill"><i class="fas fa-clock"></i> ${escapeHtml(item.duration)}</span>
+                                        ${item.stipend ? `<span class="meta-pill"><i class="fas fa-rupee-sign"></i> ${escapeHtml(item.stipend)}</span>` : ''}
+                                    </div>
+                                    <button type="button" class="btn-apply" data-internship-id="${item.id}">
+                                        Apply Now <i class="fas fa-arrow-right ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } catch (err) {
+                    console.error('Error fetching internships:', err);
+                    container.innerHTML = `
+                        <div class="col-12">
+                            <div class="no-internships">
+                                <i class="fas fa-exclamation-triangle text-danger"></i>
+                                <h3 class="text-danger">Failed to Load Internships</h3>
+                                <p>Please try refreshing the page.</p>
+                            </div>
+                        </div>`;
+                }
+            };
+
+            const openApplyModal = (internship) => {
+                document.getElementById('internshipApplicationForm').reset();
+                document.getElementById('applyAlert').innerHTML = '';
+                document.getElementById('resumeFileInfo').textContent = 'No file selected';
+
+                if (internship) {
+                    document.getElementById('app_internship_id').value = internship.id;
+                    document.getElementById('app_internship_title').value = internship.title;
+                    document.getElementById('modalRoleSubtitle').textContent = `${internship.title} (${internship.location})`;
+                    const typeSel = document.getElementById('app_internship_type');
+                    if ([...typeSel.options].some(o => o.value === internship.type)) {
+                        typeSel.value = internship.type;
+                    }
+                } else {
+                    document.getElementById('app_internship_id').value = '';
+                    document.getElementById('app_internship_title').value = 'General Internship Application';
+                    document.getElementById('modalRoleSubtitle').textContent = 'General Application — Elegets Electronics';
+                }
+                applyModal.show();
+            };
+
+            document.getElementById('internship-container').addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-apply[data-internship-id]');
+                if (!btn) return;
+                const item = internshipsList.find(i => String(i.id) === String(btn.dataset.internshipId));
+                openApplyModal(item || null);
+            });
+            document.getElementById('generalApplyBtn').addEventListener('click', () => openApplyModal(null));
+
+            // --- Resume Compression & Cloudinary Upload ---
+            const resumeInput = document.getElementById('app_resume_file');
+            const resumeFileInfo = document.getElementById('resumeFileInfo');
+
+            resumeInput.addEventListener('change', () => {
+                const file = resumeInput.files[0];
+                if (!file) {
+                    resumeFileInfo.textContent = 'No file selected';
+                    return;
+                }
+                const kb = (file.size / 1024).toFixed(1);
+                resumeFileInfo.innerHTML = `<i class="fas fa-file-alt text-primary me-1"></i> Selected: <strong>${escapeHtml(file.name)}</strong> (${kb} KB)`;
+            });
+
+            const compressImageFile = (file) => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxW = 1500;
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxW) {
+                            h = Math.round((h * maxW) / w);
+                            w = maxW;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        canvas.toBlob((blob) => {
+                            if (blob && blob.size < file.size) {
+                                resolve(new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }));
+                            } else {
+                                resolve(file);
+                            }
+                        }, 'image/jpeg', 0.72);
+                    };
+                    img.onerror = () => resolve(file);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = () => resolve(file);
+                reader.readAsDataURL(file);
+            });
+
+            const uploadResumeToCloudinary = async (file) => {
+                if (file.size > 5 * 1024 * 1024) {
+                    throw new Error('Resume file size must be under 5 MB.');
+                }
+                let fileToUpload = file;
+                if (file.type.startsWith('image/')) {
+                    fileToUpload = await compressImageFile(file);
+                }
+
+                const fd = new FormData();
+                fd.append('file', fileToUpload);
+                fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                fd.append('folder', 'elegets_resumes');
+
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+                    method: 'POST',
+                    body: fd
+                });
+                const data = await res.json();
+                if (!res.ok || !data.secure_url) {
+                    throw new Error(data.error?.message || 'Cloudinary upload failed');
+                }
+                // Apply Cloudinary auto-quality/format optimization for image resumes
+                let finalUrl = data.secure_url;
+                if (data.resource_type === 'image' && finalUrl.includes('/upload/')) {
+                    finalUrl = finalUrl.replace('/upload/', '/upload/q_auto:eco,f_auto/');
+                }
+                return { url: finalUrl, uploadedBytes: data.bytes || fileToUpload.size };
+            };
+
+            // --- Submit Application ---
+            document.getElementById('internshipApplicationForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('submitAppBtn');
+                const alertEl = document.getElementById('applyAlert');
+                const file = resumeInput.files[0];
+
+                if (!file) {
+                    alertEl.innerHTML = '<div class="alert alert-danger py-2 small">Please select your resume file.</div>';
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Compressing &amp; Uploading Resume...';
+                alertEl.innerHTML = '';
+
+                try {
+                    const { url: resumeUrl } = await uploadResumeToCloudinary(file);
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving Application...';
+
+                    const formData = new FormData(e.target);
+                    const payload = {
+                        internship_id: (formData.get('internship_id') || '').trim() || null,
+                        internship_title: formData.get('internship_title').trim(),
+                        full_name: formData.get('full_name').trim(),
+                        email: formData.get('email').trim(),
+                        phone: formData.get('phone').trim(),
+                        college: formData.get('college').trim(),
+                        major: formData.get('major').trim(),
+                        internship_type: formData.get('internship_type'),
+                        interest: formData.get('interest'),
+                        start_date: formData.get('start_date'),
+                        end_date: formData.get('end_date'),
+                        resume_url: resumeUrl,
+                        status: 'Application Received'
+                    };
+
+                    const { data: inserted, error } = await supabase
+                        .from('internship_applications')
+                        .insert([payload])
+                        .select('id')
+                        .single();
 
                     if (error) throw error;
 
-                    if (!data || data.length === 0) {
-                        container.innerHTML = `<div class="col-12"><div class="no-internships">
-                            <i class="fas fa-search"></i>
-                            <h3>No Internships Available Right Now</h3>
-                            <p>Please check back later for new opportunities.</p>
-                        </div></div>`;
-                        return;
-                    }
-                    
-                    container.innerHTML = ''; // Clear loading spinner
-                    data.forEach(item => {
-                        const col = document.createElement('div');
-                        col.className = 'col-lg-4 col-md-6 d-flex align-items-stretch';
-                        
-                        col.innerHTML = `
-                            <div class="internship-card">
-                                <div class="card-body">
-                                    <h3 class="card-title">${item.title}</h3>
-                                    <p class="card-subtitle">${item.location}</p>
-                                    <p class="card-text">${item.description}</p>
-                                    
-                                    <div class="internship-meta">
-                                        <span class="meta-item"><i class="fas fa-briefcase"></i> ${item.type}</span>
-                                        <span class="meta-item"><i class="fas fa-clock"></i> ${item.duration}</span>
-                                        ${item.stipend ? `<span class="meta-item"><i class="fas fa-money-bill-wave"></i> ${item.stipend}</span>` : ''}
-                                    </div>
-                                    
-                                    <a href="${item.apply_link || 'intern_form.html'}" target="_blank" class="btn-apply">
-                                        Apply Now <i class="fas fa-arrow-right ms-2"></i>
-                                    </a>
-                                </div>
-                            </div>`;
-                        container.appendChild(col);
-                    });
-                } catch (error) {
-                    console.error('Error fetching internships:', error);
-                    container.innerHTML = `<div class="col-12"><div class="no-internships">
-                        <i class="fas fa-exclamation-triangle text-danger"></i>
-                        <h3 class="text-danger">Failed to Load Internships</h3>
-                        <p>There was an issue connecting to the server. Please try refreshing the page.</p>
-                    </div></div>`;
+                    applyModal.hide();
+                    document.getElementById('successAppId').textContent = `#INT-${inserted?.id || 'SAVED'}`;
+                    successModal.show();
+                } catch (err) {
+                    console.error('Application submit error:', err);
+                    alertEl.innerHTML = `<div class="alert alert-danger py-2 small">Error: ${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit Application';
                 }
-            }
+            });
 
             fetchInternships();
         });

@@ -3,106 +3,653 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elegets Admin Panel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Admin Dashboard | Elegets Electronics</title>
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="admin-auth.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
-        
+        :root {
+            --primary: #0D253F;
+            --primary-dark: #071729;
+            --primary-light: #1b3b5c;
+            --secondary: #01B4E4;
+            --secondary-soft: rgba(1, 180, 228, 0.12);
+            --accent: #F4A261;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(13, 37, 63, 0.05);
+            --shadow-md: 0 10px 25px rgba(13, 37, 63, 0.08);
+            --radius: 14px;
+            --sidebar-w: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #0f172a; /* Dark Slate Background */
-            background-image: 
-                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
-                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
-            height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 12px;
+            padding: 24px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sidebar-brand img { width: 40px; height: 40px; border-radius: 8px; }
+        .sidebar-brand h2 { font-size: 1.15rem; color: var(--white); letter-spacing: 0.5px; }
+        .sidebar-brand span { display: block; font-size: 0.72rem; color: var(--secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+
+        .sidebar-nav {
+            padding: 20px 14px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .nav-section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.45);
+            padding: 0 12px;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+        .nav-section-label:first-child { margin-top: 0; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.92rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+        }
+        .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+        }
+        .nav-item.active {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            font-weight: 600;
+            box-shadow: 0 6px 16px rgba(1, 180, 228, 0.28);
+        }
+        .nav-badge {
+            margin-left: auto;
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--white);
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        .nav-item.active .nav-badge {
+            background: var(--primary-dark);
+            color: var(--white);
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; align-items: center; gap: 12px;
+            background: rgba(0, 0, 0, 0.15);
+        }
+        .admin-avatar {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--secondary); color: var(--primary-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+        }
+        .sidebar-footer small { display: block; color: rgba(255, 255, 255, 0.55); font-size: 0.74rem; }
+
+        /* Main Workspace */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            overflow: hidden;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 900;
         }
+        .topbar-left { display: flex; align-items: center; gap: 14px; }
+        .menu-toggle {
+            display: none;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .topbar h1 { font-size: 1.35rem; color: var(--primary); margin-bottom: 2px; }
+        .topbar p { font-size: 0.82rem; color: var(--muted); }
+        .topbar-actions { display: flex; align-items: center; gap: 10px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .btn-outline { background: var(--white); border-color: var(--border); color: var(--primary); }
+        .btn-outline:hover { background: var(--bg); border-color: #cbd5e1; }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-light); }
 
-        /* Glassmorphism Card */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-        }
+        .dashboard-body { padding: 28px 32px 48px; }
 
-        /* Button Animations */
-        .admin-btn {
-            transition: all 0.3s ease;
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
         }
-        .admin-btn:hover {
+        .kpi-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+        .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-icon {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+        }
+        .kpi-value { font-family: 'Montserrat', sans-serif; font-size: 1.85rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+        .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+        /* Module Quick Launch Grid */
+        .section-heading {
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 1.75rem;
+        }
+        .module-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.35rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            transition: all 0.25s ease;
+        }
+        .module-card:hover {
+            border-color: var(--secondary);
             transform: translateY(-3px);
-            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
-            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: var(--shadow-md);
+        }
+        .module-left { display: flex; align-items: center; gap: 14px; }
+        .module-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; flex-shrink: 0;
+        }
+        .module-card h3 { font-size: 1rem; color: var(--primary); margin-bottom: 2px; }
+        .module-card p { font-size: 0.8rem; color: var(--muted); }
+        .module-arrow { color: #94a3b8; transition: transform 0.2s ease, color 0.2s ease; }
+        .module-card:hover .module-arrow { transform: translateX(4px); color: var(--secondary); }
+
+        /* Bottom Split Grid */
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1.65fr 1fr;
+            gap: 1.25rem;
+        }
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .panel-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem; padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-header h3 { font-size: 1rem; color: var(--primary); }
+        .panel-link { font-size: 0.82rem; font-weight: 600; color: var(--secondary); }
+        .panel-link:hover { text-decoration: underline; }
+
+        .recent-table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th {
+            text-align: left; font-size: 0.74rem; text-transform: uppercase;
+            letter-spacing: 0.4px; color: var(--muted); padding: 10px 8px;
+            border-bottom: 1px solid var(--border); font-family: 'Montserrat', sans-serif;
+        }
+        td { padding: 11px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 50px;
+            font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+        }
+        .badge-Created { background: #e2e8f0; color: #334155; }
+        .badge-Accepted { background: #dbeafe; color: #1d4ed8; }
+        .badge-Started { background: #fef3c7; color: #b45309; }
+        .badge-Testing { background: #ede9fe; color: #6d28d9; }
+        .badge-Completed { background: #dcfce7; color: #15803d; }
+        .badge-Cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .bar-row { margin-bottom: 0.9rem; }
+        .bar-row:last-child { margin-bottom: 0; }
+        .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; font-weight: 500; }
+        .bar-track { height: 8px; background: var(--bg); border-radius: 50px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 50px; transition: width 0.5s ease; }
+
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(7, 23, 41, 0.55); z-index: 999;
+        }
+
+        @media (max-width: 1024px) {
+            .split-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 820px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+            .topbar, .dashboard-body { padding-left: 18px; padding-right: 18px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="glass-panel rounded-2xl p-8 md:p-12 w-full max-w-md mx-4 text-center">
-        
-        <div class="mb-10">
-            <div class="w-16 h-16 bg-blue-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/30 mb-4">
-                <i class="fas fa-bolt text-2xl text-white"></i>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="elegets-logo-cut.png" alt="Elegets Logo">
+            <div>
+                <h2>ELEGETS</h2>
+                <span>Admin Console</span>
             </div>
-            <h1 class="text-3xl font-bold text-white tracking-wide">ELEGETS</h1>
-            <p class="text-gray-400 text-sm uppercase tracking-widest mt-1">Admin Panel</p>
         </div>
 
-        <div class="space-y-4">
-            
-            <a href="emp_add.html" class="admin-btn w-full group relative flex items-center justify-between p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-xl text-left no-underline">
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400 group-hover:text-blue-300 group-hover:bg-blue-500/20 transition">
-                        <i class="fas fa-user-tie"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-gray-200 font-medium group-hover:text-white">Manage Employees</h3>
-                        <p class="text-xs text-gray-500">Edit employee & roles</p>
-                    </div>
-                </div>
-                <i class="fas fa-chevron-right text-gray-600 group-hover:text-white transition"></i>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Overview</div>
+            <a href="index.html" class="nav-item active">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
             </a>
 
-            <a href="/ELEGETS_MASTER_CATLOG_2025_208.pdf" class="admin-btn w-full group relative flex items-center justify-between p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-xl text-left no-underline">
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:text-purple-300 group-hover:bg-purple-500/20 transition">
-                        <i class="fas fa-shopping-cart"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-gray-200 font-medium group-hover:text-white">Bulk Orders</h3>
-                        <p class="text-xs text-gray-500">Track shipments & billing</p>
-                    </div>
-                </div>
-                <i class="fas fa-chevron-right text-gray-600 group-hover:text-white transition"></i>
+            <div class="nav-section-label">Operations</div>
+            <a href="project_admin.html" class="nav-item">
+                <i class="fas fa-microchip"></i>
+                <span>Project Requests</span>
+                <span class="nav-badge" id="sideProjectCount">0</span>
+            </a>
+            <a href="internships_adm.html" class="nav-item">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Internships</span>
+                <span class="nav-badge" id="sideInternCount">0</span>
+            </a>
+            <a href="emp_add.html" class="nav-item">
+                <i class="fas fa-user-tie"></i>
+                <span>Employees</span>
+                <span class="nav-badge" id="sideEmpCount">0</span>
+            </a>
+            <a href="/ELEGETS_MASTER_CATLOG_2025_208.pdf" target="_blank" class="nav-item">
+                <i class="fas fa-file-pdf"></i>
+                <span>Master Catalog</span>
             </a>
 
-            <a href="internships_adm.html" class="admin-btn w-full group relative flex items-center justify-between p-4 bg-gray-800/50 hover:bg-gray-800 border border-gray-700 rounded-xl text-left no-underline">
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center text-green-400 group-hover:text-green-300 group-hover:bg-green-500/20 transition">
-                        <i class="fas fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-gray-200 font-medium group-hover:text-white">Manage Internships</h3>
-                        <p class="text-xs text-gray-500">User database & support</p>
-                    </div>
-                </div>
-                <i class="fas fa-chevron-right text-gray-600 group-hover:text-white transition"></i>
+            <div class="nav-section-label">Public Website</div>
+            <a href="../index.html" target="_blank" class="nav-item">
+                <i class="fas fa-globe"></i>
+                <span>Main Website</span>
             </a>
+            <a href="../projects.html" target="_blank" class="nav-item">
+                <i class="fas fa-paper-plane"></i>
+                <span>Project Request Form</span>
+            </a>
+        </nav>
 
+        <div class="sidebar-footer">
+            <div class="admin-avatar"><i class="fas fa-shield-alt"></i></div>
+            <div style="min-width:0;flex:1;">
+                <strong style="font-size:0.84rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" data-admin-email>Administrator</strong>
+                <small data-admin-session-exp>Elegets Electronics</small>
+            </div>
+            <button type="button" data-admin-logout title="Sign Out" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
         </div>
+    </aside>
 
-        <div class="mt-10 pt-6 border-t border-gray-700/50">
-            <p class="text-xs text-gray-500">Logged in as Administrator</p>
-        </div>
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1>Executive Dashboard</h1>
+                    <p id="todayLabel">Loading live database summary...</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="refreshAllBtn" class="btn btn-outline">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+                <a href="project_admin.html" class="btn btn-primary">
+                    <i class="fas fa-microchip"></i>
+                    <span>Manage Projects</span>
+                </a>
+                <button type="button" data-admin-logout class="btn btn-outline" title="Sign Out">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
 
+        <main class="dashboard-body">
+            <!-- KPI Row -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Project Requests</span>
+                        <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-microchip"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpiProjects">-</div>
+                    <div class="kpi-sub" id="kpiProjectsSub">Loading...</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Revenue Collected</span>
+                        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-rupee-sign"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpiRevenue">-</div>
+                    <div class="kpi-sub" id="kpiBalanceSub">Pending balance: -</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Active Internships</span>
+                        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-graduation-cap"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpiInternships">-</div>
+                    <div class="kpi-sub">Published internship roles</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Team Employees</span>
+                        <div class="kpi-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="kpi-value" id="kpiEmployees">-</div>
+                    <div class="kpi-sub">Registered staff records</div>
+                </div>
+            </div>
+
+            <!-- Quick Modules -->
+            <h2 class="section-heading"><i class="fas fa-th-large" style="color:var(--secondary);"></i> Management Modules</h2>
+            <div class="modules-grid">
+                <a href="project_admin.html" class="module-card">
+                    <div class="module-left">
+                        <div class="module-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-project-diagram"></i></div>
+                        <div>
+                            <h3>Manage Projects</h3>
+                            <p>Requests, billing, analytics &amp; client mail</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right module-arrow"></i>
+                </a>
+
+                <a href="internships_adm.html" class="module-card">
+                    <div class="module-left">
+                        <div class="module-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-graduation-cap"></i></div>
+                        <div>
+                            <h3>Manage Internships</h3>
+                            <p>Add, edit &amp; remove internship listings</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right module-arrow"></i>
+                </a>
+
+                <a href="emp_add.html" class="module-card">
+                    <div class="module-left">
+                        <div class="module-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-user-tie"></i></div>
+                        <div>
+                            <h3>Manage Employees</h3>
+                            <p>Edit employee directory &amp; roles</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right module-arrow"></i>
+                </a>
+
+                <a href="/ELEGETS_MASTER_CATLOG_2025_208.pdf" target="_blank" class="module-card">
+                    <div class="module-left">
+                        <div class="module-icon" style="background:#ffedd5;color:#ea580c;"><i class="fas fa-shopping-cart"></i></div>
+                        <div>
+                            <h3>Master Catalog &amp; Orders</h3>
+                            <p>Open 2025 product catalog PDF</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right module-arrow"></i>
+                </a>
+            </div>
+
+            <!-- Recent Projects & Status Analytics -->
+            <div class="split-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-clock me-2" style="color:var(--secondary);"></i> Recent Project Requests</h3>
+                        <a href="project_admin.html" class="panel-link">View All &rarr;</a>
+                    </div>
+                    <div class="recent-table-wrap" id="recentProjectsWrap">
+                        <p style="color:var(--muted);font-size:0.88rem;">Loading recent requests...</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-chart-bar me-2" style="color:var(--accent);"></i> Project Status Breakdown</h3>
+                        <a href="project_admin.html" class="panel-link">Analytics &rarr;</a>
+                    </div>
+                    <div id="statusBreakdownWrap">
+                        <p style="color:var(--muted);font-size:0.88rem;">Loading status breakdown...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile sidebar toggle
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleSidebar = (open) => {
+                sidebar.classList.toggle('open', open);
+                overlay.classList.toggle('open', open);
+            };
+            document.getElementById('menuToggle').addEventListener('click', () => toggleSidebar(!sidebar.classList.contains('open')));
+            overlay.addEventListener('click', () => toggleSidebar(false));
+
+            document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-IN', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            // Supabase Client
+            const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
+            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            };
+
+            const statusBadgeClass = (status) => {
+                if (!status) return 'badge-Created';
+                if (status.startsWith('Started')) return 'badge-Started';
+                return `badge-${status.replace(/\s+/g, '')}`;
+            };
+
+            const loadDashboardData = async () => {
+                const [projRes, internRes, empRes] = await Promise.all([
+                    supabase.from('projects').select('*').order('created_at', { ascending: false }),
+                    supabase.from('internships').select('id', { count: 'exact', head: true }),
+                    supabase.from('employees').select('id', { count: 'exact', head: true })
+                ]);
+
+                // Projects KPI & Feeds
+                const projects = projRes.data || [];
+                const totalProj = projects.length;
+                const createdCount = projects.filter(p => p.status === 'Created').length;
+                const activeCount = projects.filter(p => ['Accepted', 'Started / Processing', 'Testing'].includes(p.status)).length;
+                const totalPaid = projects.reduce((s, p) => s + (parseFloat(p.amount_paid) || 0), 0);
+                const totalBal = projects.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
+
+                document.getElementById('kpiProjects').textContent = projRes.error ? '0' : totalProj;
+                document.getElementById('sideProjectCount').textContent = projRes.error ? '0' : totalProj;
+                document.getElementById('kpiProjectsSub').textContent = `${createdCount} new · ${activeCount} in progress`;
+                document.getElementById('kpiRevenue').textContent = `₹${totalPaid.toLocaleString('en-IN')}`;
+                document.getElementById('kpiBalanceSub').textContent = `Pending balance: ₹${totalBal.toLocaleString('en-IN')}`;
+
+                // Internships & Employees KPIs
+                const internCount = internRes.error ? 0 : (internRes.count ?? 0);
+                const empCount = empRes.error ? 0 : (empRes.count ?? 0);
+                document.getElementById('kpiInternships').textContent = internCount;
+                document.getElementById('sideInternCount').textContent = internCount;
+                document.getElementById('kpiEmployees').textContent = empCount;
+                document.getElementById('sideEmpCount').textContent = empCount;
+
+                // Recent Projects Table
+                const recentWrap = document.getElementById('recentProjectsWrap');
+                if (projRes.error) {
+                    recentWrap.innerHTML = `<p style="color:#dc2626;font-size:0.86rem;">Unable to load projects: ${escapeHtml(projRes.error.message)}</p>`;
+                } else if (projects.length === 0) {
+                    recentWrap.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">No project requests submitted yet.</p>`;
+                } else {
+                    const top5 = projects.slice(0, 5);
+                    recentWrap.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Project</th>
+                                    <th>Platform</th>
+                                    <th>Status</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${top5.map(p => {
+                                    const title = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                                    return `
+                                        <tr>
+                                            <td><strong>${escapeHtml(p.full_name)}</strong></td>
+                                            <td>${escapeHtml(title)}</td>
+                                            <td>${escapeHtml(p.platform_type || 'None')}</td>
+                                            <td><span class="badge ${statusBadgeClass(p.status)}">${escapeHtml(p.status)}</span></td>
+                                            <td>₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}</td>
+                                        </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>`;
+                }
+
+                // Status Breakdown Bars
+                const statuses = [
+                    { label: 'Created', color: '#64748b' },
+                    { label: 'Accepted', color: '#2563eb' },
+                    { label: 'Started / Processing', color: '#d97706' },
+                    { label: 'Testing', color: '#7c3aed' },
+                    { label: 'Completed', color: '#16a34a' },
+                    { label: 'Cancelled', color: '#dc2626' }
+                ];
+                document.getElementById('statusBreakdownWrap').innerHTML = statuses.map(s => {
+                    const count = projects.filter(p => p.status === s.label).length;
+                    const pct = totalProj ? Math.round((count / totalProj) * 100) : 0;
+                    return `
+                        <div class="bar-row">
+                            <div class="bar-meta">
+                                <span>${s.label}</span>
+                                <span>${count} (${pct}%)</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width:${pct}%;background:${s.color};"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+            };
+
+            document.getElementById('refreshAllBtn').addEventListener('click', loadDashboardData);
+            loadDashboardData();
+        });
+    </script>
 </body>
 </html>
