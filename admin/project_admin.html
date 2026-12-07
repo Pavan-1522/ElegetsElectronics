@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Requests Admin | Elegets Electronics</title>
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-light: #2A4A6E;
+            --primary-dark: #071729;
+            --secondary: #01B4E4;
+            --secondary-light: #e0f7fa;
+            --accent: #F4A261;
+            --dark: #121212;
+            --light: #F8F9FA;
+            --light-gray: #f1f3f5;
+            --medium-gray: #dee2e6;
+            --gray: #6c757d;
+            --white: #ffffff;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --border-radius: 12px;
+            --font-primary: 'Montserrat', sans-serif;
+            --font-secondary: 'Poppins', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: var(--font-secondary);
+            background-color: var(--light-gray);
+            color: var(--dark);
+            margin: 0;
+            padding-top: 82px;
+        }
+        h1, h2, h3, h4, h5 { font-family: var(--font-primary); font-weight: 700; color: var(--primary); }
+
+        /* Top Navbar */
+        .admin-header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(13, 37, 63, 0.96);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 14px 0;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .admin-nav {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+        }
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--white); font-weight: 700; font-size: 1.35rem; text-decoration: none;
+            font-family: var(--font-primary);
+        }
+        .brand img { width: 38px; height: 38px; }
+        .nav-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .nav-pill {
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: var(--transition);
+        }
+        .nav-pill:hover, .nav-pill.active {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            border-color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Hero Banner */
+        .page-banner {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: var(--white);
+            padding: 36px 0 64px;
+        }
+        .page-banner h1 { color: var(--white); font-size: 2rem; margin-bottom: 0.35rem; }
+        .page-banner p { color: rgba(255, 255, 255, 0.78); margin: 0; font-size: 0.96rem; }
+
+        .main-wrap { margin-top: -40px; padding-bottom: 60px; }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .kpi-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(13, 37, 63, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .kpi-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .kpi-value { font-family: var(--font-primary); font-size: 1.45rem; font-weight: 700; color: var(--primary); line-height: 1.15; }
+        .kpi-label { font-size: 0.78rem; color: var(--gray); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+
+        /* Analytics Panel */
+        .panel-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(13, 37, 63, 0.06);
+            margin-bottom: 1.5rem;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.5rem;
+        }
+        .dist-row { margin-bottom: 0.75rem; }
+        .dist-row:last-child { margin-bottom: 0; }
+        .dist-header { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; font-weight: 500; }
+        .dist-bar-bg { width: 100%; height: 9px; background: var(--light-gray); border-radius: 50px; overflow: hidden; }
+        .dist-bar-fill { height: 100%; border-radius: 50px; transition: width 0.5s ease; }
+
+        /* Controls Bar */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
+            gap: 0.85rem;
+            align-items: center;
+        }
+
+        /* Table */
+        .table-responsive { overflow-x: auto; }
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .projects-table th {
+            background: var(--light-gray);
+            color: var(--primary);
+            font-family: var(--font-primary);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.9rem 0.85rem;
+            border-bottom: 2px solid var(--medium-gray);
+            white-space: nowrap;
+        }
+        .projects-table td {
+            padding: 0.95rem 0.85rem;
+            border-bottom: 1px solid var(--light-gray);
+            vertical-align: top;
+        }
+        .projects-table tbody tr:hover { background-color: #f8fbff; }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 50px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .status-Created { background: #e2e8f0; color: #334155; }
+        .status-Accepted { background: #dbeafe; color: #1d4ed8; }
+        .status-Started { background: #fef3c7; color: #b45309; }
+        .status-Testing { background: #ede9fe; color: #6d28d9; }
+        .status-Completed { background: #dcfce7; color: #15803d; }
+        .status-Cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .platform-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 9px; border-radius: 6px;
+            font-size: 0.74rem; font-weight: 600;
+            background: var(--secondary-light); color: var(--primary);
+        }
+        .custom-tag {
+            display: inline-block; padding: 2px 7px; border-radius: 4px;
+            font-size: 0.7rem; font-weight: 600;
+            background: #fff3cd; color: #856404;
+        }
+
+        .action-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
+        .btn-icon {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+            background: var(--white);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-icon.edit { color: #0d6efd; }
+        .btn-icon.edit:hover { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+        .btn-icon.mail { color: #0f766e; }
+        .btn-icon.mail:hover { background: #0f766e; color: #fff; border-color: #0f766e; }
+        .btn-icon.delete { color: #dc3545; }
+        .btn-icon.delete:hover { background: #dc3545; color: #fff; border-color: #dc3545; }
+
+        /* Email Preview Box */
+        .email-preview-frame {
+            border: 1px solid var(--medium-gray);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f4f6f9;
+            max-height: 440px;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        @media (max-width: 992px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .controls-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 576px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="container">
+            <nav class="admin-nav">
+                <a href="index.html" class="brand">
+                    <img src="elegets-logo-cut.png" alt="Elegets Logo">
+                    <span>Elegets Admin</span>
+                </a>
+                <div class="nav-actions">
+                    <a href="index.html" class="nav-pill"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    <a href="project_admin.html" class="nav-pill active"><i class="fas fa-microchip me-1"></i> Projects</a>
+                    <a href="internships_adm.html" class="nav-pill"><i class="fas fa-graduation-cap me-1"></i> Internships</a>
+                    <a href="../projects.html" target="_blank" class="nav-pill"><i class="fas fa-external-link-alt me-1"></i> Public Form</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="page-banner">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-project-diagram me-2"></i>Project Requests Management</h1>
+                <p>Review client requests, update statuses &amp; billing, analyze trends, and send professional status emails.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#sqlSetupModal">
+                    <i class="fas fa-database me-1"></i> DB Setup SQL
+                </button>
+                <button id="refreshBtn" class="btn btn-info btn-sm fw-semibold text-dark">
+                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div class="container main-wrap">
+        <div id="alertContainer"></div>
+
+        <!-- KPI Summary -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #e0f2fe; color: #0369a1;"><i class="fas fa-folder-open"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiTotal">0</div>
+                    <div class="kpi-label">Total Requests</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f1f5f9; color: #475569;"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiCreated">0</div>
+                    <div class="kpi-label">Created / New</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fef3c7; color: #b45309;"><i class="fas fa-cogs"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiActive">0</div>
+                    <div class="kpi-label">Accepted / Active</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #dcfce7; color: #15803d;"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiCompleted">0</div>
+                    <div class="kpi-label">Completed</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #d1fae5; color: #047857;"><i class="fas fa-rupee-sign"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiPaid">₹0</div>
+                    <div class="kpi-label">Total Paid</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background: #fee2e2; color: #b91c1c;"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div class="kpi-value" id="kpiBalance">₹0</div>
+                    <div class="kpi-label">Pending Balance</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Breakdown -->
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-info"></i>Project Analytics</h5>
+                <small class="text-muted" id="analyticsSubtitle">Live breakdown of all requests</small>
+            </div>
+            <div class="analytics-grid">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-3" style="font-size: 0.78rem; letter-spacing: 0.5px;">Status Distribution</h6>
+                    <div id="statusDistribution"></div>
+                </div>
+                <div>
+                    <h6 class="text-muted text-uppercase mb-3" style="font-size: 0.78rem; letter-spacing: 0.5px;">Platform &amp; Type Breakdown</h6>
+                    <div id="platformDistribution"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Sort Controls -->
+        <div class="panel-card">
+            <div class="controls-grid">
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Search Requests</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search name, email, phone, college, project...">
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Filter Status</label>
+                    <select id="statusFilter" class="form-select">
+                        <option value="ALL">All Statuses</option>
+                        <option value="Created">Created</option>
+                        <option value="Accepted">Accepted</option>
+                        <option value="Started / Processing">Started / Processing</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Filter Platform</label>
+                    <select id="platformFilter" class="form-select">
+                        <option value="ALL">All Platforms</option>
+                        <option value="App">App</option>
+                        <option value="Website">Website</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold mb-1">Sort By</label>
+                    <select id="sortSelect" class="form-select">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name_asc">Client Name (A-Z)</option>
+                        <option value="name_desc">Client Name (Z-A)</option>
+                        <option value="status">Project Status</option>
+                        <option value="amount_desc">Amount (High to Low)</option>
+                        <option value="balance_desc">Balance Due (High to Low)</option>
+                    </select>
+                </div>
+                <div class="align-self-end">
+                    <button id="clearFiltersBtn" class="btn btn-outline-secondary w-100" title="Reset Filters">
+                        <i class="fas fa-times"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Table -->
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-list me-2 text-primary"></i>Project Requests (<span id="visibleCount">0</span>)</h5>
+            </div>
+            <div class="table-responsive" id="tableContainer">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted mb-0">Loading project requests...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Project Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title text-white"><i class="fas fa-edit me-2"></i>Edit Project Request</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editProjectForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="edit_id" name="id">
+
+                        <!-- Status & Billing (Highlighted) -->
+                        <div class="p-3 rounded-3 mb-4" style="background: #f0f9ff; border: 1px solid #bae6fd;">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-tasks me-2"></i>Status &amp; Billing Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Project Status</label>
+                                    <select id="edit_status" name="status" class="form-select" required>
+                                        <option value="Created">Created</option>
+                                        <option value="Accepted">Accepted</option>
+                                        <option value="Started / Processing">Started / Processing</option>
+                                        <option value="Testing">Testing</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Project Amount (₹ or Note)</label>
+                                    <input type="text" id="edit_amount" name="amount" class="form-control" placeholder="e.g., 12000 or Will get shortly...">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Amount Paid (₹)</label>
+                                    <input type="number" step="0.01" min="0" id="edit_amount_paid" name="amount_paid" class="form-control" value="0">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Balance (₹)</label>
+                                    <input type="number" step="0.01" min="0" id="edit_balance" name="balance" class="form-control" value="0">
+                                    <small class="text-muted">Auto-calculates if Amount is numeric</small>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Admin Notes / Remarks (Optional)</label>
+                                    <input type="text" id="edit_admin_notes" name="admin_notes" class="form-control" placeholder="Internal notes or message to include in email...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personal Details -->
+                        <h6 class="fw-bold text-primary mb-2">Personal Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="edit_full_name" name="full_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" id="edit_email" name="email" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Phone</label>
+                                <input type="text" id="edit_phone" name="phone" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Alternate Phone</label>
+                                <input type="text" id="edit_alternate_phone" name="alternate_phone" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Academic Details -->
+                        <h6 class="fw-bold text-primary mb-2">Academic Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">College / Organization</label>
+                                <input type="text" id="edit_college_name" name="college_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Degree</label>
+                                <input type="text" id="edit_degree" name="degree" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Department</label>
+                                <input type="text" id="edit_department" name="department" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Year</label>
+                                <input type="text" id="edit_year_of_study" name="year_of_study" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Roll No.</label>
+                                <input type="text" id="edit_roll_number" name="roll_number" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Address Details -->
+                        <h6 class="fw-bold text-primary mb-2">Address Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-5">
+                                <label class="form-label">Address Line</label>
+                                <input type="text" id="edit_address_line" name="address_line" class="form-control" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">City</label>
+                                <input type="text" id="edit_city" name="city" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">State</label>
+                                <input type="text" id="edit_state" name="state" class="form-control" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Pincode</label>
+                                <input type="text" id="edit_pincode" name="pincode" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <!-- Project Details -->
+                        <h6 class="fw-bold text-primary mb-2">Project Specification</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Selected Project</label>
+                                <select id="edit_selected_project" name="selected_project" class="form-select" required>
+                                    <option value="Smart Factory IoT Monitoring & Predictive Maintenance">Smart Factory IoT Monitoring &amp; Predictive Maintenance</option>
+                                    <option value="Wearable Health & Vitals Monitoring System">Wearable Health &amp; Vitals Monitoring System</option>
+                                    <option value="Autonomous Agricultural Drone / Precision Farming">Autonomous Agricultural Drone / Precision Farming</option>
+                                    <option value="Smart Home Automation & Connected Hub">Smart Home Automation &amp; Connected Hub</option>
+                                    <option value="Edge AI Vision & Security Surveillance System">Edge AI Vision &amp; Security Surveillance System</option>
+                                    <option value="Smart EV Charging & Load Management Controller">Smart EV Charging &amp; Load Management Controller</option>
+                                    <option value="Smart Traffic & Street Light Automation System">Smart Traffic &amp; Street Light Automation System</option>
+                                    <option value="Solar Tracking & Smart Energy Meter">Solar Tracking &amp; Smart Energy Meter</option>
+                                    <option value="Custom">Custom</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label d-block">Companion Platform</label>
+                                <div class="d-flex gap-3 mt-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="platform_type" id="edit_plat_app" value="App">
+                                        <label class="form-check-label" for="edit_plat_app">App</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="platform_type" id="edit_plat_web" value="Website">
+                                        <label class="form-check-label" for="edit_plat_web">Website</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="platform_type" id="edit_plat_none" value="None">
+                                        <label class="form-check-label" for="edit_plat_none">None</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6" id="editCustomNameWrap">
+                                <label class="form-label">Custom Project Name</label>
+                                <input type="text" id="edit_custom_project_name" name="custom_project_name" class="form-control">
+                            </div>
+                            <div class="col-md-6" id="editCustomDescWrap">
+                                <label class="form-label">Custom Project Description</label>
+                                <textarea id="edit_custom_project_description" name="custom_project_description" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Extra Features Required</label>
+                                <textarea id="edit_extra_features" name="extra_features" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="saveEditBtn" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Mail Modal -->
+    <div class="modal fade" id="sendMailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--primary); color: #fff;">
+                    <h5 class="modal-title text-white"><i class="fas fa-envelope-open-text me-2"></i>Send Project Status Email</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Recipient Email</label>
+                            <input type="email" id="mailTo" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold small">Email Subject</label>
+                            <input type="text" id="mailSubject" class="form-control">
+                        </div>
+                    </div>
+                    <label class="form-label fw-semibold small">Professional Email Preview (All Project &amp; Billing Details Included)</label>
+                    <div id="emailPreviewContainer" class="email-preview-frame"></div>
+                    <div id="mailStatusMsg" class="mt-3"></div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between flex-wrap gap-2">
+                    <div class="d-flex gap-2">
+                        <button type="button" id="copyHtmlEmailBtn" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-copy me-1"></i> Copy HTML
+                        </button>
+                        <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt me-1"></i> Open Mail App
+                        </a>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" id="sendEmailNowBtn" class="btn btn-success px-4">
+                            <i class="fas fa-paper-plane me-1"></i> Send Mail Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DB Setup SQL Modal -->
+    <div class="modal fade" id="sqlSetupModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-database me-2"></i>Supabase <code>projects</code> Table SQL</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">Run this SQL once in your Supabase SQL Editor if the <code>projects</code> table does not exist yet:</p>
+                    <pre class="bg-dark text-light p-3 rounded small" style="white-space: pre-wrap;">CREATE TABLE IF NOT EXISTS public.projects (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  full_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  alternate_phone TEXT,
+  college_name TEXT NOT NULL,
+  degree TEXT NOT NULL,
+  department TEXT NOT NULL,
+  year_of_study TEXT NOT NULL,
+  roll_number TEXT,
+  address_line TEXT NOT NULL,
+  city TEXT NOT NULL,
+  state TEXT NOT NULL,
+  pincode TEXT NOT NULL,
+  selected_project TEXT NOT NULL,
+  custom_project_name TEXT,
+  custom_project_description TEXT,
+  platform_type TEXT NOT NULL DEFAULT 'None',
+  extra_features TEXT,
+  status TEXT NOT NULL DEFAULT 'Created',
+  amount TEXT NOT NULL DEFAULT 'Will get shortly after accepting project',
+  amount_paid NUMERIC NOT NULL DEFAULT 0,
+  balance NUMERIC NOT NULL DEFAULT 0,
+  admin_notes TEXT
+);
+
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert" ON public.projects FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public read" ON public.projects FOR SELECT USING (true);
+CREATE POLICY "Allow public update" ON public.projects FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Supabase Config ---
+            const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
+            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+            // --- Direct Google Apps Script Mail Webhook ---
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwlkauGCOlt7q2DS9ibqoFmDKsNbmpE1ctvtMPmChHvgHwKGaMmXX9p_JxWjT7GtAy9pg/exec';
+
+            // --- State & Elements ---
+            let allProjects = [];
+            let activeMailProject = null;
+            let activeMailHtml = '';
+
+            const alertContainer = document.getElementById('alertContainer');
+            const tableContainer = document.getElementById('tableContainer');
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const platformFilter = document.getElementById('platformFilter');
+            const sortSelect = document.getElementById('sortSelect');
+            const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            const sendMailModal = new bootstrap.Modal(document.getElementById('sendMailModal'));
+
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str ?? '';
+                return div.innerHTML;
+            };
+
+            const formatCurrency = (val) => {
+                const num = parseFloat(val);
+                return Number.isFinite(num) ? `₹${num.toLocaleString('en-IN')}` : escapeHtml(val || '0');
+            };
+
+            const statusCssClass = (status) => {
+                if (!status) return 'status-Created';
+                if (status.startsWith('Started')) return 'status-Started';
+                return `status-${status.replace(/\s+/g, '')}`;
+            };
+
+            const showAlert = (msg, type = 'success') => {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show shadow-sm" role="alert">
+                        ${msg}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>`;
+            };
+
+            // --- Load Data ---
+            const loadProjects = async () => {
+                tableContainer.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted mb-0">Loading project requests...</p></div>`;
+                const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+                if (error) {
+                    showAlert(`Error loading projects: ${escapeHtml(error.message)}. If the table is not created yet, click <strong>DB Setup SQL</strong> above.`, 'danger');
+                    tableContainer.innerHTML = `<p class="text-danger text-center py-4 mb-0">Failed to load project requests.</p>`;
+                    return;
+                }
+                allProjects = data || [];
+                renderAnalytics(allProjects);
+                applyFiltersAndRender();
+            };
+
+            // --- Analytics ---
+            const renderAnalytics = (projects) => {
+                const total = projects.length;
+                const createdCount = projects.filter(p => p.status === 'Created').length;
+                const activeCount = projects.filter(p => ['Accepted', 'Started / Processing', 'Testing'].includes(p.status)).length;
+                const completedCount = projects.filter(p => p.status === 'Completed').length;
+
+                const totalPaid = projects.reduce((sum, p) => sum + (parseFloat(p.amount_paid) || 0), 0);
+                const totalBalance = projects.reduce((sum, p) => sum + (parseFloat(p.balance) || 0), 0);
+
+                document.getElementById('kpiTotal').textContent = total;
+                document.getElementById('kpiCreated').textContent = createdCount;
+                document.getElementById('kpiActive').textContent = activeCount;
+                document.getElementById('kpiCompleted').textContent = completedCount;
+                document.getElementById('kpiPaid').textContent = `₹${totalPaid.toLocaleString('en-IN')}`;
+                document.getElementById('kpiBalance').textContent = `₹${totalBalance.toLocaleString('en-IN')}`;
+
+                const statuses = [
+                    { label: 'Created', color: '#64748b' },
+                    { label: 'Accepted', color: '#2563eb' },
+                    { label: 'Started / Processing', color: '#d97706' },
+                    { label: 'Testing', color: '#7c3aed' },
+                    { label: 'Completed', color: '#16a34a' },
+                    { label: 'Cancelled', color: '#dc2626' }
+                ];
+
+                document.getElementById('statusDistribution').innerHTML = statuses.map(s => {
+                    const count = projects.filter(p => p.status === s.label).length;
+                    const pct = total ? Math.round((count / total) * 100) : 0;
+                    return `
+                        <div class="dist-row">
+                            <div class="dist-header">
+                                <span>${s.label}</span>
+                                <span><strong>${count}</strong> (${pct}%)</span>
+                            </div>
+                            <div class="dist-bar-bg">
+                                <div class="dist-bar-fill" style="width:${pct}%; background:${s.color};"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                const platforms = [
+                    { label: 'App', color: '#01B4E4' },
+                    { label: 'Website', color: '#0D253F' },
+                    { label: 'None', color: '#94a3b8' }
+                ];
+                const customCount = projects.filter(p => p.selected_project === 'Custom').length;
+                const customPct = total ? Math.round((customCount / total) * 100) : 0;
+
+                document.getElementById('platformDistribution').innerHTML = platforms.map(pl => {
+                    const count = projects.filter(p => (p.platform_type || 'None') === pl.label).length;
+                    const pct = total ? Math.round((count / total) * 100) : 0;
+                    return `
+                        <div class="dist-row">
+                            <div class="dist-header">
+                                <span>Platform: ${pl.label}</span>
+                                <span><strong>${count}</strong> (${pct}%)</span>
+                            </div>
+                            <div class="dist-bar-bg">
+                                <div class="dist-bar-fill" style="width:${pct}%; background:${pl.color};"></div>
+                            </div>
+                        </div>`;
+                }).join('') + `
+                    <div class="dist-row mt-3 pt-2 border-top">
+                        <div class="dist-header">
+                            <span>Custom Projects</span>
+                            <span><strong>${customCount}</strong> / ${total} (${customPct}%)</span>
+                        </div>
+                        <div class="dist-bar-bg">
+                            <div class="dist-bar-fill" style="width:${customPct}%; background:#F4A261;"></div>
+                        </div>
+                    </div>`;
+            };
+
+            // --- Filter & Sort ---
+            const applyFiltersAndRender = () => {
+                const q = searchInput.value.trim().toLowerCase();
+                const st = statusFilter.value;
+                const pl = platformFilter.value;
+                const sort = sortSelect.value;
+
+                let list = allProjects.filter(p => {
+                    if (st !== 'ALL' && p.status !== st) return false;
+                    if (pl !== 'ALL' && (p.platform_type || 'None') !== pl) return false;
+                    if (q) {
+                        const haystack = [
+                            p.id, p.full_name, p.email, p.phone, p.college_name,
+                            p.department, p.city, p.selected_project, p.custom_project_name, p.extra_features
+                        ].join(' ').toLowerCase();
+                        if (!haystack.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                const numVal = (v) => {
+                    const n = parseFloat(v);
+                    return Number.isFinite(n) ? n : -1;
+                };
+
+                list.sort((a, b) => {
+                    switch (sort) {
+                        case 'oldest': return new Date(a.created_at) - new Date(b.created_at);
+                        case 'name_asc': return (a.full_name || '').localeCompare(b.full_name || '');
+                        case 'name_desc': return (b.full_name || '').localeCompare(a.full_name || '');
+                        case 'status': return (a.status || '').localeCompare(b.status || '');
+                        case 'amount_desc': return numVal(b.amount) - numVal(a.amount);
+                        case 'balance_desc': return (parseFloat(b.balance) || 0) - (parseFloat(a.balance) || 0);
+                        case 'newest':
+                        default: return new Date(b.created_at) - new Date(a.created_at);
+                    }
+                });
+
+                document.getElementById('visibleCount').textContent = list.length;
+                renderTable(list);
+            };
+
+            const renderTable = (list) => {
+                if (list.length === 0) {
+                    tableContainer.innerHTML = `<p class="text-center text-muted py-5 mb-0">No matching project requests found.</p>`;
+                    return;
+                }
+
+                const rows = list.map(p => {
+                    const isCustom = p.selected_project === 'Custom';
+                    const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                    const createdDate = p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                    const amountDisplay = Number.isFinite(parseFloat(p.amount)) && String(p.amount).trim() === String(parseFloat(p.amount))
+                        ? formatCurrency(p.amount)
+                        : `<span class="text-muted small">${escapeHtml(p.amount || 'Will get shortly after accepting project')}</span>`;
+
+                    return `
+                        <tr>
+                            <td>
+                                <strong>#${p.id}</strong><br>
+                                <small class="text-muted">${createdDate}</small>
+                            </td>
+                            <td>
+                                <strong>${escapeHtml(p.full_name)}</strong><br>
+                                <small class="text-muted"><i class="fas fa-envelope me-1"></i>${escapeHtml(p.email)}</small><br>
+                                <small class="text-muted"><i class="fas fa-phone me-1"></i>${escapeHtml(p.phone)}</small>
+                            </td>
+                            <td>
+                                <span>${escapeHtml(p.college_name)}</span><br>
+                                <small class="text-muted">${escapeHtml(p.degree)} &bull; ${escapeHtml(p.department)} (${escapeHtml(p.year_of_study)})</small><br>
+                                <small class="text-muted">${escapeHtml(p.city)}, ${escapeHtml(p.state)}</small>
+                            </td>
+                            <td style="max-width: 260px;">
+                                <div class="fw-semibold text-dark">${escapeHtml(projectTitle)}</div>
+                                <div class="d-flex gap-1 flex-wrap mt-1">
+                                    ${isCustom ? '<span class="custom-tag">Custom</span>' : ''}
+                                    <span class="platform-badge"><i class="fas fa-laptop-code"></i> ${escapeHtml(p.platform_type || 'None')}</span>
+                                </div>
+                                ${p.extra_features ? `<small class="text-muted d-block mt-1"><strong>Features:</strong> ${escapeHtml(p.extra_features)}</small>` : ''}
+                            </td>
+                            <td><span class="status-badge ${statusCssClass(p.status)}">${escapeHtml(p.status)}</span></td>
+                            <td>
+                                <div class="small"><strong>Amt:</strong> ${amountDisplay}</div>
+                                <div class="small text-success"><strong>Paid:</strong> ${formatCurrency(p.amount_paid)}</div>
+                                <div class="small text-danger"><strong>Bal:</strong> ${formatCurrency(p.balance)}</div>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn-icon edit" data-action="edit" data-id="${p.id}" title="Edit Project">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon mail" data-action="mail" data-id="${p.id}" title="Send Professional Email">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                    <button class="btn-icon delete" data-action="delete" data-id="${p.id}" title="Delete Project">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join('');
+
+                tableContainer.innerHTML = `
+                    <table class="projects-table">
+                        <thead>
+                            <tr>
+                                <th>ID / Date</th>
+                                <th>Client</th>
+                                <th>Academic &amp; City</th>
+                                <th>Project &amp; Platform</th>
+                                <th>Status</th>
+                                <th>Billing</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>`;
+            };
+
+            // --- Edit Modal Logic ---
+            const syncEditCustomVisibility = () => {
+                const isCustom = document.getElementById('edit_selected_project').value === 'Custom';
+                document.getElementById('editCustomNameWrap').style.display = isCustom ? 'block' : 'none';
+                document.getElementById('editCustomDescWrap').style.display = isCustom ? 'block' : 'none';
+            };
+            document.getElementById('edit_selected_project').addEventListener('change', syncEditCustomVisibility);
+
+            const autoCalcBalance = () => {
+                const amtRaw = document.getElementById('edit_amount').value.trim();
+                const paid = parseFloat(document.getElementById('edit_amount_paid').value) || 0;
+                const amtNum = parseFloat(amtRaw);
+                if (amtRaw !== '' && !Number.isNaN(amtNum) && /^-?\d+(\.\d+)?$/.test(amtRaw)) {
+                    document.getElementById('edit_balance').value = Math.max(0, amtNum - paid).toFixed(2);
+                }
+            };
+            document.getElementById('edit_amount').addEventListener('input', autoCalcBalance);
+            document.getElementById('edit_amount_paid').addEventListener('input', autoCalcBalance);
+
+            const openEditModal = (id) => {
+                const p = allProjects.find(item => String(item.id) === String(id));
+                if (!p) return;
+
+                const fields = [
+                    'id', 'status', 'amount', 'amount_paid', 'balance', 'admin_notes',
+                    'full_name', 'email', 'phone', 'alternate_phone',
+                    'college_name', 'degree', 'department', 'year_of_study', 'roll_number',
+                    'address_line', 'city', 'state', 'pincode',
+                    'selected_project', 'custom_project_name', 'custom_project_description', 'extra_features'
+                ];
+                fields.forEach(f => {
+                    const el = document.getElementById(`edit_${f}`);
+                    if (el) el.value = p[f] ?? '';
+                });
+
+                const plat = p.platform_type || 'None';
+                const radio = document.querySelector(`input[name="platform_type"][value="${plat}"]`);
+                if (radio) radio.checked = true;
+
+                syncEditCustomVisibility();
+                editModal.show();
+            };
+
+            document.getElementById('editProjectForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const saveBtn = document.getElementById('saveEditBtn');
+                const formData = Object.fromEntries(new FormData(e.target).entries());
+                const id = formData.id;
+                delete formData.id;
+
+                formData.amount_paid = parseFloat(formData.amount_paid) || 0;
+                formData.balance = parseFloat(formData.balance) || 0;
+                if (formData.selected_project !== 'Custom') {
+                    formData.custom_project_name = null;
+                    formData.custom_project_description = null;
+                }
+
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+                const { error } = await supabase.from('projects').update(formData).eq('id', id);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Changes';
+
+                if (error) {
+                    showAlert('Failed to update project: ' + escapeHtml(error.message), 'danger');
+                    return;
+                }
+                editModal.hide();
+                showAlert(`Project #${escapeHtml(id)} updated successfully!`, 'success');
+                await loadProjects();
+            });
+
+            // --- Professional HTML Email Builder ---
+            const buildProfessionalEmailHtml = (p) => {
+                const isCustom = p.selected_project === 'Custom';
+                const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                const amtRaw = String(p.amount || '').trim();
+                const amtDisplay = (amtRaw !== '' && !Number.isNaN(Number(amtRaw)))
+                    ? `₹${Number(amtRaw).toLocaleString('en-IN')}`
+                    : escapeHtml(amtRaw || 'Will get shortly after accepting project');
+                const paidDisplay = `₹${(parseFloat(p.amount_paid) || 0).toLocaleString('en-IN')}`;
+                const balDisplay = `₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}`;
+
+                const statusColors = {
+                    'Created': { bg: '#e2e8f0', fg: '#334155' },
+                    'Accepted': { bg: '#dbeafe', fg: '#1d4ed8' },
+                    'Started / Processing': { bg: '#fef3c7', fg: '#b45309' },
+                    'Testing': { bg: '#ede9fe', fg: '#6d28d9' },
+                    'Completed': { bg: '#dcfce7', fg: '#15803d' },
+                    'Cancelled': { bg: '#fee2e2', fg: '#b91c1c' }
+                };
+                const sc = statusColors[p.status] || statusColors['Created'];
+
+                return '<!DOCTYPE html><ht' + 'ml><bo' + 'dy style="margin:0;padding:0;background-color:#f4f6f9;font-family:\'Segoe UI\',Arial,sans-serif;color:#1e293b;">' + `
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f9;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(13,37,63,0.08);">
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#071729,#0D253F);padding:28px 32px;text-align:left;border-bottom:4px solid #01B4E4;">
+              <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:0.5px;">ELEGETS ELECTRONICS</h1>
+              <p style="margin:6px 0 0;color:#93c5fd;font-size:13px;">Project Request Status &amp; Specification Summary</p>
+            </td>
+          </tr>
+          <!-- Greeting & Status -->
+          <tr>
+            <td style="padding:28px 32px 16px;">
+              <p style="margin:0 0 12px;font-size:15px;">Dear <strong>${escapeHtml(p.full_name)}</strong>,</p>
+              <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475569;">
+                Thank you for partnering with <strong>Elegets Electronics</strong>. Here is the latest update and complete summary for your project request (<strong>Ref #${escapeHtml(p.id)}</strong>).
+              </p>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:20px;">
+                <span style="font-size:12px;text-transform:uppercase;color:#64748b;font-weight:600;letter-spacing:0.5px;">Current Project Status:</span>
+                <span style="display:inline-block;margin-left:8px;padding:5px 14px;border-radius:50px;background:${sc.bg};color:${sc.fg};font-weight:700;font-size:13px;">
+                  ${escapeHtml(p.status)}
+                </span>
+              </div>
+            </td>
+          </tr>
+          <!-- Project Details -->
+          <tr>
+            <td style="padding:0 32px 20px;">
+              <h3 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;color:#0D253F;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Project Details</h3>
+              <table width="100%" cellpadding="6" cellspacing="0" style="font-size:13.5px;">
+                <tr><td width="38%" style="color:#64748b;">Project Title</td><td style="font-weight:600;color:#0D253F;">${escapeHtml(projectTitle)} ${isCustom ? '<span style="color:#b45309;font-size:11px;">(Custom)</span>' : ''}</td></tr>
+                ${isCustom && p.custom_project_description ? `<tr><td style="color:#64748b;vertical-align:top;">Description</td><td style="color:#334155;">${escapeHtml(p.custom_project_description)}</td></tr>` : ''}
+                <tr><td style="color:#64748b;">Platform Required</td><td style="font-weight:600;">${escapeHtml(p.platform_type || 'None')}</td></tr>
+                <tr><td style="color:#64748b;vertical-align:top;">Extra Features</td><td>${escapeHtml(p.extra_features || 'None specified')}</td></tr>
+                ${p.admin_notes ? `<tr><td style="color:#64748b;vertical-align:top;">Engineer Remarks</td><td style="color:#0369a1;font-weight:500;">${escapeHtml(p.admin_notes)}</td></tr>` : ''}
+              </table>
+            </td>
+          </tr>
+          <!-- Billing Summary -->
+          <tr>
+            <td style="padding:0 32px 20px;">
+              <h3 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;color:#0D253F;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Billing &amp; Payment Summary</h3>
+              <table width="100%" cellpadding="10" cellspacing="0" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-size:13.5px;">
+                <tr><td style="color:#334155;">Total Project Amount</td><td align="right" style="font-weight:700;color:#0D253F;">${amtDisplay}</td></tr>
+                <tr><td style="color:#15803d;">Amount Paid</td><td align="right" style="font-weight:700;color:#15803d;">${paidDisplay}</td></tr>
+                <tr><td style="color:#b91c1c;border-top:1px solid #bae6fd;">Balance Due</td><td align="right" style="font-weight:700;color:#b91c1c;border-top:1px solid #bae6fd;">${balDisplay}</td></tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Client & Academic Details -->
+          <tr>
+            <td style="padding:0 32px 24px;">
+              <h3 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;color:#0D253F;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Client &amp; Academic Information</h3>
+              <table width="100%" cellpadding="5" cellspacing="0" style="font-size:13px;color:#334155;">
+                <tr><td width="38%" style="color:#64748b;">Phone</td><td>${escapeHtml(p.phone)}${p.alternate_phone ? ' / ' + escapeHtml(p.alternate_phone) : ''}</td></tr>
+                <tr><td style="color:#64748b;">Institution</td><td>${escapeHtml(p.college_name)}</td></tr>
+                <tr><td style="color:#64748b;">Course / Branch</td><td>${escapeHtml(p.degree)} - ${escapeHtml(p.department)} (${escapeHtml(p.year_of_study)})</td></tr>
+                <tr><td style="color:#64748b;">Address</td><td>${escapeHtml(p.address_line)}, ${escapeHtml(p.city)}, ${escapeHtml(p.state)} - ${escapeHtml(p.pincode)}</td></tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background:#0D253F;padding:18px 32px;text-align:center;color:#cbd5e1;font-size:12px;">
+              <p style="margin:0 0 4px;">Elegets Electronics &bull; 123 Tech Park, Visakhapatnam, India 530041</p>
+              <p style="margin:0;">Email: contact.elegets@gmail.com &bull; Phone: +91 6302085024</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+` + '<' + '/body><' + '/html>';
+            };
+
+            const openMailModal = (id) => {
+                const p = allProjects.find(item => String(item.id) === String(id));
+                if (!p) return;
+                activeMailProject = p;
+                const projectTitle = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                const subject = `[Elegets Electronics] Project #${p.id} Update: ${projectTitle} (${p.status})`;
+
+                document.getElementById('mailTo').value = p.email;
+                document.getElementById('mailSubject').value = subject;
+                activeMailHtml = buildProfessionalEmailHtml(p);
+                document.getElementById('emailPreviewContainer').innerHTML = activeMailHtml;
+                document.getElementById('mailStatusMsg').innerHTML = '';
+
+                const plainTextBody = [
+                    `Dear ${p.full_name},`,
+                    ``,
+                    `Here is the latest update for your project request (Ref #${p.id}):`,
+                    `Status: ${p.status}`,
+                    `Project: ${projectTitle}`,
+                    `Platform: ${p.platform_type}`,
+                    `Extra Features: ${p.extra_features || 'None'}`,
+                    `Amount: ${p.amount}`,
+                    `Amount Paid: Rs. ${p.amount_paid}`,
+                    `Balance: Rs. ${p.balance}`,
+                    ``,
+                    `Regards,`,
+                    `Elegets Electronics`
+                ].join('\n');
+
+                document.getElementById('mailtoFallbackBtn').href =
+                    `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainTextBody)}`;
+
+                sendMailModal.show();
+            };
+
+            document.getElementById('copyHtmlEmailBtn').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(activeMailHtml);
+                    document.getElementById('mailStatusMsg').innerHTML = '<div class="alert alert-info py-2 mb-0 small">HTML email copied to clipboard!</div>';
+                } catch {
+                    document.getElementById('mailStatusMsg').innerHTML = '<div class="alert alert-warning py-2 mb-0 small">Could not copy automatically.</div>';
+                }
+            });
+
+            document.getElementById('sendEmailNowBtn').addEventListener('click', async () => {
+                if (!activeMailProject) return;
+                const btn = document.getElementById('sendEmailNowBtn');
+                const statusEl = document.getElementById('mailStatusMsg');
+                const to = document.getElementById('mailTo').value.trim();
+                const subject = document.getElementById('mailSubject').value.trim();
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+                statusEl.innerHTML = '';
+
+                try {
+                    const res = await fetch(MAIL_WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            to,
+                            subject,
+                            htmlBody: activeMailHtml,
+                            project: activeMailProject
+                        })
+                    });
+                    if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
+                    statusEl.innerHTML = `<div class="alert alert-success py-2 mb-0 small"><i class="fas fa-check-circle me-1"></i> Email sent successfully to <strong>${escapeHtml(to)}</strong>!</div>`;
+                } catch (err) {
+                    console.error('Email send error:', err);
+                    statusEl.innerHTML = `<div class="alert alert-danger py-2 mb-0 small">Send failed: ${escapeHtml(err.message)}. You can use <strong>Open Mail App</strong> or <strong>Copy HTML</strong> as fallback.</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send Mail Now';
+                }
+            });
+
+            // --- Table Action Delegation ---
+            tableContainer.addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const { action, id } = btn.dataset;
+
+                if (action === 'edit') openEditModal(id);
+                else if (action === 'mail') openMailModal(id);
+                else if (action === 'delete') {
+                    if (!confirm(`Are you sure you want to delete project request #${id}?`)) return;
+                    const { error } = await supabase.from('projects').delete().eq('id', id);
+                    if (error) showAlert('Error deleting project: ' + escapeHtml(error.message), 'danger');
+                    else {
+                        showAlert(`Project #${escapeHtml(id)} deleted.`, 'success');
+                        await loadProjects();
+                    }
+                }
+            });
+
+            // --- Filter / Sort Events ---
+            [searchInput, statusFilter, platformFilter, sortSelect].forEach(el => {
+                el.addEventListener('input', applyFiltersAndRender);
+                el.addEventListener('change', applyFiltersAndRender);
+            });
+            document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+                searchInput.value = '';
+                statusFilter.value = 'ALL';
+                platformFilter.value = 'ALL';
+                sortSelect.value = 'newest';
+                applyFiltersAndRender();
+            });
+            document.getElementById('refreshBtn').addEventListener('click', loadProjects);
+
+            loadProjects();
+        });
+    </script>
+</body>
+</html>
