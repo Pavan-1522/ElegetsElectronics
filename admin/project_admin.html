@@ -617,12 +617,24 @@
                 <div class="modal-body p-4">
                     <div class="row g-3 mb-3">
                         <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Email Type</label>
+                            <select id="mailTemplateType" class="form-select">
+                                <option value="status">Project Status &amp; Summary</option>
+                                <option value="advance">Advance Payment Request (30% Advance)</option>
+                                <option value="reminder">Payment Reminder (Balance Due)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
                             <label class="form-label fw-semibold small">Recipient Email</label>
                             <input type="email" id="mailTo" class="form-control" readonly>
                         </div>
                         <div class="col-md-7">
                             <label class="form-label fw-semibold small">Email Subject</label>
                             <input type="text" id="mailSubject" class="form-control">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Optional Note (for Client)</label>
+                            <input type="text" id="mailCustomNote" class="form-control" placeholder="e.g., Please complete by Friday">
                         </div>
                     </div>
                     <label class="form-label fw-semibold small">Professional Email Preview (All Project &amp; Billing Details Included)</label>
@@ -1119,15 +1131,24 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
             });
 
             // --- Professional HTML Email Builder ---
-            const buildProfessionalEmailHtml = (p) => {
+            const buildProfessionalEmailHtml = (p, templateType = 'status', customNote = '') => {
                 const isCustom = p.selected_project === 'Custom';
                 const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
                 const amtRaw = String(p.amount || '').trim();
-                const amtDisplay = (amtRaw !== '' && !Number.isNaN(Number(amtRaw)))
-                    ? `₹${Number(amtRaw).toLocaleString('en-IN')}`
+                const isNumericAmt = amtRaw !== '' && !Number.isNaN(Number(amtRaw));
+                const totalNum = isNumericAmt ? Number(amtRaw) : 0;
+                const amtDisplay = isNumericAmt
+                    ? `₹${totalNum.toLocaleString('en-IN')}`
                     : escapeHtml(amtRaw || 'Will get shortly after accepting project');
-                const paidDisplay = `₹${(parseFloat(p.amount_paid) || 0).toLocaleString('en-IN')}`;
-                const balDisplay = `₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}`;
+                const advNum = isNumericAmt ? Math.ceil(totalNum * 0.30) : 0;
+                const advDisplay = isNumericAmt ? `₹${advNum.toLocaleString('en-IN')}` : '30% of Quoted Amount';
+                const paidNum = parseFloat(p.amount_paid) || 0;
+                const paidDisplay = `₹${paidNum.toLocaleString('en-IN')}`;
+                const balNum = parseFloat(p.balance) || 0;
+                const balDisplay = `₹${balNum.toLocaleString('en-IN')}`;
+
+                const portalUrl = `https://elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}`;
+                const trackUrl = `https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}`;
 
                 const statusColors = {
                     'Created': { bg: '#e2e8f0', fg: '#334155' },
@@ -1139,6 +1160,52 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 };
                 const sc = statusColors[p.status] || statusColors['Created'];
 
+                let headerSubtitle = `Project Status Update (Ref #${escapeHtml(p.id)})`;
+                let introHtml = `Thank you for partnering with <strong>Elegets Electronics</strong>. Here is the latest update and complete summary for your project request (<strong>Ref #${escapeHtml(p.id)}</strong>).`;
+                let paymentInstructionsHtml = '';
+                let primaryBtnText = 'Accept Terms &amp; Pay 30% Advance / Balance';
+
+                if (templateType === 'advance') {
+                    headerSubtitle = `Project Accepted — 30% Advance Payment Request (Ref #${escapeHtml(p.id)})`;
+                    introHtml = `Great news! Your project request <strong>"${escapeHtml(projectTitle)}" (Ref #${escapeHtml(p.id)})</strong> has been <strong>accepted</strong> by our engineering team. To confirm your slot and begin component procurement, we kindly request you to accept our Terms &amp; Conditions and complete the <strong>30% minimum advance payment (${advDisplay})</strong>.<br><br><strong>Important:</strong> Project development and hardware/software work will start immediately after your 30% advance payment is completed and verified.`;
+                    primaryBtnText = `Accept Terms &amp; Pay Advance (${advDisplay})`;
+                    paymentInstructionsHtml = `
+                      <tr>
+                        <td style="padding:0 32px 20px;">
+                          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px 18px;">
+                            <h3 style="margin:0 0 8px;font-size:14px;color:#166534;">How to Access &amp; Complete Your Advance Payment</h3>
+                            <ol style="margin:0;padding-left:18px;font-size:13.5px;color:#1e293b;line-height:1.65;">
+                              <li>Click the <strong>${primaryBtnText}</strong> button below to open your Client Portal.</li>
+                              <li>Sign in using your <strong>Project ID (#${escapeHtml(p.id)})</strong> and your <strong>Registered Email (${escapeHtml(p.email)})</strong>.</li>
+                              <li>Review and accept the <strong>Project Terms &amp; Conditions</strong>.</li>
+                              <li>Scan the <strong>UPI QR Code</strong> (or tap <em>Open UPI App</em>) to pay <strong>${advDisplay}</strong> (or full amount), then submit your <strong>UPI UTR / Transaction ID</strong>.</li>
+                            </ol>
+                          </div>
+                        </td>
+                      </tr>`;
+                } else if (templateType === 'reminder') {
+                    headerSubtitle = `Friendly Payment Reminder (Ref #${escapeHtml(p.id)})`;
+                    introHtml = `We hope you are doing well! This is a gentle reminder regarding the pending balance of <strong>${balDisplay}</strong> for your project <strong>"${escapeHtml(projectTitle)}" (Ref #${escapeHtml(p.id)})</strong>. Kindly complete the remaining payment at your convenience so we can proceed smoothly with project completion and dispatch.`;
+                    primaryBtnText = `Pay Remaining Balance (${balDisplay})`;
+                    paymentInstructionsHtml = `
+                      <tr>
+                        <td style="padding:0 32px 20px;">
+                          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px 18px;">
+                            <h3 style="margin:0 0 8px;font-size:14px;color:#92400e;">How to Complete Your Pending Payment</h3>
+                            <ol style="margin:0;padding-left:18px;font-size:13.5px;color:#1e293b;line-height:1.65;">
+                              <li>Click the <strong>${primaryBtnText}</strong> button below to open the Elegets Client Portal.</li>
+                              <li>Enter your <strong>Project ID (#${escapeHtml(p.id)})</strong> and <strong>Registered Email (${escapeHtml(p.email)})</strong>.</li>
+                              <li>Choose <strong>Full Balance</strong> or <strong>Custom Partial Amount</strong>, pay via UPI QR / UPI App, and submit your <strong>UPI UTR Reference ID</strong>.</li>
+                            </ol>
+                          </div>
+                        </td>
+                      </tr>`;
+                }
+
+                const noteBlock = customNote
+                    ? `<div style="background:#f0f9ff;border-left:4px solid #01B4E4;padding:10px 14px;border-radius:6px;margin-bottom:16px;font-size:13.5px;color:#0D253F;"><strong>Message from Elegets Team:</strong> ${escapeHtml(customNote)}</div>`
+                    : '';
+
                 return '<!DOCTYPE html><ht' + 'ml><bo' + 'dy style="margin:0;padding:0;background-color:#f4f6f9;font-family:\'Segoe UI\',Arial,sans-serif;color:#1e293b;">' + `
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f9;padding:24px 12px;">
     <tr>
@@ -1148,17 +1215,16 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
           <tr>
             <td style="background:#0D253F;padding:22px 28px;text-align:left;border-bottom:3px solid #01B4E4;">
               <h1 style="margin:0;color:#ffffff;font-size:19px;font-weight:600;">Elegets Electronics</h1>
-              <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">Project Status Update (Ref #${escapeHtml(p.id)})</p>
+              <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">${headerSubtitle}</p>
             </td>
           </tr>
           <!-- Greeting & Status -->
           <tr>
             <td style="padding:28px 32px 16px;">
               <p style="margin:0 0 12px;font-size:15px;">Dear <strong>${escapeHtml(p.full_name)}</strong>,</p>
-              <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475569;">
-                Thank you for partnering with <strong>Elegets Electronics</strong>. Here is the latest update and complete summary for your project request (<strong>Ref #${escapeHtml(p.id)}</strong>).
-              </p>
-              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:20px;">
+              <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475569;">${introHtml}</p>
+              ${noteBlock}
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:12px;">
                 <span style="font-size:12px;text-transform:uppercase;color:#64748b;font-weight:600;letter-spacing:0.5px;">Current Project Status:</span>
                 <span style="display:inline-block;margin-left:8px;padding:5px 14px;border-radius:50px;background:${sc.bg};color:${sc.fg};font-weight:700;font-size:13px;">
                   ${escapeHtml(p.status)}
@@ -1166,6 +1232,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
               </div>
             </td>
           </tr>
+          ${paymentInstructionsHtml}
           <!-- Project Details -->
           <tr>
             <td style="padding:0 32px 20px;">
@@ -1185,6 +1252,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
               <h3 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;color:#0D253F;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Billing &amp; Payment Summary</h3>
               <table width="100%" cellpadding="10" cellspacing="0" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-size:13.5px;">
                 <tr><td style="color:#334155;">Total Project Amount</td><td align="right" style="font-weight:700;color:#0D253F;">${amtDisplay}</td></tr>
+                ${isNumericAmt ? `<tr><td style="color:#0369a1;">30% Minimum Advance</td><td align="right" style="font-weight:700;color:#0369a1;">${advDisplay}</td></tr>` : ''}
                 <tr><td style="color:#15803d;">Amount Paid</td><td align="right" style="font-weight:700;color:#15803d;">${paidDisplay}</td></tr>
                 <tr><td style="color:#b91c1c;border-top:1px solid #bae6fd;">Balance Due</td><td align="right" style="font-weight:700;color:#b91c1c;border-top:1px solid #bae6fd;">${balDisplay}</td></tr>
               </table>
@@ -1201,10 +1269,10 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 <tr><td style="color:#64748b;">Address</td><td>${escapeHtml(p.address_line)}, ${escapeHtml(p.city)}, ${escapeHtml(p.state)} - ${escapeHtml(p.pincode)}</td></tr>
               </table>
               <div style="text-align:center;margin-top:20px;">
-                <a href="https://elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">Accept Terms &amp; Pay 30% Advance / Balance</a>
-                <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">Track Project Status</a>
+                <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">${primaryBtnText}</a>
+                <a href="${trackUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">Track Project Status</a>
               </div>
-              <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Client Portal (sign in with your registered email): <a href="https://elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}</a></p>
+              <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Client Portal: <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">${portalUrl}</a><br>Status Tracker: <a href="${trackUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">${trackUrl}</a></p>
             </td>
           </tr>
           <!-- Footer -->
@@ -1222,32 +1290,34 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
 ` + '<' + '/body><' + '/html>';
             };
 
-            const openMailModal = (id) => {
-                const p = allProjects.find(item => String(item.id) === String(id));
-                if (!p) return;
-                activeMailProject = p;
-                const projectTitle = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
-                const subject = `Elegets Electronics: Project #${p.id} Update (${p.status})`;
+            const refreshMailModalPreview = () => {
+                if (!activeMailProject) return;
+                const p = activeMailProject;
+                const tplType = document.getElementById('mailTemplateType').value;
+                const customNote = document.getElementById('mailCustomNote').value.trim();
 
-                document.getElementById('mailTo').value = p.email;
+                let subject = `Elegets Electronics: Project #${p.id} Update (${p.status})`;
+                if (tplType === 'advance') {
+                    subject = `Elegets Electronics: Project #${p.id} Accepted — 30% Advance Payment Request`;
+                } else if (tplType === 'reminder') {
+                    subject = `Elegets Electronics: Friendly Payment Reminder for Project #${p.id}`;
+                }
+
                 document.getElementById('mailSubject').value = subject;
-                activeMailHtml = buildProfessionalEmailHtml(p);
+                activeMailHtml = buildProfessionalEmailHtml(p, tplType, customNote);
                 document.getElementById('emailPreviewContainer').innerHTML = activeMailHtml;
-                document.getElementById('mailStatusMsg').innerHTML = '';
 
+                const projectTitle = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
                 const plainTextBody = [
                     `Dear ${p.full_name},`,
                     ``,
-                    `Here is the latest update for your project request (Ref #${p.id}):`,
-                    `Status: ${p.status}`,
-                    `Project: ${projectTitle}`,
-                    `Platform: ${p.platform_type}`,
-                    `Extra Features: ${p.extra_features || 'None'}`,
-                    `Amount: ${p.amount}`,
-                    `Amount Paid: Rs. ${p.amount_paid}`,
-                    `Balance: Rs. ${p.balance}`,
-                    ``,
-                    `Track your project status: https://elegets.in/tracking.html?type=project&id=${p.id}`,
+                    tplType === 'advance'
+                        ? `Your project #${p.id} (${projectTitle}) is accepted. Project work will begin after 30% advance payment.`
+                        : (tplType === 'reminder'
+                            ? `Friendly reminder: Your project #${p.id} (${projectTitle}) has a pending balance of Rs. ${p.balance}.`
+                            : `Here is the latest update for your project #${p.id} (${projectTitle}): Status is ${p.status}.`),
+                    `Client Portal (Terms & Payment): https://elegets.in/project_portal.html?id=${p.id}`,
+                    `Track Project Status: https://elegets.in/tracking.html?type=project&id=${p.id}`,
                     ``,
                     `Regards,`,
                     `Elegets Electronics`
@@ -1255,7 +1325,20 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
 
                 document.getElementById('mailtoFallbackBtn').href =
                     `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainTextBody)}`;
+            };
 
+            document.getElementById('mailTemplateType').addEventListener('change', refreshMailModalPreview);
+            document.getElementById('mailCustomNote').addEventListener('input', refreshMailModalPreview);
+
+            const openMailModal = (id) => {
+                const p = allProjects.find(item => String(item.id) === String(id));
+                if (!p) return;
+                activeMailProject = p;
+                document.getElementById('mailTo').value = p.email;
+                document.getElementById('mailTemplateType').value = (p.status === 'Accepted' && (parseFloat(p.amount_paid) || 0) === 0) ? 'advance' : 'status';
+                document.getElementById('mailCustomNote').value = '';
+                document.getElementById('mailStatusMsg').innerHTML = '';
+                refreshMailModalPreview();
                 sendMailModal.show();
             };
 
