@@ -451,6 +451,32 @@
                                     <label class="form-label fw-semibold">Admin Notes / Remarks (Optional)</label>
                                     <input type="text" id="edit_admin_notes" name="admin_notes" class="form-control" placeholder="Internal notes or message to include in email...">
                                 </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Shipping Status</label>
+                                    <select id="edit_shipping_status" name="shipping_status" class="form-select">
+                                        <option value="Not Shipped">Not Shipped</option>
+                                        <option value="Video Sent - Awaiting Confirmation">Video Sent - Awaiting Confirmation</option>
+                                        <option value="Packed & Ready">Packed &amp; Ready</option>
+                                        <option value="Shipped / In Transit">Shipped / In Transit</option>
+                                        <option value="Delivered">Delivered</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Courier / Carrier</label>
+                                    <input type="text" id="edit_shipping_carrier" name="shipping_carrier" class="form-control" placeholder="e.g., DTDC, BlueDart">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Tracking Number</label>
+                                    <input type="text" id="edit_shipping_tracking_id" name="shipping_tracking_id" class="form-control" placeholder="Tracking ID">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Working Proof Video URL</label>
+                                    <input type="url" id="edit_working_video_url" name="working_video_url" class="form-control" placeholder="https://...">
+                                </div>
+                                <div class="col-12">
+                                    <div id="editTermsStatus" class="small fw-semibold"></div>
+                                    <div id="editPaymentHistory" class="mt-2 small"></div>
+                                </div>
                             </div>
                         </div>
 
@@ -658,8 +684,37 @@
   amount TEXT NOT NULL DEFAULT 'Will get shortly after accepting project',
   amount_paid NUMERIC NOT NULL DEFAULT 0,
   balance NUMERIC NOT NULL DEFAULT 0,
-  admin_notes TEXT
+  admin_notes TEXT,
+  terms_accepted BOOLEAN DEFAULT FALSE,
+  terms_accepted_at TIMESTAMPTZ,
+  working_video_url TEXT,
+  shipping_carrier TEXT,
+  shipping_tracking_id TEXT,
+  shipping_status TEXT DEFAULT 'Not Shipped'
 );
+
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS working_video_url TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS shipping_carrier TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS shipping_tracking_id TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS shipping_status TEXT DEFAULT 'Not Shipped';
+
+CREATE TABLE IF NOT EXISTS public.project_payments (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  project_id BIGINT REFERENCES public.projects(id) ON DELETE CASCADE,
+  amount NUMERIC NOT NULL,
+  payment_type TEXT NOT NULL,
+  cashfree_order_id TEXT,
+  proof_url TEXT,
+  payment_status TEXT NOT NULL DEFAULT 'PENDING_VERIFICATION'
+);
+ALTER TABLE public.project_payments ADD COLUMN IF NOT EXISTS proof_url TEXT;
+ALTER TABLE public.project_payments ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert payments" ON public.project_payments FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public read payments" ON public.project_payments FOR SELECT USING (true);
+CREATE POLICY "Allow public update payments" ON public.project_payments FOR UPDATE USING (true);
 
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public insert" ON public.projects FOR INSERT WITH CHECK (true);
@@ -948,12 +1003,13 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
             document.getElementById('edit_amount').addEventListener('input', autoCalcBalance);
             document.getElementById('edit_amount_paid').addEventListener('input', autoCalcBalance);
 
-            const openEditModal = (id) => {
+            const openEditModal = async (id) => {
                 const p = allProjects.find(item => String(item.id) === String(id));
                 if (!p) return;
 
                 const fields = [
                     'id', 'status', 'amount', 'amount_paid', 'balance', 'admin_notes',
+                    'shipping_status', 'shipping_carrier', 'shipping_tracking_id', 'working_video_url',
                     'full_name', 'email', 'phone', 'alternate_phone',
                     'college_name', 'degree', 'department', 'year_of_study', 'roll_number',
                     'address_line', 'city', 'state', 'pincode',
@@ -963,6 +1019,66 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                     const el = document.getElementById(`edit_${f}`);
                     if (el) el.value = p[f] ?? '';
                 });
+
+                document.getElementById('editTermsStatus').innerHTML = p.terms_accepted
+                    ? `<span class="text-success"><i class="fas fa-check-circle me-1"></i>Client Accepted Terms &amp; Conditions</span>`
+                    : `<span class="text-warning"><i class="fas fa-clock me-1"></i>Client has not accepted Terms &amp; Conditions yet</span>`;
+
+                const renderEditPayments = async (proj) => {
+                    const { data: pays } = await supabase.from('project_payments').select('*').eq('project_id', proj.id).order('created_at', { ascending: false });
+                    const wrap = document.getElementById('editPaymentHistory');
+                    if (!pays || !pays.length) {
+                        wrap.innerHTML = `<span class="text-muted">No UPI payments submitted yet.</span>`;
+                        return;
+                    }
+                    wrap.innerHTML = `<strong>Submitted Payments:</strong><div class="mt-1 d-flex flex-column gap-1">` + pays.map(pm => {
+                        const isPending = pm.payment_status === 'PENDING_VERIFICATION';
+                        const badge = pm.payment_status === 'VERIFIED' || pm.payment_status === 'SUCCESS' ? 'bg-success' : (pm.payment_status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark');
+                        return `<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 border rounded bg-white">
+                            <div>
+                                <span class="badge ${badge} me-1">${escapeHtml(pm.payment_status)}</span>
+                                <strong>₹${Number(pm.amount).toLocaleString('en-IN')}</strong> (${escapeHtml(pm.payment_type)}) · UTR: <code>${escapeHtml(pm.cashfree_order_id || 'N/A')}</code>
+                                ${pm.proof_url ? `<a href="${escapeHtml(pm.proof_url)}" target="_blank" rel="noopener noreferrer" class="ms-1">[Screenshot]</a>` : ''}
+                            </div>
+                            ${isPending ? `<div class="d-flex gap-1">
+                                <button type="button" class="btn btn-xs btn-success py-0 px-2" data-pay-act="approve" data-pay-id="${pm.id}" data-pay-amt="${pm.amount}" data-proj-id="${proj.id}">Approve</button>
+                                <button type="button" class="btn btn-xs btn-danger py-0 px-2" data-pay-act="reject" data-pay-id="${pm.id}" data-proj-id="${proj.id}">Reject</button>
+                            </div>` : ''}
+                        </div>`;
+                    }).join('') + `</div>`;
+                };
+
+                await renderEditPayments(p);
+
+                document.getElementById('editPaymentHistory').onclick = async (ev) => {
+                    const btn = ev.target.closest('[data-pay-act]');
+                    if (!btn) return;
+                    const act = btn.dataset.payAct;
+                    const payId = btn.dataset.payId;
+                    const projId = btn.dataset.projId;
+                    btn.disabled = true;
+
+                    if (act === 'approve') {
+                        const addAmt = parseFloat(btn.dataset.payAmt) || 0;
+                        const curPaid = parseFloat(document.getElementById('edit_amount_paid').value) || 0;
+                        const newPaid = curPaid + addAmt;
+                        const amtRaw = document.getElementById('edit_amount').value.trim();
+                        const totalNum = /^-?\d+(\.\d+)?$/.test(amtRaw) ? parseFloat(amtRaw) : null;
+                        const newBal = totalNum !== null ? Math.max(0, totalNum - newPaid) : Math.max(0, (parseFloat(document.getElementById('edit_balance').value) || 0) - addAmt);
+
+                        await supabase.from('project_payments').update({ payment_status: 'VERIFIED' }).eq('id', payId);
+                        await supabase.from('projects').update({ amount_paid: newPaid, balance: newBal }).eq('id', projId);
+                        document.getElementById('edit_amount_paid').value = newPaid;
+                        document.getElementById('edit_balance').value = newBal;
+                        await loadProjects();
+                        const updatedProj = allProjects.find(x => String(x.id) === String(projId));
+                        if (updatedProj) await renderEditPayments(updatedProj);
+                    } else if (act === 'reject') {
+                        await supabase.from('project_payments').update({ payment_status: 'REJECTED' }).eq('id', payId);
+                        const curProj = allProjects.find(x => String(x.id) === String(projId));
+                        if (curProj) await renderEditPayments(curProj);
+                    }
+                };
 
                 const plat = p.platform_type || 'None';
                 const radio = document.querySelector(`input[name="platform_type"][value="${plat}"]`);
@@ -1085,9 +1201,10 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 <tr><td style="color:#64748b;">Address</td><td>${escapeHtml(p.address_line)}, ${escapeHtml(p.city)}, ${escapeHtml(p.state)} - ${escapeHtml(p.pincode)}</td></tr>
               </table>
               <div style="text-align:center;margin-top:20px;">
-                <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:13.5px;">Track Project Status</a>
+                <a href="https://elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">Accept Terms &amp; Pay 30% Advance / Balance</a>
+                <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;font-size:13.5px;margin:4px;">Track Project Status</a>
               </div>
-              <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Or open: <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">https://elegets.in/tracking.html?type=project&amp;id=${encodeURIComponent(p.id)}</a></p>
+              <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Client Portal (sign in with your registered email): <a href="https://elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">elegets.in/project_portal.html?id=${encodeURIComponent(p.id)}</a></p>
             </td>
           </tr>
           <!-- Footer -->

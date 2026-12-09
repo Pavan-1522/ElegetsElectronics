@@ -1160,6 +1160,7 @@
                         </div>
                         <div class="summary-details" id="summaryDetails"></div>
                         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                            <a id="portalProjectLink" href="project_portal.html" class="btn-outline" style="background:#16a34a;border-color:#16a34a;color:#fff;">Client Portal (Terms &amp; Pay)</a>
                             <a id="trackProjectLink" href="tracking.html" class="btn-outline" style="background:var(--primary);color:#fff;">Track Project Status</a>
                             <button type="button" id="submitAnotherBtn" class="btn-outline">Submit Another Request</button>
                         </div>
@@ -1349,6 +1350,7 @@
                     `;
                     if (projId) {
                         document.getElementById('trackProjectLink').href = `tracking.html?type=project&id=${encodeURIComponent(projId)}`;
+                        document.getElementById('portalProjectLink').href = `project_portal.html?id=${encodeURIComponent(projId)}`;
                     }
 
                     form.style.display = 'none';

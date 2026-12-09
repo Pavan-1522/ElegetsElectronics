@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://api.qrserver.com https://res.cloudinary.com; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Project Portal &amp; Payment | Elegets Electronics</title>
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-dark: #071729;
+            --secondary: #01B4E4;
+            --light: #F8F9FA;
+            --gray: #6c757d;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            color: #1e293b;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-bar {
+            background: var(--primary-dark);
+            color: #fff;
+            padding: 14px 0;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.3rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .brand img {
+            width: 38px;
+            height: 38px;
+        }
+
+        .portal-wrap {
+            max-width: 1040px;
+            margin: 32px auto 64px;
+            padding: 0 18px;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 1.75rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 24px rgba(13, 37, 63, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .gate-card {
+            max-width: 480px;
+            margin: 48px auto;
+        }
+
+        /* Amazon-style Stepper */
+        .steps-track {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 1.25rem 0 0.5rem;
+        }
+
+        .steps-track::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 8%;
+            right: 8%;
+            height: 4px;
+            background: #cbd5e1;
+            z-index: 1;
+        }
+
+        .steps-progress {
+            position: absolute;
+            top: 20px;
+            left: 8%;
+            height: 4px;
+            background: #16a34a;
+            z-index: 2;
+            transition: width 0.4s ease;
+        }
+
+        .step-node {
+            position: relative;
+            z-index: 3;
+            flex: 1;
+            text-align: center;
+            padding: 0 4px;
+        }
+
+        .step-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            border: 3px solid #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .step-node.done .step-circle {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .step-node.current .step-circle {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 5px rgba(1, 180, 228, 0.25);
+        }
+
+        .step-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .step-node.done .step-label,
+        .step-node.current .step-label {
+            color: var(--primary);
+        }
+
+        .terms-scroll {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            max-height: 230px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #334155;
+        }
+
+        .terms-scroll li {
+            margin-bottom: 8px;
+        }
+
+        .billing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .bill-tile {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .bill-tile small {
+            display: block;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .bill-tile strong {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .upi-box {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .qr-frame {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .qr-frame img {
+            width: 190px;
+            height: 190px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .steps-track {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .steps-track::before,
+            .steps-progress {
+                display: none;
+            }
+
+            .step-node {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                text-align: left;
+            }
+
+            .step-circle {
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+
+            .upi-box {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="index.html" class="brand">
+                <img src="elegets-logo-cut.png" alt="Elegets Logo">
+                <span>Elegets Client Portal</span>
+            </a>
+            <div class="d-flex gap-2 align-items-center">
+                <a href="tracking.html" class="btn btn-outline-light btn-sm">Public Tracker</a>
+                <button id="lockPortalBtn" class="btn btn-outline-info btn-sm d-none">Switch Project / Lock</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="portal-wrap">
+        <!-- Registered Email Access Gate -->
+        <div id="authGate" class="card-box gate-card">
+            <div class="text-center mb-3">
+                <i class="fas fa-user-shield fa-2x text-primary mb-2"></i>
+                <h4 class="mb-1">Verify Registered Email</h4>
+                <p class="small text-muted mb-0">Enter your Project ID and the email address used during registration to
+                    view full details, accept terms, and make UPI payments.</p>
+            </div>
+            <div id="gateAlert"></div>
+            <form id="gateForm">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Project ID</label>
+                    <input type="text" id="gateProjectId" class="form-control" placeholder="e.g., 56" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Registered Email Address</label>
+                    <input type="email" id="gateEmail" class="form-control" placeholder="yourname@example.com" required>
+                </div>
+                <button type="submit" id="gateSubmitBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="fas fa-unlock-alt me-1"></i> Access My Project
+                </button>
+            </form>
+        </div>
+
+        <!-- Authenticated Client Project Dashboard -->
+        <div id="portalContent" class="d-none">
+            <div id="portalAlert"></div>
+
+            <!-- Status Stepper -->
+            <div class="card-box">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-0" id="hdrProjectTitle">Project</h4>
+                        <small class="text-muted" id="hdrProjectMeta"></small>
+                    </div>
+                    <span id="hdrStatusBadge" class="badge bg-primary fs-6 px-3 py-2"></span>
+                </div>
+                <div id="stepperMount"></div>
+            </div>
+
+            <!-- Terms & Conditions Acceptance -->
+            <div class="card-box" id="termsCard">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="mb-0"><i class="fas fa-file-contract me-2 text-primary"></i>Project Terms &amp;
+                        Conditions</h5>
+                    <span id="termsStatusPill" class="badge bg-warning text-dark">Pending Acceptance</span>
+                </div>
+                <div class="terms-scroll mb-3">
+                    <ol class="mb-0 ps-3">
+                        <li><strong>30% Non-Refundable Advance:</strong> A minimum <strong>30% advance</strong> of the
+                            total project amount is required to confirm your order and start engineering/procurement.
+                            This advance is <strong>strictly non-refundable</strong> once paid.</li>
+                        <li><strong>No Modifications After Output Acceptance:</strong> Once you review and accept the
+                            completed project output (hardware, mobile app, or website), no further feature or
+                            website/app modifications will be made under the existing quote. New changes require a
+                            separate quotation.</li>
+                        <li><strong>Pre-Shipping Working Proof Video:</strong> Before dispatching any hardware, Elegets
+                            Electronics will record and share a complete working demonstration video. Shipment will be
+                            initiated <strong>only after your explicit confirmation</strong> on the working video.</li>
+                        <li><strong>Transit &amp; Post-Delivery Damage Disclaimer:</strong> All projects are tested and
+                            securely packed prior to dispatch. Elegets Electronics is <strong>not responsible for
+                                physical damage, transit mishandling, improper power connections, or component damage
+                                after delivery</strong>.</li>
+                        <li><strong>Balance Payment Before Dispatch:</strong> The remaining <strong>70% balance</strong>
+                            must be cleared in full before final shipment, source code, or documentation handover.</li>
+                        <li><strong>Component Availability &amp; Timeline:</strong> Minor equivalent component
+                            substitutions may be used if a specific sensor/module is out of stock, without affecting
+                            core functionality.</li>
+                    </ol>
+                </div>
+                <div id="termsActionArea">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="acceptTermsChk">
+                        <label class="form-check-label fw-semibold small" for="acceptTermsChk">
+                            I have read, understood, and agree to all Terms &amp; Conditions above (including the
+                            non-refundable 30% advance, no post-acceptance modifications, working video confirmation,
+                            and post-delivery damage policy).
+                        </label>
+                    </div>
+                    <button type="button" id="acceptTermsBtn" class="btn btn-success px-4 fw-semibold">
+                        <i class="fas fa-check-circle me-1"></i> Accept Terms &amp; Proceed to Payment
+                    </button>
+                </div>
+            </div>
+
+            <!-- UPI Payment & Billing (No Gateway Required) -->
+            <div class="card-box" id="paymentCard">
+                <h5 class="mb-3"><i class="fas fa-qrcode me-2 text-info"></i>Billing &amp; Direct UPI Payment</h5>
+                <div class="billing-grid">
+                    <div class="bill-tile"><small>Total Project Amount</small><strong id="billTotal">-</strong></div>
+                    <div class="bill-tile"><small>30% Min. Advance</small><strong id="billAdvance">-</strong></div>
+                    <div class="bill-tile"><small>Verified Paid</small><strong class="text-success"
+                            id="billPaid">₹0</strong></div>
+                    <div class="bill-tile"><small>Remaining Balance</small><strong class="text-danger"
+                            id="billBalance">₹0</strong></div>
+                </div>
+
+                <div id="paymentControlsArea"></div>
+
+                <hr class="my-4">
+                <h6 class="fw-bold mb-2">Payment History</h6>
+                <div id="paymentHistoryWrap" class="table-responsive small"></div>
+            </div>
+
+            <!-- Shipping & Working Video Details -->
+            <div class="card-box">
+                <h5 class="mb-3"><i class="fas fa-truck me-2 text-primary"></i>Working Proof Video &amp; Shipping
+                    Details</h5>
+                <div class="row g-3 small" id="shippingDetailsGrid"></div>
+            </div>
+
+            <!-- Full Project & Registration Details -->
+            <div class="card-box">
+                <h5 class="mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Complete Project &amp; Registration
+                    Details</h5>
+                <div class="row g-3 small" id="fullDetailsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
+            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+            // Your Business UPI ID (update to your exact UPI ID e.g. 6302085024@ybl / elegets@okicici)
+            const ELEGETS_UPI_ID = '6302085024-6@ybl';
+            const ELEGETS_UPI_NAME = 'Elegets Electronics';
+            const CLOUDINARY_CLOUD = 'dtz9eajwg';
+            const CLOUDINARY_PRESET = 'elegets_unsigned';
+
+            const authGate = document.getElementById('authGate');
+            const portalContent = document.getElementById('portalContent');
+            const lockPortalBtn = document.getElementById('lockPortalBtn');
+            let currentProject = null;
+
+            const esc = (s) => {
+                const d = document.createElement('div');
+                d.textContent = s ?? '';
+                return d.innerHTML;
+            };
+            const safeUrl = (u) => {
+                if (!u) return '';
+                try {
+                    const p = new URL(u, window.location.origin);
+                    return ['http:', 'https:'].includes(p.protocol) ? p.href : '';
+                } catch { return ''; }
+            };
+            const numericAmount = (val) => {
+                const s = String(val ?? '').trim();
+                return s !== '' && /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+            };
+
+            const PROJECT_STEPS = [
+                { key: 'Created', label: 'Created', icon: 'fa-file-alt' },
+                { key: 'Accepted', label: 'Accepted', icon: 'fa-thumbs-up' },
+                { key: 'Started / Processing', label: 'In Progress', icon: 'fa-cogs' },
+                { key: 'Testing', label: 'Testing', icon: 'fa-vial' },
+                { key: 'Completed', label: 'Completed', icon: 'fa-check-double' }
+            ];
+
+            const renderStepper = (status) => {
+                if (status === 'Cancelled') {
+                    return '<div class="alert alert-danger mt-3 mb-0">This project request has been cancelled.</div>';
+                }
+                const idx = Math.max(0, PROJECT_STEPS.findIndex(s => s.key === status));
+                const pct = Math.round((idx / (PROJECT_STEPS.length - 1)) * 84);
+                return `
+                    <div class="steps-track">
+                        <div class="steps-progress" style="width:${pct}%"></div>
+                        ${PROJECT_STEPS.map((st, i) => {
+                    const cls = i < idx ? 'done' : (i === idx ? 'current' : '');
+                    const icon = i < idx ? 'fa-check' : st.icon;
+                    return `<div class="step-node ${cls}"><div class="step-circle"><i class="fas ${icon}"></i></div><span class="step-label">${esc(st.label)}</span></div>`;
+                }).join('')}
+                    </div>`;
+            };
+
+            const loadPortal = async (projectId, email) => {
+                const cleanId = String(projectId || '').trim().replace(/^#/, '');
+                if (!/^\d+$/.test(cleanId) || !email) {
+                    throw new Error('Please enter a valid numeric Project ID and registered email.');
+                }
+
+                const { data, error } = await supabase
+                    .from('projects')
+                    .select('*')
+                    .eq('id', Number(cleanId))
+                    .ilike('email', email.trim())
+                    .maybeSingle();
+
+                if (error) throw error;
+                if (!data) throw new Error('No matching project found for that Project ID and registered email.');
+
+                currentProject = data;
+                sessionStorage.setItem('elegets_portal_auth', JSON.stringify({ id: data.id, email: data.email }));
+                authGate.classList.add('d-none');
+                portalContent.classList.remove('d-none');
+                lockPortalBtn.classList.remove('d-none');
+
+                await renderPortalData();
+            };
+
+            const renderPortalData = async () => {
+                const p = currentProject;
+                const isCustom = p.selected_project === 'Custom';
+                const title = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+
+                document.getElementById('hdrProjectTitle').textContent = `#${p.id} — ${title}`;
+                document.getElementById('hdrProjectMeta').textContent = `Registered to ${p.full_name} (${p.email})`;
+                document.getElementById('hdrStatusBadge').textContent = p.status;
+                document.getElementById('stepperMount').innerHTML = renderStepper(p.status);
+
+                // Terms status
+                const termsAccepted = Boolean(p.terms_accepted);
+                const pill = document.getElementById('termsStatusPill');
+                const termsAction = document.getElementById('termsActionArea');
+                if (termsAccepted) {
+                    pill.className = 'badge bg-success';
+                    pill.textContent = 'Accepted';
+                    const dt = p.terms_accepted_at ? new Date(p.terms_accepted_at).toLocaleString('en-IN') : '';
+                    termsAction.innerHTML = `<div class="alert alert-success py-2 mb-0 small"><i class="fas fa-check-circle me-1"></i> Terms &amp; Conditions accepted ${dt ? 'on ' + esc(dt) : ''}.</div>`;
+                } else {
+                    pill.className = 'badge bg-warning text-dark';
+                    pill.textContent = 'Action Required';
+                }
+
+                // Billing
+                const totalNum = numericAmount(p.amount);
+                const paidNum = parseFloat(p.amount_paid) || 0;
+                const balNum = totalNum !== null ? Math.max(0, totalNum - paidNum) : (parseFloat(p.balance) || 0);
+                const minAdvance = totalNum !== null ? Math.ceil(totalNum * 0.30) : 0;
+
+                document.getElementById('billTotal').textContent = totalNum !== null ? `₹${totalNum.toLocaleString('en-IN')}` : esc(p.amount || 'Pending Quote');
+                document.getElementById('billAdvance').textContent = totalNum !== null ? `₹${minAdvance.toLocaleString('en-IN')}` : 'Pending';
+                document.getElementById('billPaid').textContent = `₹${paidNum.toLocaleString('en-IN')}`;
+                document.getElementById('billBalance').textContent = `₹${balNum.toLocaleString('en-IN')}`;
+
+                const payArea = document.getElementById('paymentControlsArea');
+                if (totalNum === null || totalNum <= 0) {
+                    payArea.innerHTML = `<div class="alert alert-info mb-0 small"><i class="fas fa-clock me-1"></i> Final project amount will be updated by our engineering team after reviewing and accepting your project.</div>`;
+                } else if (balNum <= 0) {
+                    payArea.innerHTML = `<div class="alert alert-success mb-0 small"><i class="fas fa-check-circle me-1"></i> Full project payment completed! Thank you.</div>`;
+                } else if (!termsAccepted) {
+                    payArea.innerHTML = `<div class="alert alert-warning mb-0 small"><i class="fas fa-file-signature me-1"></i> Please review and <strong>Accept Terms &amp; Conditions</strong> above to unlock UPI payment details.</div>`;
+                } else {
+                    const needAdvance = paidNum < minAdvance;
+                    const minAllowed = needAdvance ? Math.max(1, minAdvance - paidNum) : 1;
+                    const defaultAmt = needAdvance ? minAllowed : balNum;
+
+                    payArea.innerHTML = `
+                        <div class="p-3 rounded-3 border bg-light">
+                            <label class="form-label fw-semibold small mb-2">Step 1: Choose Payment Amount</label>
+                            <div class="d-flex gap-3 flex-wrap mb-3">
+                                ${needAdvance ? `
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payOpt" id="optAdvance" value="${minAllowed}" checked>
+                                        <label class="form-check-label small fw-semibold" for="optAdvance">30% Advance (₹${minAllowed.toLocaleString('en-IN')})</label>
+                                    </div>` : ''}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payOpt" id="optFull" value="${balNum}" ${!needAdvance ? 'checked' : ''}>
+                                    <label class="form-check-label small fw-semibold" for="optFull">Full Balance (₹${balNum.toLocaleString('en-IN')})</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payOpt" id="optCustom" value="custom">
+                                    <label class="form-check-label small fw-semibold" for="optCustom">Custom Partial Amount</label>
+                                </div>
+                            </div>
+
+                            <div class="upi-box mt-3">
+                                <div class="qr-frame">
+                                    <img id="upiQrImg" src="" alt="Scan UPI QR">
+                                    <div class="small fw-semibold mt-2 text-primary" id="upiIdLabel">${esc(ELEGETS_UPI_ID)}</div>
+                                    <a id="upiDeepLink" href="#" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                                        <i class="fas fa-mobile-alt me-1"></i> Open UPI App
+                                    </a>
+                                </div>
+                                <div>
+                                    <form id="upiProofForm">
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold mb-1">Amount Paid (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label>
+                                            <input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold mb-1">UPI Transaction / UTR Reference ID <span class="text-danger">*</span></label>
+                                            <input type="text" id="utrInput" class="form-control" placeholder="e.g., 434512345678" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold mb-1">Payment Screenshot (Optional)</label>
+                                            <input type="file" id="payScreenshot" class="form-control form-control-sm" accept="image/*">
+                                        </div>
+                                        <button type="submit" id="submitProofBtn" class="btn btn-success w-100 fw-semibold">
+                                            <i class="fas fa-check-double me-1"></i> Submit Payment Reference
+                                        </button>
+                                        <small class="text-muted d-block mt-1">Our admin team will verify your UTR and update your Verified Paid balance shortly.</small>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    const amtInput = document.getElementById('payAmountInput');
+                    const updateUpiQr = () => {
+                        const a = parseFloat(amtInput.value) || defaultAmt;
+                        const upiUri = `upi://pay?pa=${encodeURIComponent(ELEGETS_UPI_ID)}&pn=${encodeURIComponent(ELEGETS_UPI_NAME)}&am=${encodeURIComponent(a)}&cu=INR&tn=${encodeURIComponent('Project #' + p.id)}`;
+                        document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+                        document.getElementById('upiDeepLink').href = upiUri;
+                    };
+                    updateUpiQr();
+                    amtInput.addEventListener('input', updateUpiQr);
+                    document.querySelectorAll('input[name="payOpt"]').forEach(r => {
+                        r.addEventListener('change', () => {
+                            if (r.value !== 'custom') amtInput.value = r.value;
+                            updateUpiQr();
+                        });
+                    });
+
+                    document.getElementById('upiProofForm').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        submitUpiProof(minAllowed, balNum);
+                    });
+                }
+
+                // Payment History
+                const { data: payments } = await supabase
+                    .from('project_payments')
+                    .select('*')
+                    .eq('project_id', p.id)
+                    .order('created_at', { ascending: false });
+
+                const histWrap = document.getElementById('paymentHistoryWrap');
+                if (!payments || payments.length === 0) {
+                    histWrap.innerHTML = '<p class="text-muted mb-0">No payments recorded yet.</p>';
+                } else {
+                    histWrap.innerHTML = `
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light"><tr><th>Date</th><th>UTR / Ref ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody>
+                                ${payments.map(pm => {
+                        const badge = pm.payment_status === 'VERIFIED' || pm.payment_status === 'SUCCESS'
+                            ? 'bg-success' : (pm.payment_status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark');
+                        const proofLink = safeUrl(pm.proof_url);
+                        return `
+                                    <tr>
+                                        <td>${esc(new Date(pm.created_at).toLocaleString('en-IN'))}</td>
+                                        <td><code>${esc(pm.cashfree_order_id || 'N/A')}</code> ${proofLink ? `<a href="${esc(proofLink)}" target="_blank" rel="noopener noreferrer" class="ms-1 small">[Screenshot]</a>` : ''}</td>
+                                        <td>${esc(pm.payment_type)}</td>
+                                        <td class="fw-semibold">₹${Number(pm.amount).toLocaleString('en-IN')}</td>
+                                        <td><span class="badge ${badge}">${esc(pm.payment_status)}</span></td>
+                                    </tr>`;
+                    }).join('')}
+                            </tbody>
+                        </table>`;
+                }
+
+                // Shipping & Working Video
+                const vidUrl = safeUrl(p.working_video_url);
+                document.getElementById('shippingDetailsGrid').innerHTML = `
+                    <div class="col-md-4"><div class="p-2 border rounded bg-light"><small class="text-muted d-block">Shipping Status</small><strong>${esc(p.shipping_status || 'Not Shipped Yet')}</strong></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded bg-light"><small class="text-muted d-block">Courier / Carrier</small><strong>${esc(p.shipping_carrier || 'Pending')}</strong></div></div>
+                    <div class="col-md-4"><div class="p-2 border rounded bg-light"><small class="text-muted d-block">Tracking Number</small><strong>${esc(p.shipping_tracking_id || 'Pending')}</strong></div></div>
+                    <div class="col-12"><div class="p-2 border rounded bg-light"><small class="text-muted d-block">Pre-Shipping Working Demo Video</small>${vidUrl ? `<a href="${esc(vidUrl)}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-primary"><i class="fas fa-play-circle me-1"></i> Watch Working Proof Video</a>` : '<span class="text-muted">Will be shared here before dispatch</span>'}</div></div>
+                `;
+
+                // Full Details
+                document.getElementById('fullDetailsGrid').innerHTML = `
+                    <div class="col-md-4"><strong>Client:</strong> ${esc(p.full_name)}</div>
+                    <div class="col-md-4"><strong>Email:</strong> ${esc(p.email)}</div>
+                    <div class="col-md-4"><strong>Phone:</strong> ${esc(p.phone)}</div>
+                    <div class="col-md-6"><strong>College:</strong> ${esc(p.college_name)} (${esc(p.degree)} - ${esc(p.department)}, ${esc(p.year_of_study)})</div>
+                    <div class="col-md-6"><strong>Delivery Address:</strong> ${esc(p.address_line)}, ${esc(p.city)}, ${esc(p.state)} - ${esc(p.pincode)}</div>
+                    <div class="col-md-4"><strong>Platform:</strong> ${esc(p.platform_type)}</div>
+                    <div class="col-md-8"><strong>Extra Features:</strong> ${esc(p.extra_features || 'None')}</div>
+                    ${isCustom && p.custom_project_description ? `<div class="col-12"><strong>Custom Description:</strong> ${esc(p.custom_project_description)}</div>` : ''}
+                    ${p.admin_notes ? `<div class="col-12"><div class="alert alert-info py-2 mb-0"><strong>Engineer Remarks:</strong> ${esc(p.admin_notes)}</div></div>` : ''}
+                `;
+            };
+
+            const submitUpiProof = async (minAllowed, maxAllowed) => {
+                const amt = parseFloat(document.getElementById('payAmountInput').value);
+                const utr = document.getElementById('utrInput').value.trim();
+                const file = document.getElementById('payScreenshot').files[0];
+                const alertEl = document.getElementById('portalAlert');
+
+                if (!Number.isFinite(amt) || amt < minAllowed || amt > maxAllowed) {
+                    alertEl.innerHTML = `<div class="alert alert-danger">Please enter an amount between ₹${minAllowed} and ₹${maxAllowed}.</div>`;
+                    return;
+                }
+                if (!utr) {
+                    alertEl.innerHTML = '<div class="alert alert-danger">Please enter your UPI Transaction / UTR Reference ID.</div>';
+                    return;
+                }
+
+                const btn = document.getElementById('submitProofBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Submitting...';
+                alertEl.innerHTML = '';
+
+                try {
+                    let proofUrl = null;
+                    if (file) {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        fd.append('upload_preset', CLOUDINARY_PRESET);
+                        fd.append('folder', 'elegets_payment_proofs');
+                        const cr = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, { method: 'POST', body: fd });
+                        const cd = await cr.json();
+                        if (cr.ok && cd.secure_url) {
+                            proofUrl = cd.secure_url.replace('/upload/', '/upload/q_auto:eco,f_auto/');
+                        }
+                    }
+
+                    const oldPaid = parseFloat(currentProject.amount_paid) || 0;
+                    const totalNum = numericAmount(currentProject.amount) || 0;
+                    const payType = oldPaid === 0 && amt < totalNum ? 'Advance (30%+)' : (oldPaid + amt >= totalNum ? 'Full / Final' : 'Partial');
+
+                    const { error } = await supabase.from('project_payments').insert([{
+                        project_id: currentProject.id,
+                        amount: amt,
+                        payment_type: payType,
+                        cashfree_order_id: utr,
+                        proof_url: proofUrl,
+                        payment_status: 'PENDING_VERIFICATION'
+                    }]);
+                    if (error) throw error;
+
+                    alertEl.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> Payment reference <strong>${esc(utr)}</strong> (₹${amt.toLocaleString('en-IN')}) submitted! Once verified by our team, your balance will be updated automatically.</div>`;
+                    await renderPortalData();
+                } catch (err) {
+                    alertEl.innerHTML = `<div class="alert alert-danger">Submission error: ${esc(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check-double me-1"></i> Submit Payment Reference';
+                }
+            };
+
+            document.getElementById('acceptTermsBtn').addEventListener('click', async () => {
+                if (!document.getElementById('acceptTermsChk').checked) {
+                    document.getElementById('portalAlert').innerHTML = '<div class="alert alert-warning">Please tick the checkbox to accept the Terms &amp; Conditions first.</div>';
+                    return;
+                }
+                const btn = document.getElementById('acceptTermsBtn');
+                btn.disabled = true;
+                try {
+                    const { data, error } = await supabase
+                        .from('projects')
+                        .update({ terms_accepted: true, terms_accepted_at: new Date().toISOString() })
+                        .eq('id', currentProject.id)
+                        .select('*')
+                        .single();
+                    if (error) throw error;
+                    currentProject = data;
+                    document.getElementById('portalAlert').innerHTML = '<div class="alert alert-success">Terms &amp; Conditions accepted! You can now scan the UPI QR or use your UPI app to pay.</div>';
+                    await renderPortalData();
+                } catch (err) {
+                    document.getElementById('portalAlert').innerHTML = `<div class="alert alert-danger">Failed to save acceptance: ${esc(err.message)}</div>`;
+                    btn.disabled = false;
+                }
+            });
+
+            document.getElementById('gateForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('gateSubmitBtn');
+                const gateAlert = document.getElementById('gateAlert');
+                btn.disabled = true;
+                gateAlert.innerHTML = '';
+                try {
+                    await loadPortal(document.getElementById('gateProjectId').value, document.getElementById('gateEmail').value);
+                } catch (err) {
+                    gateAlert.innerHTML = `<div class="alert alert-danger py-2 small">${esc(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            lockPortalBtn.addEventListener('click', () => {
+                sessionStorage.removeItem('elegets_portal_auth');
+                window.location.reload();
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const qId = params.get('id');
+            if (qId) document.getElementById('gateProjectId').value = qId;
+
+            try {
+                const saved = JSON.parse(sessionStorage.getItem('elegets_portal_auth') || 'null');
+                if (saved && saved.id && saved.email && (!qId || String(saved.id) === String(qId).replace(/^#/, ''))) {
+                    loadPortal(saved.id, saved.email).catch(() => sessionStorage.removeItem('elegets_portal_auth'));
+                }
+            } catch { }
+        });
+    </script>
+</body>
+
+</html>
