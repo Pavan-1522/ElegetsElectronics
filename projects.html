@@ -1137,6 +1137,11 @@
                             </div>
                         </div>
 
+                        <div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;font-size:0.9rem;">
+                            <i class="fas fa-envelope-open-text me-1"></i>
+                            <strong>Note:</strong> After submitting, kindly check your email inbox for further updates. Please also check your <strong>Spam / Junk</strong> folder and mark our email as "Not Spam" if found there.
+                        </div>
+
                         <button type="submit" id="submitBtn" class="btn-submit">
                             <i class="fas fa-paper-plane"></i>
                             <span>Submit Project Request</span>
@@ -1149,8 +1154,15 @@
                         <h3>Project Request Submitted Successfully!</h3>
                         <p>Thank you for choosing Elegets Electronics. Your request has been recorded and our team will
                             review it shortly.</p>
+                        <div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:12px 16px;margin:0 auto 1.25rem;max-width:560px;font-size:0.9rem;text-align:left;">
+                            <i class="fas fa-exclamation-circle me-1"></i>
+                            <strong>Important:</strong> Kindly check your email inbox (and <strong>Spam / Junk</strong> folder) for status updates. You can also track your project live anytime using your Project ID below.
+                        </div>
                         <div class="summary-details" id="summaryDetails"></div>
-                        <button type="button" id="submitAnotherBtn" class="btn-outline">Submit Another Request</button>
+                        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                            <a id="trackProjectLink" href="tracking.html" class="btn-outline" style="background:var(--primary);color:#fff;">Track Project Status</a>
+                            <button type="button" id="submitAnotherBtn" class="btn-outline">Submit Another Request</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1320,11 +1332,13 @@
                 submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Submitting Request...</span>';
 
                 try {
-                    const { error } = await supabase.from('projects').insert([payload]);
+                    const { data: inserted, error } = await supabase.from('projects').insert([payload]).select('id').single();
                     if (error) throw error;
 
+                    const projId = inserted?.id || '';
                     const displayProject = isCustom ? `${payload.custom_project_name} (Custom)` : payload.selected_project;
                     summaryDetails.innerHTML = `
+                        ${projId ? `<div class="summary-row"><span>Project Tracking ID</span><span>#${escapeHtml(projId)}</span></div>` : ''}
                         <div class="summary-row"><span>Client Name</span><span>${escapeHtml(payload.full_name)}</span></div>
                         <div class="summary-row"><span>Email</span><span>${escapeHtml(payload.email)}</span></div>
                         <div class="summary-row"><span>Project</span><span>${escapeHtml(displayProject)}</span></div>
@@ -1333,6 +1347,9 @@
                         <div class="summary-row"><span>Project Amount</span><span>Will get shortly after accepting project</span></div>
                         <div class="summary-row"><span>Amount Paid / Balance</span><span>₹0 / ₹0</span></div>
                     `;
+                    if (projId) {
+                        document.getElementById('trackProjectLink').href = `tracking.html?type=project&id=${encodeURIComponent(projId)}`;
+                    }
 
                     form.style.display = 'none';
                     successSummary.classList.add('active');

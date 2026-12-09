@@ -426,7 +426,7 @@
     Promise.all(['500 16px Montserrat', '600 16px Montserrat', '700 16px Montserrat', '40px "Great Vibes"'].map(f => document.fonts.load(f))).catch(() => { }).then(draw);
     document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', draw));
     const sb = window.supabase.createClient('https://oborglvlgafnglzqczot.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk');
-    const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwlkauGCOlt7q2DS9ibqoFmDKsNbmpE1ctvtMPmChHvgHwKGaMmXX9p_JxWjT7GtAy9pg/exec';
+    const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
     const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
     async function generateNextInternId() {
       const course = getCourse(); if (!course) return;
@@ -510,15 +510,16 @@
       const btn = $('sendMailBtn'); btn.disabled = true; btn.textContent = 'Sending Mail...'; $('m').textContent = 'Preparing & saving certificate...';
       try {
         const rec = lastSavedCert && lastSavedCert.intern_id === $('id').value.trim() ? lastSavedCert : await saveCertificateToDb();
-        const verifyUrl = new URL('../verify_intern.html?id=' + encodeURIComponent(rec.intern_id), window.location.href).href;
-        const subject = `[Elegets Electronics] Congratulations ${rec.full_name}! Your Internship Certificate (${rec.intern_id})`;
+        const verifyUrl = 'https://elegets.in/verify_intern.html?id=' + encodeURIComponent(rec.intern_id);
+        const trackingUrl = 'https://elegets.in/tracking.html';
+        const subject = `Elegets Electronics: Internship Certificate for ${rec.full_name} (${rec.intern_id})`;
         const htmlBody = '<!DOCTYPE html><ht' + 'ml><bo' + 'dy style="margin:0;padding:0;background:#f4f6f9;font-family:\'Segoe UI\',Arial,sans-serif;color:#1e293b;">' + `
       <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:24px 12px;">
         <tr><td align="center">
           <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(13,37,63,0.08);">
-            <tr><td style="background:linear-gradient(135deg,#071729,#0D253F);padding:26px 30px;border-bottom:4px solid #01B4E4;">
-              <h1 style="margin:0;color:#ffffff;font-size:21px;">ELEGETS ELECTRONICS</h1>
-              <p style="margin:5px 0 0;color:#93c5fd;font-size:13px;">Internship Completion Certificate</p>
+            <tr><td style="background:#0D253F;padding:22px 28px;border-bottom:3px solid #01B4E4;">
+              <h1 style="margin:0;color:#ffffff;font-size:19px;font-weight:600;">Elegets Electronics</h1>
+              <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">Internship Completion Certificate</p>
             </td></tr>
             <tr><td style="padding:26px 30px;">
               <h2 style="margin:0 0 12px;color:#0D253F;font-size:19px;">Congratulations, ${esc(rec.full_name)}!</h2>
@@ -537,17 +538,20 @@
                 <a href="${esc(verifyUrl)}" style="display:inline-block;background:#01B4E4;color:#071729;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:700;margin:4px;">Verify Certificate Online</a>
               </div>
               <p style="margin:12px 0 0;font-size:12.5px;color:#64748b;">Verification Link: <a href="${esc(verifyUrl)}" style="color:#0284c7;">${esc(verifyUrl)}</a></p>
+              <p style="margin:6px 0 0;font-size:12.5px;color:#64748b;">Track Status Portal: <a href="${esc(trackingUrl)}" style="color:#0284c7;">${esc(trackingUrl)}</a></p>
               <div style="margin-top:16px;text-align:center;">
                 <img src="${esc(rec.certificate_url)}" alt="Internship Certificate" style="max-width:100%;border-radius:8px;border:1px solid #e2e8f0;">
               </div>
             </td></tr>
             <tr><td style="background:#0D253F;padding:16px 30px;text-align:center;color:#cbd5e1;font-size:12px;">
-              Elegets Electronics &bull; Visakhapatnam, India &bull; internships.elegets@gmail.com
+              <div>Elegets Electronics &bull; Visakhapatnam, India &bull; internships.elegets@gmail.com</div>
+              <div style="margin-top:4px;color:#94a3b8;font-size:11px;">You received this email because you completed an internship with Elegets Electronics.</div>
             </td></tr>
           </table>
         </td></tr>
       </table>`+ '<' + '/body><' + '/html>';
-        const res = await fetch(MAIL_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ to, subject, htmlBody }) });
+        const textBody = `Hello ${rec.full_name},\n\nYour internship certificate (${rec.intern_id}) for ${rec.course} is ready.\nVerify online: ${verifyUrl}\nDownload: ${rec.certificate_url}\n\nRegards,\nElegets Electronics`;
+    const res = await fetch(MAIL_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ to, subject, textBody, htmlBody }) });
         if (!res.ok) throw new Error('Webhook responded with ' + res.status);
         $('m').textContent = 'Certificate email sent to ' + to + ' (' + rec.intern_id + ')!';
       } catch (e) { $('m').textContent = 'Mail failed: ' + e.message; }

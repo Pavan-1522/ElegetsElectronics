@@ -441,7 +441,7 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwlkauGCOlt7q2DS9ibqoFmDKsNbmpE1ctvtMPmChHvgHwKGaMmXX9p_JxWjT7GtAy9pg/exec';
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
 
             const alertBox = document.getElementById('alert-box');
             const candidatesTableContainer = document.getElementById('candidatesTableContainer');
@@ -651,9 +651,9 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(13,37,63,0.08);">
         <tr>
-          <td style="background:linear-gradient(135deg,#071729,#0D253F);padding:26px 30px;border-bottom:4px solid #01B4E4;">
-            <h1 style="margin:0;color:#ffffff;font-size:21px;">ELEGETS ELECTRONICS</h1>
-            <p style="margin:5px 0 0;color:#93c5fd;font-size:13px;">Internship Recruitment &amp; Talent Team</p>
+          <td style="background:#0D253F;padding:22px 28px;border-bottom:3px solid #01B4E4;">
+            <h1 style="margin:0;color:#ffffff;font-size:19px;font-weight:600;">Elegets Electronics</h1>
+            <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">Internship Recruitment Update</p>
           </td>
         </tr>
         <tr>
@@ -672,12 +672,17 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
               <tr><td style="color:#64748b;">Type / Interest</td><td>${escapeHtml(c.internship_type)} &bull; ${escapeHtml(c.interest)}</td></tr>
               <tr><td style="color:#64748b;">Availability</td><td>${escapeHtml(c.start_date)} to ${escapeHtml(c.end_date)}</td></tr>
             </table>
+            <div style="text-align:center;margin-top:20px;">
+              <a href="https://elegets.in/tracking.html?type=internship&id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:13.5px;">Track Application Status</a>
+            </div>
+            <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Or open: <a href="https://elegets.in/tracking.html?type=internship&id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">https://elegets.in/tracking.html?type=internship&amp;id=${encodeURIComponent(c.id)}</a></p>
           </td>
         </tr>
         <tr>
           <td style="background:#0D253F;padding:16px 30px;text-align:center;color:#cbd5e1;font-size:12px;">
             <p style="margin:0 0 4px;">Elegets Electronics &bull; 123 Tech Park, Visakhapatnam, India 530041</p>
-            <p style="margin:0;">internships.elegets@gmail.com &bull; +91 6302085024</p>
+            <p style="margin:0 0 4px;">internships.elegets@gmail.com &bull; +91 6302085024</p>
+            <p style="margin:0;color:#94a3b8;font-size:11px;">You received this email because you applied for an internship at Elegets Electronics.</p>
           </td>
         </tr>
       </table>
@@ -737,10 +742,11 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                 msgEl.innerHTML = '';
 
                 try {
+                    const textBody = `Hello ${activeCandidate.full_name},\n\nYour internship application #INT-${activeCandidate.id} (${activeCandidate.internship_title}) status is: ${chosenStatus}.\nTrack online: https://elegets.in/tracking.html?type=internship&id=${activeCandidate.id}\n\nRegards,\nElegets Electronics`;
                     const res = await fetch(MAIL_WEBHOOK_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ to, subject, htmlBody: activeMailHtml, candidate: activeCandidate })
+                        body: JSON.stringify({ to, subject, textBody, htmlBody: activeMailHtml, candidate: activeCandidate })
                     });
                     if (!res.ok) throw new Error(`Webhook responded with ${res.status}`);
 

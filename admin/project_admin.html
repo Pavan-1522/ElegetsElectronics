@@ -681,7 +681,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
             // --- Direct Google Apps Script Mail Webhook ---
-            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwlkauGCOlt7q2DS9ibqoFmDKsNbmpE1ctvtMPmChHvgHwKGaMmXX9p_JxWjT7GtAy9pg/exec';
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
 
             // --- State & Elements ---
             let allProjects = [];
@@ -1030,9 +1030,9 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
         <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(13,37,63,0.08);">
           <!-- Header -->
           <tr>
-            <td style="background:linear-gradient(135deg,#071729,#0D253F);padding:28px 32px;text-align:left;border-bottom:4px solid #01B4E4;">
-              <h1 style="margin:0;color:#ffffff;font-size:22px;letter-spacing:0.5px;">ELEGETS ELECTRONICS</h1>
-              <p style="margin:6px 0 0;color:#93c5fd;font-size:13px;">Project Request Status &amp; Specification Summary</p>
+            <td style="background:#0D253F;padding:22px 28px;text-align:left;border-bottom:3px solid #01B4E4;">
+              <h1 style="margin:0;color:#ffffff;font-size:19px;font-weight:600;">Elegets Electronics</h1>
+              <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">Project Status Update (Ref #${escapeHtml(p.id)})</p>
             </td>
           </tr>
           <!-- Greeting & Status -->
@@ -1084,13 +1084,18 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 <tr><td style="color:#64748b;">Course / Branch</td><td>${escapeHtml(p.degree)} - ${escapeHtml(p.department)} (${escapeHtml(p.year_of_study)})</td></tr>
                 <tr><td style="color:#64748b;">Address</td><td>${escapeHtml(p.address_line)}, ${escapeHtml(p.city)}, ${escapeHtml(p.state)} - ${escapeHtml(p.pincode)}</td></tr>
               </table>
+              <div style="text-align:center;margin-top:20px;">
+                <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:13.5px;">Track Project Status</a>
+              </div>
+              <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#64748b;">Or open: <a href="https://elegets.in/tracking.html?type=project&id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;">https://elegets.in/tracking.html?type=project&amp;id=${encodeURIComponent(p.id)}</a></p>
             </td>
           </tr>
           <!-- Footer -->
           <tr>
             <td style="background:#0D253F;padding:18px 32px;text-align:center;color:#cbd5e1;font-size:12px;">
               <p style="margin:0 0 4px;">Elegets Electronics &bull; 123 Tech Park, Visakhapatnam, India 530041</p>
-              <p style="margin:0;">Email: contact.elegets@gmail.com &bull; Phone: +91 6302085024</p>
+              <p style="margin:0 0 4px;">Email: contact.elegets@gmail.com &bull; Phone: +91 6302085024</p>
+              <p style="margin:0;color:#94a3b8;font-size:11px;">You received this email because you submitted a project request with Elegets Electronics.</p>
             </td>
           </tr>
         </table>
@@ -1105,7 +1110,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 if (!p) return;
                 activeMailProject = p;
                 const projectTitle = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
-                const subject = `[Elegets Electronics] Project #${p.id} Update: ${projectTitle} (${p.status})`;
+                const subject = `Elegets Electronics: Project #${p.id} Update (${p.status})`;
 
                 document.getElementById('mailTo').value = p.email;
                 document.getElementById('mailSubject').value = subject;
@@ -1124,6 +1129,8 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                     `Amount: ${p.amount}`,
                     `Amount Paid: Rs. ${p.amount_paid}`,
                     `Balance: Rs. ${p.balance}`,
+                    ``,
+                    `Track your project status: https://elegets.in/tracking.html?type=project&id=${p.id}`,
                     ``,
                     `Regards,`,
                     `Elegets Electronics`
@@ -1156,12 +1163,14 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 statusEl.innerHTML = '';
 
                 try {
+                    const textBody = `Hello ${activeMailProject.full_name},\n\nYour project #${activeMailProject.id} status is: ${activeMailProject.status}.\nTrack online: https://elegets.in/tracking.html?type=project&id=${activeMailProject.id}\n\nRegards,\nElegets Electronics`;
                     const res = await fetch(MAIL_WEBHOOK_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             to,
                             subject,
+                            textBody,
                             htmlBody: activeMailHtml,
                             project: activeMailProject
                         })

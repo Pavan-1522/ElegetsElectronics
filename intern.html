@@ -447,6 +447,12 @@
                                 </label>
                                 <div id="resumeFileInfo" class="resume-status text-muted">No file selected</div>
                             </div>
+                            <div class="col-12">
+                                <div class="alert alert-warning py-2 px-3 mb-0 small">
+                                    <i class="fas fa-envelope-open-text me-1"></i>
+                                    <strong>Note:</strong> Kindly check your email inbox for further updates. Please also check your <strong>Spam / Junk</strong> folder and mark our email as "Not Spam" if found there.
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -467,8 +473,15 @@
                 <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size: 3.5rem;"></i></div>
                 <h4 class="mb-2">Application Submitted!</h4>
                 <p class="text-muted mb-2">Thank you for applying to Elegets Electronics. Your resume and details have been saved.</p>
-                <p class="mb-3">Application ID: <strong id="successAppId" class="text-primary"></strong></p>
-                <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">Done</button>
+                <p class="mb-2">Application ID: <strong id="successAppId" class="text-primary"></strong></p>
+                <div class="alert alert-warning py-2 px-3 small text-start mb-3">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    Kindly check your email inbox (and <strong>Spam / Junk</strong> folder) for further updates. Use your Application ID to track your status online.
+                </div>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <a id="trackInternLink" href="tracking.html?type=internship" class="btn btn-outline-primary rounded-pill px-4">Track Status</a>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">Done</button>
+                </div>
             </div>
         </div>
     </div>
@@ -755,7 +768,11 @@
                     if (error) throw error;
 
                     applyModal.hide();
-                    document.getElementById('successAppId').textContent = `#INT-${inserted?.id || 'SAVED'}`;
+                    const appId = inserted?.id || '';
+                    document.getElementById('successAppId').textContent = `#INT-${appId || 'SAVED'}`;
+                    if (appId) {
+                        document.getElementById('trackInternLink').href = `tracking.html?type=internship&id=${encodeURIComponent(appId)}`;
+                    }
                     successModal.show();
                 } catch (err) {
                     console.error('Application submit error:', err);
