@@ -718,7 +718,11 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                     ``,
                     `_We have also emailed full details — kindly check your Inbox or Spam folder._`
                 ].filter(l => l !== null);
-                return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                const encoded = encodeURIComponent(lines.join('\n'));
+                return isMobile
+                    ? `https://wa.me/${waPhone}?text=${encoded}`
+                    : `https://web.whatsapp.com/send?phone=${waPhone}&text=${encoded}`;
             };
 
             const refreshMailPreview = () => {

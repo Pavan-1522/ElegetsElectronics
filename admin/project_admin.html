@@ -664,6 +664,51 @@
         </div>
     </div>
 
+    <!-- WhatsApp Template Modal -->
+    <div class="modal fade" id="whatsappModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background:#16a34a;">
+                    <h5 class="modal-title text-white"><i class="fab fa-whatsapp me-2"></i>Send WhatsApp Alert</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Client Phone</label>
+                        <input type="text" id="waPhoneDisplay" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Select WhatsApp Template</label>
+                        <select id="waTemplateType" class="form-select">
+                            <option value="status">Project Status &amp; Summary</option>
+                            <option value="advance">Advance Payment Request (30% Advance)</option>
+                            <option value="reminder">Payment Reminder (Balance Due)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Optional Note (for Client)</label>
+                        <input type="text" id="waCustomNote" class="form-control" placeholder="e.g., Please complete by Friday">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold small">Message Preview (Editable)</label>
+                        <textarea id="waMessagePreview" class="form-control small" rows="9"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" id="copyWaTextBtn" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-copy me-1"></i> Copy Text
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                        <a id="openWhatsappLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm px-3">
+                            <i class="fab fa-whatsapp me-1"></i> Open WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- DB Setup SQL Modal -->
     <div class="modal fade" id="sqlSetupModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -1340,8 +1385,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 return digits;
             };
 
-            const buildProjectWhatsappUrl = (p, tplType = 'status', customNote = '') => {
-                const waPhone = formatWaPhone(p.phone);
+            const buildProjectWhatsappText = (p, tplType = 'status', customNote = '') => {
                 const isCustom = p.selected_project === 'Custom';
                 const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
                 const amtRaw = String(p.amount || '').trim();
@@ -1376,8 +1420,58 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                     `_We have also emailed full details — kindly check your Inbox or Spam folder._`
                 ].filter(l => l !== null);
 
-                return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+                return lines.join('\n');
             };
+
+            const buildWhatsappHref = (phone, text) => {
+                const waPhone = formatWaPhone(phone);
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                const encoded = encodeURIComponent(text);
+                return isMobile
+                    ? `https://wa.me/${waPhone}?text=${encoded}`
+                    : `https://web.whatsapp.com/send?phone=${waPhone}&text=${encoded}`;
+            };
+
+            const buildProjectWhatsappUrl = (p, tplType = 'status', customNote = '') => {
+                return buildWhatsappHref(p.phone, buildProjectWhatsappText(p, tplType, customNote));
+            };
+
+            const whatsappModal = new bootstrap.Modal(document.getElementById('whatsappModal'));
+            let activeWaProject = null;
+
+            const refreshWhatsappPreview = () => {
+                if (!activeWaProject) return;
+                const tpl = document.getElementById('waTemplateType').value;
+                const note = document.getElementById('waCustomNote').value.trim();
+                const text = buildProjectWhatsappText(activeWaProject, tpl, note);
+                document.getElementById('waMessagePreview').value = text;
+                document.getElementById('openWhatsappLinkBtn').href = buildWhatsappHref(activeWaProject.phone, text);
+            };
+
+            const openWhatsappModal = (id) => {
+                const p = allProjects.find(item => String(item.id) === String(id));
+                if (!p) return;
+                activeWaProject = p;
+                document.getElementById('waPhoneDisplay').value = p.phone || '';
+                document.getElementById('waTemplateType').value = (p.status === 'Accepted' && (parseFloat(p.amount_paid) || 0) === 0) ? 'advance' : 'status';
+                document.getElementById('waCustomNote').value = '';
+                refreshWhatsappPreview();
+                whatsappModal.show();
+            };
+
+            document.getElementById('waTemplateType').addEventListener('change', refreshWhatsappPreview);
+            document.getElementById('waCustomNote').addEventListener('input', refreshWhatsappPreview);
+            document.getElementById('waMessagePreview').addEventListener('input', () => {
+                if (!activeWaProject) return;
+                document.getElementById('openWhatsappLinkBtn').href = buildWhatsappHref(activeWaProject.phone, document.getElementById('waMessagePreview').value);
+            });
+            document.getElementById('copyWaTextBtn').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(document.getElementById('waMessagePreview').value);
+                    document.getElementById('copyWaTextBtn').innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+                    setTimeout(() => { document.getElementById('copyWaTextBtn').innerHTML = '<i class="fas fa-copy me-1"></i> Copy Text'; }, 2000);
+                } catch {}
+            });
 
             document.getElementById('mailTemplateType').addEventListener('change', refreshMailModalPreview);
             document.getElementById('mailCustomNote').addEventListener('input', refreshMailModalPreview);
@@ -1446,12 +1540,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
 
                 if (action === 'edit') openEditModal(id);
                 else if (action === 'mail') openMailModal(id);
-                else if (action === 'whatsapp') {
-                    const p = allProjects.find(item => String(item.id) === String(id));
-                    if (!p) return;
-                    const tpl = (p.status === 'Accepted' && (parseFloat(p.amount_paid) || 0) === 0) ? 'advance' : 'status';
-                    window.open(buildProjectWhatsappUrl(p, tpl, ''), '_blank', 'noopener,noreferrer');
-                }
+                else if (action === 'whatsapp') openWhatsappModal(id);
                 else if (action === 'delete') {
                     if (!confirm(`Are you sure you want to delete project request #${id}?`)) return;
                     const { error } = await supabase.from('projects').delete().eq('id', id);
