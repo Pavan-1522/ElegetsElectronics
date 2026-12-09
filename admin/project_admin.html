@@ -649,6 +649,9 @@
                         <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">
                             <i class="fas fa-external-link-alt me-1"></i> Open Mail App
                         </a>
+                        <a id="whatsappModalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm text-white" style="background:#16a34a;">
+                            <i class="fab fa-whatsapp me-1"></i> Send WhatsApp
+                        </a>
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -970,6 +973,9 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                                     </button>
                                     <button class="btn-icon mail" data-action="mail" data-id="${p.id}" title="Send Professional Email">
                                         <i class="fas fa-envelope"></i>
+                                    </button>
+                                    <button class="btn-icon" style="color:#16a34a;" data-action="whatsapp" data-id="${p.id}" title="Send WhatsApp Alert">
+                                        <i class="fab fa-whatsapp"></i>
                                     </button>
                                     <button class="btn-icon delete" data-action="delete" data-id="${p.id}" title="Delete Project">
                                         <i class="fas fa-trash"></i>
@@ -1325,6 +1331,52 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
 
                 document.getElementById('mailtoFallbackBtn').href =
                     `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainTextBody)}`;
+                document.getElementById('whatsappModalBtn').href = buildProjectWhatsappUrl(p, tplType, customNote);
+            };
+
+            const formatWaPhone = (phone) => {
+                const digits = String(phone || '').replace(/\D/g, '');
+                if (digits.length === 10) return '91' + digits;
+                return digits;
+            };
+
+            const buildProjectWhatsappUrl = (p, tplType = 'status', customNote = '') => {
+                const waPhone = formatWaPhone(p.phone);
+                const isCustom = p.selected_project === 'Custom';
+                const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                const amtRaw = String(p.amount || '').trim();
+                const isNum = amtRaw !== '' && !Number.isNaN(Number(amtRaw));
+                const advAmt = isNum ? `₹${Math.ceil(Number(amtRaw) * 0.30).toLocaleString('en-IN')}` : '30% Advance';
+                const portalUrl = `https://elegets.in/project_portal.html?id=${p.id}`;
+                const trackUrl = `https://elegets.in/tracking.html?type=project&id=${p.id}`;
+
+                let header = `*Elegets Electronics — Project Update*`;
+                let bodyLine = `Your project *#${p.id} (${projectTitle})* status is now *${p.status}*.`;
+                if (tplType === 'advance') {
+                    header = `*Elegets Electronics — 30% Advance Payment Request*`;
+                    bodyLine = `Your project *#${p.id} (${projectTitle})* has been *Accepted*! Project work will begin once you complete the *30% advance (${advAmt})*.`;
+                } else if (tplType === 'reminder') {
+                    header = `*Elegets Electronics — Friendly Payment Reminder*`;
+                    bodyLine = `Friendly reminder for project *#${p.id} (${projectTitle})*: Pending balance is *₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}*.`;
+                }
+
+                const lines = [
+                    header,
+                    ``,
+                    `Hello *${p.full_name}*,`,
+                    bodyLine,
+                    customNote ? `Note: ${customNote}` : null,
+                    ``,
+                    `*Accept Terms & Pay via UPI:*`,
+                    portalUrl,
+                    ``,
+                    `*Track Live Status:*`,
+                    trackUrl,
+                    ``,
+                    `_We have also emailed full details — kindly check your Inbox or Spam folder._`
+                ].filter(l => l !== null);
+
+                return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
             };
 
             document.getElementById('mailTemplateType').addEventListener('change', refreshMailModalPreview);
@@ -1394,6 +1446,12 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
 
                 if (action === 'edit') openEditModal(id);
                 else if (action === 'mail') openMailModal(id);
+                else if (action === 'whatsapp') {
+                    const p = allProjects.find(item => String(item.id) === String(id));
+                    if (!p) return;
+                    const tpl = (p.status === 'Accepted' && (parseFloat(p.amount_paid) || 0) === 0) ? 'advance' : 'status';
+                    window.open(buildProjectWhatsappUrl(p, tpl, ''), '_blank', 'noopener,noreferrer');
+                }
                 else if (action === 'delete') {
                     if (!confirm(`Are you sure you want to delete project request #${id}?`)) return;
                     const { error } = await supabase.from('projects').delete().eq('id', id);

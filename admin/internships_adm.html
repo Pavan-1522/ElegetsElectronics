@@ -383,6 +383,9 @@
                         <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">
                             <i class="fas fa-external-link-alt me-1"></i> Open Mail App
                         </a>
+                        <a id="whatsappCandBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm text-white" style="background:#16a34a;">
+                            <i class="fab fa-whatsapp me-1"></i> Send WhatsApp
+                        </a>
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -574,6 +577,9 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                                     <button class="btn-icon mail" data-action="mail" data-id="${c.id}" title="Send Status Email">
                                         <i class="fas fa-envelope"></i>
                                     </button>
+                                    <button class="btn-icon" style="color:#16a34a;" data-action="whatsapp" data-id="${c.id}" title="Send WhatsApp Alert">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </button>
                                     <button class="btn-icon delete" data-action="delete" data-id="${c.id}" title="Delete Application">
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -692,6 +698,29 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                 return { subject: tpl.subject, html };
             };
 
+            const formatWaPhone = (phone) => {
+                const digits = String(phone || '').replace(/\D/g, '');
+                return digits.length === 10 ? '91' + digits : digits;
+            };
+
+            const buildCandWhatsappUrl = (c, status, customNote = '') => {
+                const waPhone = formatWaPhone(c.phone);
+                const trackUrl = `https://elegets.in/tracking.html?type=internship&id=${c.id}`;
+                const lines = [
+                    `*Elegets Electronics — Internship Update*`,
+                    ``,
+                    `Hello *${c.full_name}*,`,
+                    `Your application *#INT-${c.id}* for *${c.internship_title}* is now: *${status}*.`,
+                    customNote ? `Note: ${customNote}` : null,
+                    ``,
+                    `*Track Application Status:*`,
+                    trackUrl,
+                    ``,
+                    `_We have also emailed full details — kindly check your Inbox or Spam folder._`
+                ].filter(l => l !== null);
+                return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+            };
+
             const refreshMailPreview = () => {
                 if (!activeCandidate) return;
                 const status = document.getElementById('mailStatusSelect').value;
@@ -702,6 +731,7 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                 document.getElementById('emailPreviewContainer').innerHTML = html;
                 document.getElementById('mailtoFallbackBtn').href =
                     `mailto:${encodeURIComponent(activeCandidate.email)}?subject=${encodeURIComponent(subject)}`;
+                document.getElementById('whatsappCandBtn').href = buildCandWhatsappUrl(activeCandidate, status, customNote);
             };
 
             document.getElementById('mailStatusSelect').addEventListener('change', refreshMailPreview);
@@ -784,6 +814,10 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
                 if (!btn) return;
                 const { action, id } = btn.dataset;
                 if (action === 'mail') openMailModal(id);
+                else if (action === 'whatsapp') {
+                    const c = allCandidates.find(item => String(item.id) === String(id));
+                    if (c) window.open(buildCandWhatsappUrl(c, c.status || 'Application Received', ''), '_blank', 'noopener,noreferrer');
+                }
                 else if (action === 'delete') {
                     if (!confirm(`Delete candidate application #INT-${id}?`)) return;
                     const { error } = await supabase.from('internship_applications').delete().eq('id', id);
