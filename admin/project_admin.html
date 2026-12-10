@@ -268,6 +268,9 @@
                 <p>Review client requests, update statuses &amp; billing, analyze trends, and send professional status emails.</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
+                <button id="openPaymentControlsBtn" class="btn btn-warning btn-sm fw-semibold text-dark">
+                    <i class="fas fa-sliders-h me-1"></i> Payment Controls
+                </button>
                 <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#sqlSetupModal">
                     <i class="fas fa-database me-1"></i> DB Setup SQL
                 </button>
@@ -709,6 +712,50 @@
         </div>
     </div>
 
+    <!-- Payment Controls Modal -->
+    <div class="modal fade" id="paymentControlsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title text-white"><i class="fas fa-sliders-h me-2"></i>Client Payment Controls</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="paymentControlsForm">
+                    <div class="modal-body p-4">
+                        <div class="form-check form-switch mb-3 p-3 rounded border bg-light">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlAcceptPayments" checked>
+                            <label class="form-check-label fw-bold" for="ctrlAcceptPayments">Accept Payments (Master Switch)</label>
+                            <small class="d-block text-muted">Turn OFF to pause all client payments on the portal.</small>
+                        </div>
+                        <div class="form-check form-switch mb-3 p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlRazorpayEnabled">
+                            <label class="form-check-label fw-bold" for="ctrlRazorpayEnabled">Razorpay Gateway</label>
+                            <small class="d-block text-muted">Turn ON when Razorpay account is active; OFF puts Razorpay on hold.</small>
+                        </div>
+                        <div class="form-check form-switch mb-3 p-3 rounded border">
+                            <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlUpiQrEnabled" checked>
+                            <label class="form-check-label fw-bold" for="ctrlUpiQrEnabled">Direct UPI QR + UTR Submission</label>
+                            <small class="d-block text-muted">Allows clients to scan UPI QR / open UPI app and submit UTR.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Business UPI ID</label>
+                            <input type="text" id="ctrlUpiId" class="form-control" value="6302085024-6@ybl" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold small">Notice Message (shown when payments/Razorpay are paused)</label>
+                            <input type="text" id="ctrlPauseMsg" class="form-control" placeholder="e.g., Razorpay is temporarily on hold. Please pay via Direct UPI QR.">
+                        </div>
+                        <div id="payCtrlAlert" class="mt-2"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" id="savePayCtrlBtn" class="btn btn-primary btn-sm px-4">Save Controls</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- DB Setup SQL Modal -->
     <div class="modal fade" id="sqlSetupModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -780,7 +827,22 @@ ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public insert" ON public.projects FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow public read" ON public.projects FOR SELECT USING (true);
 CREATE POLICY "Allow public update" ON public.projects FOR UPDATE USING (true);
-CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);</pre>
+CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);
+
+CREATE TABLE IF NOT EXISTS public.payment_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  accept_payments BOOLEAN NOT NULL DEFAULT TRUE,
+  razorpay_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  upi_qr_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  upi_id TEXT NOT NULL DEFAULT '6302085024-6@ybl',
+  pause_message TEXT
+);
+ALTER TABLE public.payment_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read pay_settings" ON public.payment_settings FOR SELECT USING (true);
+CREATE POLICY "Allow public insert pay_settings" ON public.payment_settings FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update pay_settings" ON public.payment_settings FOR UPDATE USING (true);
+INSERT INTO public.payment_settings (id, accept_payments, razorpay_enabled, upi_qr_enabled, upi_id)
+VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</pre>
                 </div>
             </div>
         </div>
@@ -1565,6 +1627,47 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                 applyFiltersAndRender();
             });
             document.getElementById('refreshBtn').addEventListener('click', loadProjects);
+
+            // --- Payment Gateway Controls ---
+            const payCtrlModal = new bootstrap.Modal(document.getElementById('paymentControlsModal'));
+            document.getElementById('openPaymentControlsBtn').addEventListener('click', async () => {
+                document.getElementById('payCtrlAlert').innerHTML = '';
+                const { data } = await supabase.from('payment_settings').select('*').eq('id', 1).maybeSingle();
+                if (data) {
+                    document.getElementById('ctrlAcceptPayments').checked = data.accept_payments !== false;
+                    document.getElementById('ctrlRazorpayEnabled').checked = Boolean(data.razorpay_enabled);
+                    document.getElementById('ctrlUpiQrEnabled').checked = data.upi_qr_enabled !== false;
+                    document.getElementById('ctrlUpiId').value = data.upi_id || '6302085024-6@ybl';
+                    document.getElementById('ctrlPauseMsg').value = data.pause_message || '';
+                }
+                payCtrlModal.show();
+            });
+
+            document.getElementById('paymentControlsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('savePayCtrlBtn');
+                const alertEl = document.getElementById('payCtrlAlert');
+                btn.disabled = true;
+                btn.textContent = 'Saving...';
+                try {
+                    const payload = {
+                        id: 1,
+                        accept_payments: document.getElementById('ctrlAcceptPayments').checked,
+                        razorpay_enabled: document.getElementById('ctrlRazorpayEnabled').checked,
+                        upi_qr_enabled: document.getElementById('ctrlUpiQrEnabled').checked,
+                        upi_id: document.getElementById('ctrlUpiId').value.trim() || '6302085024-6@ybl',
+                        pause_message: document.getElementById('ctrlPauseMsg').value.trim() || null
+                    };
+                    const { error } = await supabase.from('payment_settings').upsert([payload], { onConflict: 'id' });
+                    if (error) throw error;
+                    alertEl.innerHTML = '<div class="alert alert-success py-2 small mb-0">Payment controls saved!</div>';
+                } catch (err) {
+                    alertEl.innerHTML = `<div class="alert alert-danger py-2 small mb-0">${escapeHtml(err.message)} (Run DB Setup SQL if payment_settings table does not exist yet)</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Save Controls';
+                }
+            });
 
             loadProjects();
         });

@@ -6,7 +6,7 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://api.qrserver.com https://res.cloudinary.com https://*.razorpay.com; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://*.razorpay.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://api.qrserver.com https://res.cloudinary.com https://*.razorpay.com; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://*.razorpay.com https://script.google.com https://script.googleusercontent.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client Project Portal &amp; Payment | Elegets Electronics</title>
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
@@ -404,6 +404,8 @@
 
             // Razorpay Key ID (replace with your rzp_live_... or rzp_test_... key from Razorpay Dashboard)
             const RAZORPAY_KEY_ID = 'rzp_live_NytKhnX2FEVQwm';
+            // Optional: Apps Script URL with create_razorpay_order handler (recommended for Live Mode order_id)
+            const RAZORPAY_ORDER_ENDPOINT = '';
             // Direct UPI Fallback
             const ELEGETS_UPI_ID = '6302085024-6@ybl';
             const ELEGETS_UPI_NAME = 'Elegets Electronics';
@@ -517,17 +519,80 @@
                 document.getElementById('billPaid').textContent = `₹${paidNum.toLocaleString('en-IN')}`;
                 document.getElementById('billBalance').textContent = `₹${balNum.toLocaleString('en-IN')}`;
 
+                // Fetch live payment gateway controls from Supabase
+                let payCfg = {
+                    accept_payments: true,
+                    razorpay_enabled: false,
+                    upi_qr_enabled: true,
+                    upi_id: ELEGETS_UPI_ID,
+                    pause_message: ''
+                };
+                try {
+                    const { data: cfgRow } = await supabase.from('payment_settings').select('*').eq('id', 1).maybeSingle();
+                    if (cfgRow) payCfg = { ...payCfg, ...cfgRow };
+                } catch {}
+                const activeUpiId = payCfg.upi_id || ELEGETS_UPI_ID;
+
                 const payArea = document.getElementById('paymentControlsArea');
                 if (totalNum === null || totalNum <= 0) {
                     payArea.innerHTML = `<div class="alert alert-info mb-0 small"><i class="fas fa-clock me-1"></i> Final project amount will be updated by our engineering team after reviewing and accepting your project.</div>`;
                 } else if (balNum <= 0) {
                     payArea.innerHTML = `<div class="alert alert-success mb-0 small"><i class="fas fa-check-circle me-1"></i> Full project payment completed! Thank you.</div>`;
                 } else if (!termsAccepted) {
-                    payArea.innerHTML = `<div class="alert alert-warning mb-0 small"><i class="fas fa-file-signature me-1"></i> Please review and <strong>Accept Terms &amp; Conditions</strong> above to unlock UPI payment details.</div>`;
+                    payArea.innerHTML = `<div class="alert alert-warning mb-0 small"><i class="fas fa-file-signature me-1"></i> Please review and <strong>Accept Terms &amp; Conditions</strong> above to unlock payment options.</div>`;
+                } else if (payCfg.accept_payments === false) {
+                    payArea.innerHTML = `<div class="alert alert-warning mb-0 small"><i class="fas fa-pause-circle me-1"></i> ${esc(payCfg.pause_message || 'Payments are temporarily paused by Elegets Electronics. Please check back shortly or contact us.')}</div>`;
                 } else {
                     const needAdvance = paidNum < minAdvance;
                     const minAllowed = needAdvance ? Math.max(1, minAdvance - paidNum) : 1;
                     const defaultAmt = needAdvance ? minAllowed : balNum;
+
+                    const razorpayBlock = payCfg.razorpay_enabled
+                        ? `<div class="p-3 rounded-3 bg-white border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <div class="fw-bold text-primary"><i class="fas fa-bolt text-warning me-1"></i> Instant Online Payment (Razorpay)</div>
+                                    <small class="text-muted">Pay via UPI, Credit/Debit Card, NetBanking, or Wallets — balance updates automatically.</small>
+                                </div>
+                                <button type="button" id="razorpayPayBtn" class="btn btn-primary px-4 fw-semibold">
+                                    <i class="fas fa-lock me-1"></i> Pay Now with Razorpay
+                                </button>
+                           </div>`
+                        : `<div class="alert alert-secondary py-2 px-3 mb-3 small d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <span><i class="fas fa-pause-circle me-1"></i> <strong>Razorpay Gateway:</strong> ${esc(payCfg.pause_message || 'Temporarily on hold. Please use Direct UPI QR below.')}</span>
+                                <span class="badge bg-secondary">On Hold</span>
+                           </div>`;
+
+                    const upiBlock = payCfg.upi_qr_enabled !== false
+                        ? `<div class="upi-box mt-2">
+                                <div class="qr-frame">
+                                    <img id="upiQrImg" src="" alt="Scan UPI QR">
+                                    <div class="small fw-semibold mt-2 text-primary" id="upiIdLabel">${esc(activeUpiId)}</div>
+                                    <a id="upiDeepLink" href="#" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                                        <i class="fas fa-mobile-alt me-1"></i> Open UPI App
+                                    </a>
+                                </div>
+                                <div>
+                                    <form id="upiProofForm">
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label>
+                                            <input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-semibold mb-1">UPI Transaction / UTR Reference ID <span class="text-danger">*</span></label>
+                                            <input type="text" id="utrInput" class="form-control" placeholder="e.g., 434512345678" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold mb-1">Payment Screenshot (Optional)</label>
+                                            <input type="file" id="payScreenshot" class="form-control form-control-sm" accept="image/*">
+                                        </div>
+                                        <button type="submit" id="submitProofBtn" class="btn btn-success w-100 fw-semibold">
+                                            <i class="fas fa-check-double me-1"></i> Submit Payment Reference
+                                        </button>
+                                        <small class="text-muted d-block mt-1">Our admin team will verify your UTR and update your Verified Paid balance shortly.</small>
+                                    </form>
+                                </div>
+                           </div>`
+                        : (payCfg.razorpay_enabled ? `<div class="mb-2"><label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label><input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required></div>` : `<div class="alert alert-warning mb-0 small">No payment methods are currently enabled. Please contact Elegets Electronics.</div>`);
 
                     payArea.innerHTML = `
                         <div class="p-3 rounded-3 border bg-light">
@@ -547,72 +612,38 @@
                                     <label class="form-check-label small fw-semibold" for="optCustom">Custom Partial Amount</label>
                                 </div>
                             </div>
-
-                            <div class="p-3 rounded-3 bg-white border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <div>
-                                    <div class="fw-bold text-primary"><i class="fas fa-bolt text-warning me-1"></i> Instant Online Payment (Razorpay)</div>
-                                    <small class="text-muted">Pay via UPI, Credit/Debit Card, NetBanking, or Wallets — balance updates automatically.</small>
-                                </div>
-                                <button type="button" id="razorpayPayBtn" class="btn btn-primary px-4 fw-semibold">
-                                    <i class="fas fa-lock me-1"></i> Pay Now with Razorpay
-                                </button>
-                            </div>
-
-                            <details>
-                                <summary class="small fw-semibold text-secondary" style="cursor:pointer;">Or pay via Direct UPI QR &amp; submit UTR manually</summary>
-                            <div class="upi-box mt-3">
-                                <div class="qr-frame">
-                                    <img id="upiQrImg" src="" alt="Scan UPI QR">
-                                    <div class="small fw-semibold mt-2 text-primary" id="upiIdLabel">${esc(ELEGETS_UPI_ID)}</div>
-                                    <a id="upiDeepLink" href="#" class="btn btn-sm btn-outline-primary mt-2 w-100">
-                                        <i class="fas fa-mobile-alt me-1"></i> Open UPI App
-                                    </a>
-                                </div>
-                                <div>
-                                    <form id="upiProofForm">
-                                        <div class="mb-2">
-                                            <label class="form-label small fw-semibold mb-1">Amount Paid (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label>
-                                            <input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required>
-                                        </div>
-                                        <div class="mb-2">
-                                            <label class="form-label small fw-semibold mb-1">UPI Transaction / UTR Reference ID <span class="text-danger">*</span></label>
-                                            <input type="text" id="utrInput" class="form-control" placeholder="e.g., 434512345678" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label small fw-semibold mb-1">Payment Screenshot (Optional)</label>
-                                            <input type="file" id="payScreenshot" class="form-control form-control-sm" accept="image/*">
-                                        </div>
-                                        <button type="submit" id="submitProofBtn" class="btn btn-success w-100 fw-semibold">
-                                            <i class="fas fa-check-double me-1"></i> Submit Payment Reference
-                                        </button>
-                                        <small class="text-muted d-block mt-1">Our admin team will verify your UTR and update your Verified Paid balance shortly.</small>
-                                    </form>
-                                </div>
-                            </div>
-                            </details>
+                            ${razorpayBlock}
+                            ${upiBlock}
                         </div>`;
 
                     const amtInput = document.getElementById('payAmountInput');
                     const updateUpiQr = () => {
+                        if (!amtInput || !document.getElementById('upiQrImg')) return;
                         const a = parseFloat(amtInput.value) || defaultAmt;
-                        const upiUri = `upi://pay?pa=${encodeURIComponent(ELEGETS_UPI_ID)}&pn=${encodeURIComponent(ELEGETS_UPI_NAME)}&am=${encodeURIComponent(a)}&cu=INR&tn=${encodeURIComponent('Project #' + p.id)}`;
+                        const upiUri = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent(ELEGETS_UPI_NAME)}&am=${encodeURIComponent(a)}&cu=INR&tn=${encodeURIComponent('Project #' + p.id)}`;
                         document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
                         document.getElementById('upiDeepLink').href = upiUri;
                     };
                     updateUpiQr();
-                    amtInput.addEventListener('input', updateUpiQr);
-                    document.querySelectorAll('input[name="payOpt"]').forEach(r => {
-                        r.addEventListener('change', () => {
-                            if (r.value !== 'custom') amtInput.value = r.value;
-                            updateUpiQr();
+                    if (amtInput) {
+                        amtInput.addEventListener('input', updateUpiQr);
+                        document.querySelectorAll('input[name="payOpt"]').forEach(r => {
+                            r.addEventListener('change', () => {
+                                if (r.value !== 'custom') amtInput.value = r.value;
+                                updateUpiQr();
+                            });
                         });
-                    });
+                    }
 
-                    document.getElementById('razorpayPayBtn').addEventListener('click', () => startRazorpayCheckout(minAllowed, balNum));
-                    document.getElementById('upiProofForm').addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        submitUpiProof(minAllowed, balNum);
-                    });
+                    const rzpBtn = document.getElementById('razorpayPayBtn');
+                    if (rzpBtn) rzpBtn.addEventListener('click', () => startRazorpayCheckout(minAllowed, balNum));
+                    const upiForm = document.getElementById('upiProofForm');
+                    if (upiForm) {
+                        upiForm.addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            submitUpiProof(minAllowed, balNum);
+                        });
+                    }
                 }
 
                 // Payment History
@@ -709,10 +740,31 @@
                     console.warn('Pre-record payment warning:', e);
                 }
 
+                let rzpOrderId = null;
+                if (RAZORPAY_ORDER_ENDPOINT) {
+                    try {
+                        const ordRes = await fetch(RAZORPAY_ORDER_ENDPOINT, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({
+                                action: 'create_razorpay_order',
+                                amount: Math.round(amt * 100),
+                                currency: 'INR',
+                                receipt: `PRJ_${p.id}_${Date.now()}`
+                            })
+                        });
+                        const ordJson = await ordRes.json();
+                        if (ordJson && ordJson.id) rzpOrderId = ordJson.id;
+                    } catch (e) {
+                        console.warn('Order creation skipped:', e);
+                    }
+                }
+
                 const options = {
                     key: RAZORPAY_KEY_ID,
                     amount: Math.round(amt * 100),
                     currency: 'INR',
+                    ...(rzpOrderId ? { order_id: rzpOrderId } : {}),
                     name: 'Elegets Electronics',
                     description: `Project #${p.id} (${payType})`,
                     image: 'https://elegets.in/elegets-logo-cut.png',
