@@ -6,7 +6,7 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://api.qrserver.com https://res.cloudinary.com; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://*.razorpay.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https://api.qrserver.com https://res.cloudinary.com https://*.razorpay.com; connect-src 'self' https://oborglvlgafnglzqczot.supabase.co https://api.cloudinary.com https://*.razorpay.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client Project Portal &amp; Payment | Elegets Electronics</title>
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
@@ -360,7 +360,8 @@
 
             <!-- UPI Payment & Billing (No Gateway Required) -->
             <div class="card-box" id="paymentCard">
-                <h5 class="mb-3"><i class="fas fa-qrcode me-2 text-info"></i>Billing &amp; Direct UPI Payment</h5>
+                <h5 class="mb-3"><i class="fas fa-credit-card me-2 text-info"></i>Billing &amp; Razorpay / UPI Payment
+                </h5>
                 <div class="billing-grid">
                     <div class="bill-tile"><small>Total Project Amount</small><strong id="billTotal">-</strong></div>
                     <div class="bill-tile"><small>30% Min. Advance</small><strong id="billAdvance">-</strong></div>
@@ -394,13 +395,16 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            // Your Business UPI ID (update to your exact UPI ID e.g. 6302085024@ybl / elegets@okicici)
+            // Razorpay Key ID (replace with your rzp_live_... or rzp_test_... key from Razorpay Dashboard)
+            const RAZORPAY_KEY_ID = 'rzp_live_NytKhnX2FEVQwm';
+            // Direct UPI Fallback
             const ELEGETS_UPI_ID = '6302085024-6@ybl';
             const ELEGETS_UPI_NAME = 'Elegets Electronics';
             const CLOUDINARY_CLOUD = 'dtz9eajwg';
@@ -544,6 +548,18 @@
                                 </div>
                             </div>
 
+                            <div class="p-3 rounded-3 bg-white border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <div class="fw-bold text-primary"><i class="fas fa-bolt text-warning me-1"></i> Instant Online Payment (Razorpay)</div>
+                                    <small class="text-muted">Pay via UPI, Credit/Debit Card, NetBanking, or Wallets — balance updates automatically.</small>
+                                </div>
+                                <button type="button" id="razorpayPayBtn" class="btn btn-primary px-4 fw-semibold">
+                                    <i class="fas fa-lock me-1"></i> Pay Now with Razorpay
+                                </button>
+                            </div>
+
+                            <details>
+                                <summary class="small fw-semibold text-secondary" style="cursor:pointer;">Or pay via Direct UPI QR &amp; submit UTR manually</summary>
                             <div class="upi-box mt-3">
                                 <div class="qr-frame">
                                     <img id="upiQrImg" src="" alt="Scan UPI QR">
@@ -573,6 +589,7 @@
                                     </form>
                                 </div>
                             </div>
+                            </details>
                         </div>`;
 
                     const amtInput = document.getElementById('payAmountInput');
@@ -591,6 +608,7 @@
                         });
                     });
 
+                    document.getElementById('razorpayPayBtn').addEventListener('click', () => startRazorpayCheckout(minAllowed, balNum));
                     document.getElementById('upiProofForm').addEventListener('submit', (e) => {
                         e.preventDefault();
                         submitUpiProof(minAllowed, balNum);
@@ -650,6 +668,124 @@
                     ${isCustom && p.custom_project_description ? `<div class="col-12"><strong>Custom Description:</strong> ${esc(p.custom_project_description)}</div>` : ''}
                     ${p.admin_notes ? `<div class="col-12"><div class="alert alert-info py-2 mb-0"><strong>Engineer Remarks:</strong> ${esc(p.admin_notes)}</div></div>` : ''}
                 `;
+            };
+
+            const startRazorpayCheckout = async (minAllowed, maxAllowed) => {
+                const amt = parseFloat(document.getElementById('payAmountInput').value);
+                const alertEl = document.getElementById('portalAlert');
+                if (!Number.isFinite(amt) || amt < minAllowed || amt > maxAllowed) {
+                    alertEl.innerHTML = `<div class="alert alert-danger">Please enter an amount between ₹${minAllowed} and ₹${maxAllowed}.</div>`;
+                    return;
+                }
+                if (!RAZORPAY_KEY_ID || RAZORPAY_KEY_ID === 'YOUR_RAZORPAY_KEY_ID') {
+                    alertEl.innerHTML = '<div class="alert alert-warning">Razorpay Key ID is not configured yet in <code>project_portal.html</code>. Please use Direct UPI QR below or add your <code>rzp_live_...</code> / <code>rzp_test_...</code> key.</div>';
+                    return;
+                }
+                if (typeof window.Razorpay !== 'function') {
+                    alertEl.innerHTML = '<div class="alert alert-danger">Razorpay Checkout SDK failed to load. Please refresh the page.</div>';
+                    return;
+                }
+
+                const p = currentProject;
+                const oldPaid = parseFloat(p.amount_paid) || 0;
+                const totalNum = numericAmount(p.amount) || 0;
+                const newPaid = oldPaid + amt;
+                const newBal = Math.max(0, totalNum - newPaid);
+                const payType = oldPaid === 0 && newBal > 0 ? 'Advance (30%+)' : (newBal === 0 ? 'Full / Final' : 'Partial');
+                const initRef = `RZP_PENDING_${Date.now()}`;
+                let pendingRowId = null;
+                let completedOrFailed = false;
+
+                try {
+                    const { data: preRow } = await supabase.from('project_payments').insert([{
+                        project_id: p.id,
+                        amount: amt,
+                        payment_type: payType,
+                        cashfree_order_id: initRef,
+                        payment_status: 'PENDING'
+                    }]).select('id').single();
+                    pendingRowId = preRow?.id || null;
+                } catch (e) {
+                    console.warn('Pre-record payment warning:', e);
+                }
+
+                const options = {
+                    key: RAZORPAY_KEY_ID,
+                    amount: Math.round(amt * 100),
+                    currency: 'INR',
+                    name: 'Elegets Electronics',
+                    description: `Project #${p.id} (${payType})`,
+                    image: 'https://elegets.in/elegets-logo-cut.png',
+                    prefill: {
+                        name: p.full_name || '',
+                        email: p.email || '',
+                        contact: (p.phone || '').replace(/\D/g, '').slice(-10)
+                    },
+                    notes: {
+                        project_id: String(p.id),
+                        payment_type: payType
+                    },
+                    theme: { color: '#0D253F' },
+                    handler: async (response) => {
+                        completedOrFailed = true;
+                        try {
+                            const payId = response.razorpay_payment_id || `RZP_${Date.now()}`;
+                            if (pendingRowId) {
+                                const { error: payErr } = await supabase.from('project_payments').update({
+                                    cashfree_order_id: payId,
+                                    payment_status: 'VERIFIED'
+                                }).eq('id', pendingRowId);
+                                if (payErr) throw payErr;
+                            } else {
+                                const { error: payErr } = await supabase.from('project_payments').insert([{
+                                    project_id: p.id,
+                                    amount: amt,
+                                    payment_type: payType,
+                                    cashfree_order_id: payId,
+                                    payment_status: 'VERIFIED'
+                                }]);
+                                if (payErr) throw payErr;
+                            }
+
+                            const { data: updated, error: updErr } = await supabase
+                                .from('projects')
+                                .update({ amount_paid: newPaid, balance: newBal })
+                                .eq('id', p.id)
+                                .select('*')
+                                .single();
+                            if (updErr) throw updErr;
+                            currentProject = updated;
+                            alertEl.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> Razorpay payment of <strong>₹${amt.toLocaleString('en-IN')}</strong> successful! (Ref: <code>${esc(payId)}</code>). Balance updated.</div>`;
+                            await renderPortalData();
+                        } catch (err) {
+                            alertEl.innerHTML = `<div class="alert alert-danger">Payment succeeded (${esc(response.razorpay_payment_id)}) but failed to save record: ${esc(err.message)}</div>`;
+                        }
+                    },
+                    modal: {
+                        ondismiss: async () => {
+                            if (!completedOrFailed) {
+                                alertEl.innerHTML = '<div class="alert alert-warning py-2 small">Razorpay checkout was closed. Your attempt is recorded as <strong>PENDING</strong>; if amount was debited, our team will verify and approve it shortly.</div>';
+                                await renderPortalData();
+                            }
+                        }
+                    }
+                };
+
+                const rzp = new window.Razorpay(options);
+                rzp.on('payment.failed', async (resp) => {
+                    completedOrFailed = true;
+                    const failId = resp?.error?.metadata?.payment_id || 'FAILED';
+                    const reason = resp?.error?.description || 'Payment failed or declined.';
+                    if (pendingRowId) {
+                        await supabase.from('project_payments').update({
+                            cashfree_order_id: failId,
+                            payment_status: 'FAILED'
+                        }).eq('id', pendingRowId);
+                    }
+                    alertEl.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times-circle me-1"></i> Payment failed: ${esc(reason)} (Ref: <code>${esc(failId)}</code>)</div>`;
+                    await renderPortalData();
+                });
+                rzp.open();
             };
 
             const submitUpiProof = async (minAllowed, maxAllowed) => {

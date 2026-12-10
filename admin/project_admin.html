@@ -1095,7 +1095,7 @@ CREATE POLICY "Allow public delete" ON public.projects FOR DELETE USING (true);<
                         return;
                     }
                     wrap.innerHTML = `<strong>Submitted Payments:</strong><div class="mt-1 d-flex flex-column gap-1">` + pays.map(pm => {
-                        const isPending = pm.payment_status === 'PENDING_VERIFICATION';
+                        const isPending = pm.payment_status === 'PENDING_VERIFICATION' || pm.payment_status === 'PENDING';
                         const badge = pm.payment_status === 'VERIFIED' || pm.payment_status === 'SUCCESS' ? 'bg-success' : (pm.payment_status === 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark');
                         return `<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 border rounded bg-white">
                             <div>
