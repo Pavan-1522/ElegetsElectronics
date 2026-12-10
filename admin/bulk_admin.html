@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Orders Admin | Elegets Electronics</title>
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="admin-auth.js"></script>
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-dark: #071729;
+            --secondary: #01B4E4;
+            --light-gray: #f1f3f5;
+            --medium-gray: #dee2e6;
+            --gray: #6c757d;
+        }
+        body { font-family: 'Poppins', sans-serif; background: var(--light-gray); color: #121212; padding-top: 80px; }
+        h1, h2, h3, h4, h5 { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--primary); }
+        .admin-header {
+            position: fixed; top: 0; left: 0; width: 100%; background: rgba(13,37,63,0.96);
+            z-index: 1000; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .admin-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1.3rem; text-decoration: none; font-family: 'Montserrat', sans-serif; }
+        .brand img { width: 36px; height: 36px; }
+        .nav-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .nav-pill {
+            color: rgba(255,255,255,0.88); text-decoration: none; font-size: 0.88rem; font-weight: 500;
+            padding: 6px 13px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.16);
+        }
+        .nav-pill:hover, .nav-pill.active { background: var(--secondary); color: var(--primary-dark); border-color: var(--secondary); font-weight: 600; }
+
+        .page-banner { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 34px 0 62px; }
+        .page-banner h1 { color: #fff; font-size: 1.95rem; margin-bottom: 0.3rem; }
+        .page-banner p { color: rgba(255,255,255,0.8); margin: 0; font-size: 0.94rem; }
+        .main-wrap { margin-top: -38px; padding-bottom: 60px; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi-card { background: #fff; border-radius: 12px; padding: 1.15rem; border: 1px solid rgba(13,37,63,0.06); display: flex; align-items: center; gap: 0.9rem; box-shadow: 0 4px 6px rgba(0,0,0,0.04); }
+        .kpi-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+        .kpi-val { font-family: 'Montserrat', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+        .kpi-lbl { font-size: 0.74rem; color: var(--gray); text-transform: uppercase; font-weight: 600; }
+
+        .panel-card { background: #fff; border-radius: 12px; padding: 1.4rem; border: 1px solid rgba(13,37,63,0.06); box-shadow: 0 4px 6px rgba(0,0,0,0.04); margin-bottom: 1.4rem; }
+        .controls-grid { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.85rem; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .data-table th { background: var(--light-gray); color: var(--primary); font-family: 'Montserrat', sans-serif; font-size: 0.76rem; text-transform: uppercase; padding: 0.85rem 0.75rem; border-bottom: 2px solid var(--medium-gray); white-space: nowrap; }
+        .data-table td { padding: 0.9rem 0.75rem; border-bottom: 1px solid var(--light-gray); vertical-align: top; }
+        .action-btns { display: flex; gap: 5px; }
+        .btn-icon { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--medium-gray); background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .email-preview-frame { border: 1px solid var(--medium-gray); border-radius: 10px; background: #f4f6f9; max-height: 380px; overflow-y: auto; padding: 14px; }
+        @media (max-width: 768px) { .controls-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <div class="container">
+            <nav class="admin-nav">
+                <a href="index.html" class="brand"><img src="elegets-logo-cut.png" alt="Elegets Logo"><span>Elegets Admin</span></a>
+                <div class="nav-actions">
+                    <a href="index.html" class="nav-pill"><i class="fas fa-home me-1"></i> Dashboard</a>
+                    <a href="project_admin.html" class="nav-pill"><i class="fas fa-microchip me-1"></i> Projects</a>
+                    <a href="bulk_admin.html" class="nav-pill active"><i class="fas fa-boxes me-1"></i> Bulk Orders</a>
+                    <a href="internships_adm.html" class="nav-pill"><i class="fas fa-graduation-cap me-1"></i> Internships</a>
+                    <a href="../b2b.html" target="_blank" rel="noopener noreferrer" class="nav-pill"><i class="fas fa-external-link-alt me-1"></i> B2B Portal</a>
+                    <button type="button" data-admin-logout class="nav-pill bg-transparent"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="page-banner">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="fas fa-boxes me-2"></i>B2B Bulk Orders &amp; Quotations</h1>
+                <p>Review bulk component orders from colleges, shops &amp; startups, send quotations via Email/WhatsApp, and track dispatch.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#sqlSetupModal"><i class="fas fa-database me-1"></i> DB Setup SQL</button>
+                <button id="refreshBtn" class="btn btn-info btn-sm fw-semibold text-dark"><i class="fas fa-sync-alt me-1"></i> Refresh</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="container main-wrap">
+        <div id="alertContainer"></div>
+
+        <ul class="nav nav-pills mb-3 bg-white p-2 rounded-3 border">
+            <li class="nav-item"><button class="nav-link active" data-admin-tab="tabOrdersPane"><i class="fas fa-boxes me-1"></i> Bulk Orders</button></li>
+            <li class="nav-item"><button class="nav-link" data-admin-tab="tabCatalogPane"><i class="fas fa-microchip me-1"></i> Edit Components (by #No)</button></li>
+        </ul>
+
+        <div id="tabOrdersPane" class="admin-tab-pane">
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-boxes"></i></div><div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Total Orders</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#f1f5f9;color:#475569;"><i class="fas fa-file-alt"></i></div><div><div class="kpi-val" id="kpiQuoteReq">0</div><div class="kpi-lbl">Quote Requested</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#fef3c7;color:#b45309;"><i class="fas fa-file-invoice"></i></div><div><div class="kpi-val" id="kpiQuoteSent">0</div><div class="kpi-lbl">Quotation Sent</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-shipping-fast"></i></div><div><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Accepted / Dispatch</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="fas fa-check-double"></i></div><div><div class="kpi-val" id="kpiDelivered">0</div><div class="kpi-lbl">Delivered</div></div></div>
+        </div>
+
+        <div class="panel-card">
+            <div class="controls-grid">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search organization, contact, email, city, component...">
+                <select id="statusFilter" class="form-select">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Quote Requested">Quote Requested</option>
+                    <option value="Quotation Sent">Quotation Sent</option>
+                    <option value="Order Accepted">Order Accepted</option>
+                    <option value="Packing & Dispatch">Packing &amp; Dispatch</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                <select id="orgFilter" class="form-select">
+                    <option value="ALL">All Org Types</option>
+                    <option value="College / University">College / University</option>
+                    <option value="Electronics Shop / Reseller">Electronics Shop / Reseller</option>
+                    <option value="Startup / R&D">Startup / R&amp;D</option>
+                    <option value="Industrial / Corporate">Industrial / Corporate</option>
+                    <option value="Other">Other</option>
+                </select>
+                <button id="clearFiltersBtn" class="btn btn-outline-secondary">Reset</button>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <h5 class="mb-3">Bulk Orders (<span id="visibleCount">0</span>)</h5>
+            <div class="table-responsive" id="tableContainer">Loading bulk orders...</div>
+        </div>
+        </div>
+
+        <!-- TAB 2: Edit Components by Catalog #No -->
+        <div id="tabCatalogPane" class="admin-tab-pane d-none">
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="panel-card">
+                        <h5 class="mb-3"><i class="fas fa-edit me-2 text-primary"></i>Edit / Add Component by #No</h5>
+                        <div class="input-group mb-3">
+                            <input type="number" id="compLookupNo" class="form-control" placeholder="Enter Catalog #No (e.g. 164)">
+                            <button type="button" id="compLookupBtn" class="btn btn-primary">Load #No</button>
+                        </div>
+                        <div id="compAlert"></div>
+                        <form id="compEditForm">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Catalog #No *</label>
+                                <input type="number" id="ce_no" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Component Name *</label>
+                                <input type="text" id="ce_name" class="form-control" required>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-8">
+                                    <label class="form-label small fw-semibold">Category *</label>
+                                    <input type="text" id="ce_cat" class="form-control" required>
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold">Page</label>
+                                    <input type="number" id="ce_page" class="form-control" value="1">
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Image Path or URL</label>
+                                <input type="text" id="ce_img" class="form-control" placeholder="images/164.jpg or https://...">
+                            </div>
+                            <div class="mb-3 text-center p-2 border rounded bg-light">
+                                <img id="ce_preview" src="" alt="Preview" style="max-height:110px;object-fit:contain;display:none;margin:0 auto;">
+                                <small id="ce_preview_empty" class="text-muted">Image preview</small>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="ce_active" checked>
+                                <label class="form-check-label small fw-semibold" for="ce_active">Visible in B2B Portal</label>
+                            </div>
+                            <button type="submit" id="ceSaveBtn" class="btn btn-success w-100 fw-semibold">
+                                <i class="fas fa-save me-1"></i> Save Component Override
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="panel-card">
+                        <div class="d-flex gap-2 mb-3">
+                            <input type="text" id="compListSearch" class="form-control" placeholder="Search catalog by #No or name...">
+                        </div>
+                        <div class="table-responsive" style="max-height:520px;overflow-y:auto;" id="compListWrap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit / Quotation Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title text-white"><i class="fas fa-edit me-2"></i>Manage Bulk Order &amp; Quotation</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editOrderForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="edit_id" name="id">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Order Status</label>
+                                <select id="edit_status" name="status" class="form-select">
+                                    <option value="Quote Requested">Quote Requested</option>
+                                    <option value="Quotation Sent">Quotation Sent</option>
+                                    <option value="Order Accepted">Order Accepted</option>
+                                    <option value="Packing & Dispatch">Packing &amp; Dispatch</option>
+                                    <option value="Delivered">Delivered</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Quoted Total Amount (₹)</label>
+                                <input type="text" id="edit_quoted_amount" name="quoted_amount" class="form-control" placeholder="e.g., ₹24,500">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Shipping Carrier</label>
+                                <input type="text" id="edit_shipping_carrier" name="shipping_carrier" class="form-control" placeholder="e.g., DTDC / Delhivery">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Tracking Number</label>
+                                <input type="text" id="edit_shipping_tracking_id" name="shipping_tracking_id" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Quotation Breakdown / Terms (shown to client &amp; in email)</label>
+                                <textarea id="edit_quotation_details" name="quotation_details" class="form-control" rows="2" placeholder="Itemized pricing, GST, shipping charges, delivery timeline..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Admin Notes</label>
+                                <input type="text" id="edit_admin_notes" name="admin_notes" class="form-control">
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mt-3 mb-2">Ordered Components</h6>
+                        <div id="editItemsList" class="table-responsive mb-3"></div>
+                        <div id="editOrgSummary" class="small text-muted border-top pt-2"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="saveEditBtn" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Mail Modal -->
+    <div class="modal fade" id="sendMailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header" style="background:var(--primary);color:#fff;">
+                    <h5 class="modal-title text-white"><i class="fas fa-envelope-open-text me-2"></i>Send Bulk Order Email</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Email Template</label>
+                            <select id="mailTemplateType" class="form-select">
+                                <option value="received">Order Received</option>
+                                <option value="quotation">Send Official Quotation</option>
+                                <option value="accepted">Order Accepted &amp; Dispatch</option>
+                                <option value="delivered">Delivery Update</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold small">Recipient Email</label>
+                            <input type="email" id="mailTo" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold small">Subject</label>
+                            <input type="text" id="mailSubject" class="form-control">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Optional Note</label>
+                            <input type="text" id="mailCustomNote" class="form-control" placeholder="e.g., Valid for 7 days">
+                        </div>
+                    </div>
+                    <div id="emailPreviewContainer" class="email-preview-frame"></div>
+                    <div id="mailStatusMsg" class="mt-3"></div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between flex-wrap gap-2">
+                    <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">Open Mail App</a>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" id="sendEmailNowBtn" class="btn btn-success px-4"><i class="fas fa-paper-plane me-1"></i> Send Mail Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Template Modal -->
+    <div class="modal fade" id="whatsappModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background:#16a34a;">
+                    <h5 class="modal-title text-white"><i class="fab fa-whatsapp me-2"></i>Send WhatsApp Alert</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-2"><label class="form-label fw-semibold small">Phone</label><input id="waPhoneDisplay" class="form-control" readonly></div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold small">Template</label>
+                        <select id="waTemplateType" class="form-select">
+                            <option value="quotation">Quotation Ready</option>
+                            <option value="accepted">Order Accepted</option>
+                            <option value="dispatched">Dispatched / Tracking</option>
+                        </select>
+                    </div>
+                    <div class="mb-2"><label class="form-label fw-semibold small">Message Preview</label><textarea id="waMessagePreview" class="form-control small" rows="8"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <a id="openWhatsappLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm px-3"><i class="fab fa-whatsapp me-1"></i> Open WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DB Setup SQL Modal -->
+    <div class="modal fade" id="sqlSetupModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Supabase <code>bulk_orders</code> Table SQL</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <pre class="bg-dark text-light p-3 rounded small" style="white-space:pre-wrap;">CREATE TABLE IF NOT EXISTS public.bulk_orders (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  user_uid TEXT NOT NULL,
+  user_email TEXT NOT NULL,
+  organization_name TEXT NOT NULL,
+  organization_type TEXT NOT NULL,
+  contact_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  email TEXT NOT NULL,
+  gstin TEXT,
+  address_line TEXT NOT NULL,
+  city TEXT NOT NULL,
+  state TEXT NOT NULL,
+  pincode TEXT NOT NULL,
+  notes TEXT,
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  total_items INTEGER NOT NULL DEFAULT 0,
+  total_quantity INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'Quote Requested',
+  quoted_amount TEXT DEFAULT 'Pending Quotation',
+  quotation_details TEXT,
+  shipping_carrier TEXT,
+  shipping_tracking_id TEXT,
+  admin_notes TEXT
+);
+ALTER TABLE public.bulk_orders ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public insert bulk" ON public.bulk_orders FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public read bulk" ON public.bulk_orders FOR SELECT USING (true);
+CREATE POLICY "Allow public update bulk" ON public.bulk_orders FOR UPDATE USING (true);
+CREATE POLICY "Allow public delete bulk" ON public.bulk_orders FOR DELETE USING (true);
+
+CREATE TABLE IF NOT EXISTS public.bulk_catalog_overrides (
+  catalog_no INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  cat TEXT NOT NULL,
+  page INTEGER DEFAULT 1,
+  img TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE public.bulk_catalog_overrides ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read cat_ov" ON public.bulk_catalog_overrides FOR SELECT USING (true);
+CREATE POLICY "Allow public insert cat_ov" ON public.bulk_catalog_overrides FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow public update cat_ov" ON public.bulk_catalog_overrides FOR UPDATE USING (true);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../elegets-requirement-app/catalog.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const supabase = window.supabase.createClient(
+                'https://oborglvlgafnglzqczot.supabase.co',
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk'
+            );
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
+
+            let allOrders = [], activeMailOrder = null, activeMailHtml = '', activeWaOrder = null;
+            const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            const sendMailModal = new bootstrap.Modal(document.getElementById('sendMailModal'));
+            const whatsappModal = new bootstrap.Modal(document.getElementById('whatsappModal'));
+
+            const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
+            const showAlert = (msg, type = 'success') => {
+                document.getElementById('alertContainer').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+            };
+
+            const loadOrders = async () => {
+                const wrap = document.getElementById('tableContainer');
+                wrap.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+                const { data, error } = await supabase.from('bulk_orders').select('*').order('created_at', { ascending: false });
+                if (error) {
+                    showAlert(`Error loading bulk orders: ${esc(error.message)}. Run <strong>DB Setup SQL</strong> if table is not created yet.`, 'danger');
+                    wrap.innerHTML = '<p class="text-danger text-center py-3">Failed to load.</p>';
+                    return;
+                }
+                allOrders = data || [];
+                document.getElementById('kpiTotal').textContent = allOrders.length;
+                document.getElementById('kpiQuoteReq').textContent = allOrders.filter(o => o.status === 'Quote Requested').length;
+                document.getElementById('kpiQuoteSent').textContent = allOrders.filter(o => o.status === 'Quotation Sent').length;
+                document.getElementById('kpiActive').textContent = allOrders.filter(o => ['Order Accepted', 'Packing & Dispatch'].includes(o.status)).length;
+                document.getElementById('kpiDelivered').textContent = allOrders.filter(o => o.status === 'Delivered').length;
+                renderTable();
+            };
+
+            const renderTable = () => {
+                const q = document.getElementById('searchInput').value.trim().toLowerCase();
+                const st = document.getElementById('statusFilter').value;
+                const org = document.getElementById('orgFilter').value;
+
+                const list = allOrders.filter(o => {
+                    if (st !== 'ALL' && o.status !== st) return false;
+                    if (org !== 'ALL' && o.organization_type !== org) return false;
+                    if (q) {
+                        const hay = [o.id, o.organization_name, o.contact_name, o.email, o.city, JSON.stringify(o.items || [])].join(' ').toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                document.getElementById('visibleCount').textContent = list.length;
+                const wrap = document.getElementById('tableContainer');
+                if (!list.length) { wrap.innerHTML = '<p class="text-muted text-center py-4 mb-0">No bulk orders found.</p>'; return; }
+
+                wrap.innerHTML = `
+                    <table class="data-table">
+                        <thead><tr><th>Order</th><th>Business / Contact</th><th>Items</th><th>Status</th><th>Quote / Shipping</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            ${list.map(o => `
+                                <tr>
+                                    <td><strong>#BLK-${o.id}</strong><br><small class="text-muted">${esc(new Date(o.created_at).toLocaleDateString('en-IN'))}</small></td>
+                                    <td><strong>${esc(o.organization_name)}</strong><br><small class="text-muted">${esc(o.organization_type)} · ${esc(o.contact_name)}</small><br><small class="text-muted">${esc(o.email)} · ${esc(o.phone)}</small></td>
+                                    <td><strong>${o.total_items} items</strong> (${o.total_quantity} units)<br><small class="text-muted">${esc((o.items || []).slice(0, 2).map(i => `${i.qty}x ${i.name}`).join(', '))}${(o.items || []).length > 2 ? '...' : ''}</small></td>
+                                    <td><span class="badge bg-primary">${esc(o.status)}</span></td>
+                                    <td><div class="small"><strong>Quote:</strong> ${esc(o.quoted_amount || 'Pending')}</div><div class="small text-muted">${esc(o.shipping_carrier || '')} ${esc(o.shipping_tracking_id || '')}</div></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="btn-icon text-primary" data-action="edit" data-id="${o.id}" title="Edit &amp; Quote"><i class="fas fa-edit"></i></button>
+                                            <button class="btn-icon" style="color:#0f766e;" data-action="mail" data-id="${o.id}" title="Send Mail"><i class="fas fa-envelope"></i></button>
+                                            <button class="btn-icon" style="color:#16a34a;" data-action="wa" data-id="${o.id}" title="Send WhatsApp"><i class="fab fa-whatsapp"></i></button>
+                                            <button class="btn-icon text-danger" data-action="delete" data-id="${o.id}" title="Delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            };
+
+            const openEditModal = (id) => {
+                const o = allOrders.find(x => String(x.id) === String(id));
+                if (!o) return;
+                ['id', 'status', 'quoted_amount', 'shipping_carrier', 'shipping_tracking_id', 'quotation_details', 'admin_notes'].forEach(f => {
+                    document.getElementById(`edit_${f}`).value = o[f] ?? '';
+                });
+                document.getElementById('editItemsList').innerHTML = `
+                    <table class="table table-sm table-bordered mb-0 small">
+                        <thead class="table-light"><tr><th>Component</th><th>Category</th><th>Qty</th><th>Specs / Notes</th></tr></thead>
+                        <tbody>${(o.items || []).map(it => `<tr><td><strong>${esc(it.name)}</strong></td><td>${esc(it.category)}</td><td>${esc(it.qty)}</td><td>${esc(it.notes || '')}</td></tr>`).join('')}</tbody>
+                    </table>`;
+                document.getElementById('editOrgSummary').innerHTML = `<strong>Delivery:</strong> ${esc(o.organization_name)}, ${esc(o.address_line)}, ${esc(o.city)}, ${esc(o.state)} - ${esc(o.pincode)}${o.gstin ? ' | GSTIN: ' + esc(o.gstin) : ''}${o.notes ? '<br><strong>Client Notes:</strong> ' + esc(o.notes) : ''}`;
+                editModal.show();
+            };
+
+            document.getElementById('editOrderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fd = Object.fromEntries(new FormData(e.target).entries());
+                const id = fd.id; delete fd.id;
+                const { error } = await supabase.from('bulk_orders').update(fd).eq('id', id);
+                if (error) return showAlert('Update failed: ' + esc(error.message), 'danger');
+                editModal.hide();
+                showAlert(`Bulk order #BLK-${esc(id)} updated!`);
+                await loadOrders();
+            });
+
+            // --- Email Builder ---
+            const buildBulkMailHtml = (o, tplType, customNote) => {
+                const portalUrl = 'https://elegets.in/b2b.html';
+                const copyMap = {
+                    received: `We have received your bulk component order <strong>#BLK-${esc(o.id)}</strong> for <strong>${esc(o.organization_name)}</strong>. Our B2B team is preparing your quotation.`,
+                    quotation: `Your official quotation for bulk order <strong>#BLK-${esc(o.id)}</strong> is ready! Total Quoted Amount: <strong>${esc(o.quoted_amount || 'See details below')}</strong>.`,
+                    accepted: `Your bulk order <strong>#BLK-${esc(o.id)}</strong> has been accepted and is being prepared for dispatch.${o.shipping_tracking_id ? ` Tracking: <strong>${esc(o.shipping_carrier)} — ${esc(o.shipping_tracking_id)}</strong>.` : ''}`,
+                    delivered: `Your bulk order <strong>#BLK-${esc(o.id)}</strong> has been marked as <strong>Delivered</strong>. Thank you for choosing Elegets Electronics!`
+                };
+                const rowsHtml = (o.items || []).map(it => `<tr><td style="padding:6px;border-bottom:1px solid #e2e8f0;">${esc(it.name)}</td><td style="padding:6px;border-bottom:1px solid #e2e8f0;">${esc(it.qty)}</td></tr>`).join('');
+                return '<!DOCTYPE html><ht' + 'ml><bo' + 'dy style="margin:0;padding:0;background:#f4f6f9;font-family:\'Segoe UI\',Arial,sans-serif;color:#1e293b;">' + `
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:24px 12px;"><tr><td align="center">
+    <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="background:#0D253F;padding:20px 28px;border-bottom:3px solid #01B4E4;"><h1 style="margin:0;color:#fff;font-size:19px;">Elegets Electronics — B2B Bulk Orders</h1></td></tr>
+      <tr><td style="padding:24px 28px;">
+        <p style="margin:0 0 12px;font-size:15px;">Dear <strong>${esc(o.contact_name)}</strong>,</p>
+        <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#475569;">${copyMap[tplType] || copyMap.received}</p>
+        ${customNote ? `<div style="background:#f0f9ff;border-left:4px solid #01B4E4;padding:10px 14px;margin-bottom:14px;font-size:13.5px;"><strong>Note:</strong> ${esc(customNote)}</div>` : ''}
+        <p style="font-size:13.5px;margin:0 0 8px;"><strong>Quoted Amount:</strong> ${esc(o.quoted_amount || 'Pending')}</p>
+        ${o.quotation_details ? `<p style="font-size:13.5px;margin:0 0 12px;"><strong>Quotation Details:</strong> ${esc(o.quotation_details)}</p>` : ''}
+        <table width="100%" cellpadding="4" cellspacing="0" style="font-size:13px;border:1px solid #e2e8f0;margin-bottom:16px;">
+          <thead><tr style="background:#f8fafc;"><th align="left" style="padding:6px;">Component</th><th align="left" style="padding:6px;">Qty</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="text-align:center;"><a href="${portalUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#0D253F;color:#fff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:600;">Open B2B Portal &amp; Track Order</a></div>
+      </td></tr>
+      <tr><td style="background:#0D253F;padding:16px 28px;text-align:center;color:#cbd5e1;font-size:12px;">Elegets Electronics &bull; Visakha Valley Heights 1, 1, Veterinary Colony, Visakhavalley heights, Visakhapatnam, Andhra Pradesh 530040</td></tr>
+    </table>
+  </td></tr></table>` + '<' + '/body><' + '/html>';
+            };
+
+            const refreshMailPreview = () => {
+                if (!activeMailOrder) return;
+                const tpl = document.getElementById('mailTemplateType').value;
+                const note = document.getElementById('mailCustomNote').value.trim();
+                const subj = `Elegets B2B Bulk Order #BLK-${activeMailOrder.id} — ${tpl === 'quotation' ? 'Official Quotation' : activeMailOrder.status}`;
+                document.getElementById('mailSubject').value = subj;
+                activeMailHtml = buildBulkMailHtml(activeMailOrder, tpl, note);
+                document.getElementById('emailPreviewContainer').innerHTML = activeMailHtml;
+                document.getElementById('mailtoFallbackBtn').href = `mailto:${encodeURIComponent(activeMailOrder.email)}?subject=${encodeURIComponent(subj)}`;
+            };
+            document.getElementById('mailTemplateType').addEventListener('change', refreshMailPreview);
+            document.getElementById('mailCustomNote').addEventListener('input', refreshMailPreview);
+
+            document.getElementById('sendEmailNowBtn').addEventListener('click', async () => {
+                if (!activeMailOrder) return;
+                const btn = document.getElementById('sendEmailNowBtn');
+                const msg = document.getElementById('mailStatusMsg');
+                btn.disabled = true; btn.textContent = 'Sending...';
+                try {
+                    const res = await fetch(MAIL_WEBHOOK_URL, {
+                        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ to: activeMailOrder.email, subject: document.getElementById('mailSubject').value, textBody: `Order #BLK-${activeMailOrder.id} update: ${activeMailOrder.status}. Check https://elegets.in/b2b.html`, htmlBody: activeMailHtml })
+                    });
+                    if (!res.ok) throw new Error('Webhook failed');
+                    msg.innerHTML = '<div class="alert alert-success py-2 small mb-0">Email sent!</div>';
+                } catch (e) { msg.innerHTML = `<div class="alert alert-danger py-2 small mb-0">${esc(e.message)}</div>`; }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send Mail Now'; }
+            });
+
+            // --- WhatsApp Picker ---
+            const buildWaHref = (phone, text) => {
+                const d = String(phone || '').replace(/\D/g, '');
+                const wa = d.length === 10 ? '91' + d : d;
+                const isMob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                return isMob ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : `https://web.whatsapp.com/send?phone=${wa}&text=${encodeURIComponent(text)}`;
+            };
+            const refreshWa = () => {
+                if (!activeWaOrder) return;
+                const o = activeWaOrder, tpl = document.getElementById('waTemplateType').value;
+                const line = tpl === 'quotation'
+                    ? `Your quotation for Bulk Order *#BLK-${o.id}* is ready! *Quoted Amount:* ${o.quoted_amount || 'Pending'}.`
+                    : (tpl === 'dispatched' ? `Bulk Order *#BLK-${o.id}* is dispatched (${o.shipping_carrier || ''} ${o.shipping_tracking_id || ''}).` : `Bulk Order *#BLK-${o.id}* has been *Accepted*!`);
+                const txt = `*Elegets Electronics — B2B Bulk Order*\n\nHello *${o.contact_name}* (${o.organization_name}),\n${line}\n\nTrack & View Details:\nhttps://elegets.in/b2b.html`;
+                document.getElementById('waMessagePreview').value = txt;
+                document.getElementById('openWhatsappLinkBtn').href = buildWaHref(o.phone, txt);
+            };
+            document.getElementById('waTemplateType').addEventListener('change', refreshWa);
+            document.getElementById('waMessagePreview').addEventListener('input', () => {
+                if (activeWaOrder) document.getElementById('openWhatsappLinkBtn').href = buildWaHref(activeWaOrder.phone, document.getElementById('waMessagePreview').value);
+            });
+
+            document.getElementById('tableContainer').addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const { action, id } = btn.dataset;
+                if (action === 'edit') openEditModal(id);
+                else if (action === 'mail') {
+                    activeMailOrder = allOrders.find(x => String(x.id) === String(id));
+                    if (!activeMailOrder) return;
+                    document.getElementById('mailTo').value = activeMailOrder.email;
+                    document.getElementById('mailTemplateType').value = activeMailOrder.status === 'Quotation Sent' ? 'quotation' : 'received';
+                    document.getElementById('mailCustomNote').value = '';
+                    document.getElementById('mailStatusMsg').innerHTML = '';
+                    refreshMailPreview();
+                    sendMailModal.show();
+                } else if (action === 'wa') {
+                    activeWaOrder = allOrders.find(x => String(x.id) === String(id));
+                    if (!activeWaOrder) return;
+                    document.getElementById('waPhoneDisplay').value = activeWaOrder.phone || '';
+                    refreshWa();
+                    whatsappModal.show();
+                } else if (action === 'delete') {
+                    if (!confirm(`Delete bulk order #BLK-${id}?`)) return;
+                    await supabase.from('bulk_orders').delete().eq('id', id);
+                    await loadOrders();
+                }
+            });
+
+            ['searchInput', 'statusFilter', 'orgFilter'].forEach(id => {
+                document.getElementById(id).addEventListener('input', renderTable);
+                document.getElementById(id).addEventListener('change', renderTable);
+            });
+            document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('statusFilter').value = 'ALL';
+                document.getElementById('orgFilter').value = 'ALL';
+                renderTable();
+            });
+            document.getElementById('refreshBtn').addEventListener('click', loadOrders);
+
+            // --- Tab Switching & Catalog Manager (by #No) ---
+            document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.add('d-none'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.adminTab).classList.remove('d-none');
+                    if (btn.dataset.adminTab === 'tabCatalogPane') loadCatalogEditorList();
+                });
+            });
+
+            const baseCatalog = Array.isArray(window.CATALOG) ? window.CATALOG.map(c => ({ ...c, is_active: true })) : [];
+            let mergedCatalog = [...baseCatalog];
+
+            const resolveAdminImg = (img) => {
+                if (!img) return '';
+                if (img.startsWith('http') || img.startsWith('../')) return img;
+                return `../elegets-requirement-app/${img}`;
+            };
+
+            const loadCatalogEditorList = async () => {
+                mergedCatalog = baseCatalog.map(c => ({ ...c }));
+                try {
+                    const { data: ovs } = await supabase.from('bulk_catalog_overrides').select('*');
+                    (ovs || []).forEach(ov => {
+                        const found = mergedCatalog.find(c => Number(c.n) === Number(ov.catalog_no));
+                        if (found) {
+                            found.name = ov.name; found.cat = ov.cat; found.page = ov.page;
+                            found.img = ov.img; found.is_active = ov.is_active !== false;
+                        } else {
+                            mergedCatalog.unshift({ n: ov.catalog_no, name: ov.name, cat: ov.cat, page: ov.page || 1, img: ov.img || '', is_active: ov.is_active !== false });
+                        }
+                    });
+                } catch {}
+                renderCompList();
+            };
+
+            const renderCompList = () => {
+                const q = (document.getElementById('compListSearch').value || '').trim().toLowerCase();
+                const list = mergedCatalog.filter(c => !q || String(c.n).startsWith(q) || (c.name || '').toLowerCase().includes(q)).slice(0, 80);
+                document.getElementById('compListWrap').innerHTML = `
+                    <table class="table table-sm align-middle small">
+                        <thead><tr><th>#No</th><th>Img</th><th>Component</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                            ${list.map(c => `
+                                <tr>
+                                    <td><strong>#${c.n}</strong></td>
+                                    <td>${c.img ? `<img src="${esc(resolveAdminImg(c.img))}" style="width:36px;height:36px;object-fit:contain;">` : '-'}</td>
+                                    <td><div class="fw-semibold">${esc(c.name)}</div><small class="text-muted">${esc(c.cat)} · p.${c.page}</small></td>
+                                    <td><span class="badge ${c.is_active !== false ? 'bg-success' : 'bg-secondary'}">${c.is_active !== false ? 'Active' : 'Hidden'}</span></td>
+                                    <td><button type="button" class="btn btn-sm btn-outline-primary py-0" data-pick-no="${c.n}">Edit</button></td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            };
+
+            const fillCompForm = (no) => {
+                const item = mergedCatalog.find(c => Number(c.n) === Number(no));
+                document.getElementById('ce_no').value = no;
+                if (item) {
+                    document.getElementById('ce_name').value = item.name || '';
+                    document.getElementById('ce_cat').value = item.cat || '';
+                    document.getElementById('ce_page').value = item.page || 1;
+                    document.getElementById('ce_img').value = item.img || '';
+                    document.getElementById('ce_active').checked = item.is_active !== false;
+                } else {
+                    document.getElementById('ce_name').value = '';
+                    document.getElementById('ce_cat').value = '';
+                    document.getElementById('ce_page').value = 1;
+                    document.getElementById('ce_img').value = '';
+                    document.getElementById('ce_active').checked = true;
+                }
+                updateCompPreview();
+            };
+
+            const updateCompPreview = () => {
+                const val = document.getElementById('ce_img').value.trim();
+                const imgEl = document.getElementById('ce_preview');
+                const emptyEl = document.getElementById('ce_preview_empty');
+                if (val) {
+                    imgEl.src = resolveAdminImg(val);
+                    imgEl.style.display = 'block';
+                    emptyEl.style.display = 'none';
+                } else {
+                    imgEl.style.display = 'none';
+                    emptyEl.style.display = 'block';
+                }
+            };
+            document.getElementById('ce_img').addEventListener('input', updateCompPreview);
+            document.getElementById('compListSearch').addEventListener('input', renderCompList);
+            document.getElementById('compLookupBtn').addEventListener('click', () => {
+                const no = document.getElementById('compLookupNo').value.trim();
+                if (no) fillCompForm(no);
+            });
+            document.getElementById('compListWrap').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-pick-no]');
+                if (btn) fillCompForm(btn.dataset.pickNo);
+            });
+
+            document.getElementById('compEditForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('ceSaveBtn');
+                const alertEl = document.getElementById('compAlert');
+                btn.disabled = true;
+                try {
+                    const payload = {
+                        catalog_no: Number(document.getElementById('ce_no').value),
+                        name: document.getElementById('ce_name').value.trim(),
+                        cat: document.getElementById('ce_cat').value.trim(),
+                        page: Number(document.getElementById('ce_page').value) || 1,
+                        img: document.getElementById('ce_img').value.trim() || null,
+                        is_active: document.getElementById('ce_active').checked,
+                        updated_at: new Date().toISOString()
+                    };
+                    const { error } = await supabase.from('bulk_catalog_overrides').upsert([payload], { onConflict: 'catalog_no' });
+                    if (error) throw error;
+                    alertEl.innerHTML = `<div class="alert alert-success py-2 small">Saved component #${payload.catalog_no} (${esc(payload.name)})!</div>`;
+                    await loadCatalogEditorList();
+                } catch (err) {
+                    alertEl.innerHTML = `<div class="alert alert-danger py-2 small">${esc(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            loadOrders();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elegets Requirements</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:14px system-ui,sans-serif;margin:0;background:#f1f4f6;color:#16232d}
+input,button{font:inherit;padding:10px 12px;border:1px solid #d3dbe0;border-radius:8px}
+button{background:#0b3d2e;border-color:#0b3d2e;color:#fff;cursor:pointer;font-weight:600}
+button.ghost{background:#fff;color:#0b3d2e}.wide{width:100%;margin:6px 0}
+#login{max-width:340px;margin:14vh auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 8px 30px #0002}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:#0b3d2e;color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+aside b{font-size:18px;letter-spacing:1px}aside small{color:#e0a526;margin-bottom:18px}
+aside button{background:none;border:0;text-align:left}aside button.on{background:#ffffff22;box-shadow:inset 3px 0 #e0a526}
+main{padding:24px;min-width:0}h1{margin:0 0 16px;font-size:22px}h3{margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.panel,.stats div{background:#fff;border:1px solid #e1e7ea;border-radius:12px;padding:16px}
+.stats span{display:block;font-size:26px;font-weight:700;color:#0b3d2e}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#results,#list{max-height:58vh;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f3}
+.row img{width:64px;height:64px;object-fit:contain;cursor:zoom-in}.row div{flex:1;min-width:0}
+.row input{width:70px}small{color:#6b7a85}dialog{border:0;border-radius:12px}dialog img{width:min(80vw,360px)}
+#msg{position:fixed;right:16px;bottom:8px;background:#16232d;color:#fff;padding:10px 16px;border-radius:8px}#msg:empty{display:none}
+@media(max-width:900px){#app{display:block}aside{flex-direction:row;flex-wrap:wrap;align-items:center}aside small{margin:0}.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:12px}}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#chips button{background:#fff;color:#16232d;border-color:#d3dbe0;border-radius:20px;padding:6px 12px;font-weight:400}#chips button.on{background:#0b3d2e;color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #e1e7ea;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.card:hover{box-shadow:0 6px 18px #0002}
+.card img,.noimg{width:100%;height:130px;object-fit:contain;cursor:zoom-in}.card p{margin:0;flex:1}.buy{display:flex;gap:6px}.buy input{width:62px}.buy button{flex:1;background:#e0a526;border-color:#e0a526;color:#16232d}
+</style></head><body>
+<form id="login" hidden><h3>ELEGETS ELECTRONICS</h3><small>Requirement dashboard</small><input class="wide" id="em" type="email" placeholder="Email" required><input class="wide" id="pw" type="password" placeholder="Password" required><button class="wide">Sign in</button></form>
+<div id="app" hidden>
+<aside><b>ELEGETS</b><small>ELECTRONICS</small><button id="navNew" class="on">New requirement</button><button id="navCat">Categories</button><button id="navHist">History</button><button id="out">Sign out</button></aside>
+<main>
+<div class="stats"><div>Items in list<span id="count">0</span></div><div>Total quantity<span id="total">0</span></div><div>Saved requirements<span id="nsaved">–</span></div><div>Catalog entries<span id="ncat">0</span></div></div>
+<section id="viewNew"><h1>New requirement</h1><div class="cols">
+<div class="panel"><h3>Catalog search</h3><input class="wide" id="q" type="search" placeholder="Search by name or catalog number"><div id="results"></div></div>
+<div class="panel"><h3>Requirement list</h3><p id="editing"></p><div id="list"></div><input class="wide" id="ref" placeholder="Project / customer reference (optional)"><button class="wide" id="gen">Generate Excel sheet</button><button class="wide ghost" id="clear">New list</button></div>
+</div></section>
+<section id="viewCat" hidden><h1>Categories</h1><div id="chips"></div><input class="wide" id="cq" type="search" placeholder="Filter by name or number"><p><small id="cinfo"></small></p><div id="grid"></div><button class="wide ghost" id="more">Show more</button></section>
+<section id="viewHist" hidden><h1>History</h1><div class="panel"><small>Latest 50 requirements</small><div id="hist"></div></div></section>
+</main></div>
+<p id="msg" role="status"></p>
+<dialog id="zoom" onclick="this.close()"><img id="big" alt=""></dialog>
+<script>addEventListener('error',e=>{document.getElementById('msg').textContent='Error: '+(e.message||'could not load '+e.target.src)},true)</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="catalog.js"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id), C=window.CATALOG;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let list=[], saved=null, editing=null;
+try{editing=JSON.parse(localStorage.getItem('editing'))}catch(e){}
+function mode(r){
+  editing=r&&{id:r.id,req_no:r.req_no,ref:r.customer_ref};
+  try{localStorage.setItem('editing',JSON.stringify(editing))}catch(e){}
+  $('editing').textContent=r?'Editing '+r.req_no+' (press New list to stop)':'';
+  $('gen').textContent=r?'Save changes & download Excel':'Generate Excel sheet';
+}
+try{list=JSON.parse(localStorage.getItem('draft'))||[]}catch(e){}
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const card=(it,extra)=>`<div class="row">${it.img?`<img loading="lazy" src="${it.img}" alt="">`:''}<div><b>#${it.n}</b> ${esc(it.name)}<br><small>${esc(it.cat)} · page ${it.page}</small></div>${extra}</div>`;
+function search(){
+  const q=$('q').value.trim().toLowerCase(); let r=[];
+  if(/^\d+$/.test(q)) r=C.filter(i=>String(i.n).startsWith(q)).sort((a,b)=>a.n-b.n);
+  else if(q.length>1){const w=q.split(/\s+/);r=C.filter(i=>w.every(x=>i.name.toLowerCase().includes(x)))}
+  $('results').innerHTML=r.slice(0,30).map(i=>card(i,`<input type="number" min="1" value="1" aria-label="Quantity"><button data-add="${C.indexOf(i)}">Add</button>`)).join('')+(q&&!r.length?'<small>No match</small>':'')+(r.length>30?`<small>${r.length} matches, type more to narrow</small>`:'');
+}
+function draw(){
+  $('list').innerHTML=list.map((i,k)=>card(i,`<input type="number" min="1" value="${i.qty}" data-qty="${k}" aria-label="Quantity"><button data-del="${k}">✕</button>`)).join('');
+  $('count').textContent=list.length;$('total').textContent=list.reduce((a,i)=>a+i.qty,0);
+  try{localStorage.setItem('draft',JSON.stringify(list))}catch(e){}
+}
+const qty=v=>Math.max(1,parseInt(v)||1);
+$('q').oninput=search;
+$('ref').oninput=()=>saved=null;
+document.onclick=e=>{
+  const t=e.target,d=t.dataset;
+  if(t.matches('.row img,.card img')){$('big').src=t.src;$('zoom').showModal()}
+  if(d.add){const it=C[d.add],n=qty(t.previousElementSibling.value),o=list.find(x=>x.n===it.n&&x.name===it.name);
+    o?o.qty+=n:list.push({...it,qty:n});$('msg').textContent='Added '+n+' × '+it.name;setTimeout(()=>$('msg').textContent='',2000);saved=null;draw();$('q').value='';search();$('q').focus()}
+  if(d.del){list.splice(d.del,1);saved=null;draw()}
+};
+$('list').onchange=e=>{list[e.target.dataset.qty].qty=qty(e.target.value);saved=null;draw()};
+$('clear').onclick=()=>{list=[];saved=null;mode(null);$('ref').value='';$('msg').textContent='';draw()};
+async function excel(rec){
+  const wb=new ExcelJS.Workbook(),s=wb.addWorksheet('Requirement',{pageSetup:{paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  s.columns=[{width:8},{width:14},{width:62},{width:10}];
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const head=(text,font,bg)=>{const r=s.addRow([text]);s.mergeCells(r.number,1,r.number,4);const c=r.getCell(1);c.font=font;c.alignment={horizontal:'center',wrapText:true};if(bg)c.fill=fill(bg)};
+  head('ELEGETS ELECTRONICS',{size:20,bold:true,color:{argb:'FFFFFFFF'}},'FF0B3D2E');
+  head('Component Requirement List',{size:12,bold:true},'FFE0A526');
+  head('TRADE NAME : OHRA PROFESSIONAL SERVICES',{bold:true});
+  head('GSTIN : 36CAUPP0582Q1ZN',{bold:true});
+  head(`Requirement No: ${rec.req_no}    Date: ${new Date(rec.created_at).toLocaleDateString('en-IN')}${rec.updated_at?'    Revised: '+new Date(rec.updated_at).toLocaleDateString('en-IN'):''}`,{});
+  if(rec.customer_ref)head('Reference: '+rec.customer_ref,{});
+  const box={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};
+  const row=(v,h)=>s.addRow(v).eachCell((c,n)=>{c.border=box;c.alignment={wrapText:true,vertical:'middle',horizontal:n===3?'left':'center'};if(h){c.font={bold:true};c.fill=fill('FFDCE8E3')}});
+  row(['S.No','Catalog No','Component Name','Qty'],true);
+  rec.items.forEach((i,k)=>row([k+1,i.n,i.name,i.qty]));
+  row(['','','Total quantity',rec.items.reduce((a,i)=>a+i.qty,0)],true);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));a.download=rec.req_no+'.xlsx';a.click();
+}
+$('gen').onclick=async()=>{
+  if(!list.length){$('msg').textContent='Add at least one component.';return}
+  $('gen').disabled=true;
+  try{
+    if(!saved){
+      const row={customer_ref:$('ref').value.trim(),items:list.map(({n,name,cat,page,qty})=>({n,name,cat,page,qty}))};
+      const t=db.from('requirements');
+      const {data,error}=await(editing?t.update({...row,updated_at:new Date().toISOString()}).eq('id',editing.id):t.insert(row)).select().single();
+      if(error)throw error; saved=data; mode(data);
+    }
+    await excel(saved);history_();$('msg').textContent='Saved and downloaded: '+saved.req_no;
+  }catch(e){$('msg').textContent='Failed: '+e.message}
+  $('gen').disabled=false;
+};
+const show=s=>{$('login').hidden=!!s;$('app').hidden=!s;if(s)history_()};
+$('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('em').value,password:$('pw').value});$('msg').textContent=error?error.message:'';if(!error)show(true)};
+let past=[];
+async function history_(){
+  const {data,count,error}=await db.from('requirements').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(50);
+  if(error){$('msg').textContent='History: '+error.message;return}
+  past=data;$('nsaved').textContent=count;
+  $('hist').innerHTML=data.map((r,k)=>`<div class="row"><div><b>${esc(r.req_no)}</b> ${esc(r.customer_ref||'')}<br><small>${new Date(r.created_at).toLocaleString('en-IN')} · ${r.items.length} items</small></div><button data-edit="${k}">Edit</button><button class="ghost" data-dl="${k}">Download</button></div>`).join('')||'<p>No saved requirements yet.</p>';
+}
+$('hist').onclick=e=>{
+  const {dl,edit}=e.target.dataset;
+  if(dl)excel(past[dl]);
+  if(edit){
+    const r=past[edit];
+    if(list.length&&!saved&&!confirm('Replace the list now on screen with '+r.req_no+'? Unsaved changes will be lost.'))return;
+    list=r.items.map(i=>({...C.find(c=>c.n===i.n&&c.name===i.name&&c.page===i.page),...i}));
+    $('ref').value=r.customer_ref||'';saved=null;mode(r);draw();view('New');
+  }
+};
+mode(editing&&{...editing,customer_ref:editing.ref});
+if(editing)$('ref').value=editing.ref||'';
+const view=v=>{for(const k of ['New','Cat','Hist']){$('view'+k).hidden=k!==v;$('nav'+k).classList.toggle('on',k===v)}if(v==='Hist')history_()};
+for(const k of ['New','Cat','Hist'])$('nav'+k).onclick=()=>view(k);
+// catalog page headers -> clean categories; mixed pages switch category at the first matching name
+const G={A:['Arduino',/arduino|uno|nano|mega/i],SH:['Shields',/shield/i],LP:['LilyPad',/lilypad/i],PI:['Raspberry Pi',/raspberry|\bpi\b/i],AI:['AI Boards',/jetson|\bai\b|vision/i],PR:['Programmers',/programmer|debugger|isp|jtag|st.?link/i],DB:['Dev Boards',/board|stm|esp|pic|fpga/i],SE:['Sensors',/sensor|detector/i],GS:['GSM & GPS',/gsm|gps|sim\d|antenna/i],RF:['RFID & Biometric',/rfid|finger|biometric|nfc/i],DI:['Displays',/lcd|oled|display|tft/i],CA:['Cameras',/camera|cam\b/i],XB:['RF & XBee',/xbee|\brf\b|433|zigbee|nrf/i],BT:['Bluetooth',/bluetooth|ble|hc.?0[56]/i],WF:['WiFi',/wi.?fi|esp/i],LO:['LoRa & UWB',/lora|uwb/i],AT:['Ai-Thinker',/ai.?thinker|esp|rd.?0/i],SO:['Sonoff',/sonoff/i],PW:['Power',/power|battery|adapter|charger|buck|boost|smps/i],IN:['Interfacing',/module|converter|interface/i],RL:['Relays',/relay/i],RA:['Robot Accessories',/wheel|chassis|clamp|bracket/i],RM:['Robot Models',/robot|kit|car\b/i],MO:['Motors',/motor|rpm/i],MD:['Motor Drivers',/driver|l298|l293/i],ST:['Stepper & Servo',/stepper|servo|nema/i],CB:['Cables',/cable|wire/i],QD:['Quadcopter',/quad|drone|propeller|esc\b|bldc/i],TL:['Tools & DIY',/tool|solder|iron|cutter|diy/i]};
+const H={'ARDUINO':'A','SHIELD':'SH','SHIED-LILYPAD':'SH LP','LILYPAD-RASPBERRYPI':'LP PI','RASPBERRYPI':'PI','AI':'AI','AI-ARDUINO-ORG':'AI A','ARDUINO-ORG AND PROGRAMMER':'A PR','PROGRAMMER':'PR','DEVBOARD':'DB','DEVBOARD AND SENSOR':'DB SE','SENSOR':'SE','SENSOR, GSM':'SE GS','GPS,GSMGPS,GSM-ANTENNA':'GS','GSM-ANTENNA , GPS-ANTENNA AND RFID':'GS RF','RFID':'RF','RFID,BIOMETRIC AND DISPLAY':'RF DI','DISPLAY':'DI','CAMERA':'CA','CAMERA-RF':'CA XB','RF-XBEE':'XB','BLUETOOTH':'BT','BLUETOOTH-WIFI':'BT WF','WIFI':'WF','UWB-LORA':'LO','LORA-AITHINKER':'LO AT','AITHINKER':'AT','AITHINKER-SONOFF':'AT SO','SONOFF-POWER':'SO PW','POWER':'PW','POWER-INTERFACING':'PW IN','INTERFACING':'IN','INTERFACING-RELAY':'IN RL','RELAY':'RL','ROBOACCESS':'RA','ROBOACCESS-ROBOMODELS':'RA RM','ROBOMODELS':'RM','ROBOMODELS, MOTORS':'RM MO','MOTORS':'MO','MOTORS-MOTORDRIVE':'MO MD','MOTORDRIVE':'MD','MOTORDRIVE- MOTOR-STEPPER- MOTORDRIVE-STEPPER':'MD ST','MOTORDRIVE-STEPPER-MOTOR-SERVO':'MD ST','CABLE':'CB','CABLE-QUAD':'CB QD','QUAD':'QD','TOOLS':'TL','TOOLS, DIY':'TL'};
+let page=0,step=0;
+for(const i of C){
+  const k=(H[i.cat]||'').split(' ');
+  if(i.page!==page){page=i.page;step=0}
+  for(let j=k.length-1;j>step;j--)if(G[k[j]][1].test(i.name)){step=j;break}
+  i.group=G[k[step]]?G[k[step]][0]:'Other';
+}
+let sel='All',limit=60;
+function grid(){
+  const q=$('cq').value.trim().toLowerCase();
+  const r=C.filter(i=>(sel==='All'||i.group===sel)&&(!q||i.name.toLowerCase().includes(q)||String(i.n).startsWith(q)));
+  $('cinfo').textContent=sel+' · '+r.length+' components';
+  $('grid').innerHTML=r.slice(0,limit).map(i=>`<div class="card">${i.img?`<img loading="lazy" src="${i.img}" alt="">`:'<div class="noimg"></div>'}<p>${esc(i.name)}</p><small>#${i.n} · page ${i.page}</small><div class="buy"><input type="number" min="1" value="1" aria-label="Quantity"><button data-add="${C.indexOf(i)}">Add to list</button></div></div>`).join('');
+  $('more').hidden=r.length<=limit;
+}
+const names=['All',...new Set(C.map(i=>i.group))];
+$('chips').innerHTML=names.map((n,k)=>`<button data-cat="${k}">${esc(n)}</button>`).join('');
+const pick=k=>{sel=names[k];limit=60;[...$('chips').children].forEach((b,j)=>b.classList.toggle('on',j===k));grid()};
+$('chips').onclick=e=>{const k=e.target.dataset.cat;if(k)pick(+k)};
+$('cq').oninput=()=>{limit=60;grid()};
+$('more').onclick=()=>{limit+=60;grid()};
+pick(0);
+$('out').onclick=async()=>{await db.auth.signOut();show(false)};
+$('ncat').textContent=C.length;
+db.auth.getSession().then(({data})=>show(data.session));draw();
+</script></body></html>

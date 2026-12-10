@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Bulk Orders Portal | Elegets Electronics</title>
+    <meta name="description"
+        content="Order electronic components in bulk for colleges, shops, startups, and businesses. Build your cart, add custom parts, and request a quotation.">
+    <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-dark: #071729;
+            --secondary: #01B4E4;
+            --accent: #F4A261;
+            --light: #F8F9FA;
+            --gray: #6c757d;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .top-nav {
+            background: var(--primary-dark);
+            color: #fff;
+            padding: 14px 0;
+            border-bottom: 3px solid var(--secondary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .brand img {
+            width: 38px;
+            height: 38px;
+        }
+
+        .hero-strip {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            padding: 34px 0 46px;
+        }
+
+        .hero-strip h1 {
+            color: #fff;
+            font-size: 2rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .hero-strip p {
+            color: rgba(255, 255, 255, 0.85);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .auth-box {
+            max-width: 460px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 12px 30px rgba(13, 37, 63, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .portal-main {
+            max-width: 1260px;
+            margin: -24px auto 60px;
+            padding: 0 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav-tabs-custom {
+            background: #fff;
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-pill {
+            border: none;
+            background: transparent;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-pill.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .prod-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.15rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .prod-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(13, 37, 63, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .prod-img-wrap {
+            width: 100%;
+            height: 150px;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #ffffff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f1f5f9;
+        }
+
+        .prod-img-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            cursor: zoom-in;
+            display: block;
+        }
+
+        .cat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .cat-chip {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #1e293b;
+            border-radius: 50px;
+            padding: 5px 13px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .cat-chip.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .cat-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 50px;
+            margin-bottom: 8px;
+            width: fit-content;
+        }
+
+        /* Amazon-style Order Stepper */
+        .steps-track {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 1.15rem 0 0.5rem;
+        }
+
+        .steps-track::before {
+            content: '';
+            position: absolute;
+            top: 19px;
+            left: 8%;
+            right: 8%;
+            height: 4px;
+            background: #cbd5e1;
+            z-index: 1;
+        }
+
+        .steps-progress {
+            position: absolute;
+            top: 19px;
+            left: 8%;
+            height: 4px;
+            background: #16a34a;
+            z-index: 2;
+            transition: width 0.4s ease;
+        }
+
+        .step-node {
+            position: relative;
+            z-index: 3;
+            flex: 1;
+            text-align: center;
+            padding: 0 4px;
+        }
+
+        .step-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            border: 3px solid #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 0.88rem;
+        }
+
+        .step-node.done .step-circle {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .step-node.current .step-circle {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            box-shadow: 0 0 0 4px rgba(1, 180, 228, 0.25);
+        }
+
+        .step-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .step-node.done .step-label,
+        .step-node.current .step-label {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .steps-track {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .steps-track::before,
+            .steps-progress {
+                display: none;
+            }
+
+            .step-node {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-align: left;
+            }
+
+            .step-circle {
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="top-nav">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="index.html" class="brand">
+                <img src="elegets-logo-cut.png" alt="Elegets Logo">
+                <span>Elegets B2B Bulk Portal</span>
+            </a>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="index.html" class="btn btn-outline-light btn-sm">Main Site</a>
+                <span id="navUserBadge" class="badge bg-info text-dark d-none"></span>
+                <button id="logoutBtn" class="btn btn-outline-danger btn-sm d-none"><i
+                        class="fas fa-sign-out-alt me-1"></i>Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-strip">
+        <div class="container">
+            <h1><i class="fas fa-boxes me-2 text-info"></i>Bulk Component &amp; Business Orders</h1>
+            <p>For Colleges, Electronics Shops, Startups &amp; Enterprises. Add catalog or custom items to your cart and
+                request an official quotation — delivered all over India.</p>
+        </div>
+    </section>
+
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="container">
+        <div class="auth-box">
+            <ul class="nav nav-pills nav-fill mb-3" id="authModeTabs">
+                <li class="nav-item"><button class="nav-link active" data-auth-mode="signin">Sign In</button></li>
+                <li class="nav-item"><button class="nav-link" data-auth-mode="signup">Create Account</button></li>
+                <li class="nav-item"><button class="nav-link" data-auth-mode="forgot">Forgot Password</button></li>
+            </ul>
+            <div id="authAlert"></div>
+
+            <!-- Sign In -->
+            <form id="signInForm">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Business / Registered Email</label>
+                    <input type="email" id="siEmail" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" id="siPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold mb-2">Sign In</button>
+                <button type="button" id="googleAuthBtn" class="btn btn-outline-dark w-100 fw-semibold">
+                    <i class="fab fa-google me-1"></i> Continue with Google
+                </button>
+            </form>
+
+            <!-- Sign Up -->
+            <form id="signUpForm" class="d-none">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Full Name / Contact Person *</label>
+                    <input type="text" id="suName" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Email Address *</label>
+                    <input type="email" id="suEmail" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Password (min 6 chars) *</label>
+                    <input type="password" id="suPassword" class="form-control" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-success w-100 fw-semibold">Create B2B Account</button>
+            </form>
+
+            <!-- Forgot Password -->
+            <form id="forgotForm" class="d-none">
+                <p class="small text-muted">Enter your registered email to receive a password reset link.</p>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Registered Email</label>
+                    <input type="email" id="fpEmail" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-semibold">Send Reset Link</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN PORTAL (Visible when logged in) -->
+    <div id="portalSection" class="portal-main d-none">
+        <div class="nav-tabs-custom">
+            <button class="tab-pill active" data-tab="tabCatalog"><i class="fas fa-microchip me-1"></i> Component
+                Catalog</button>
+            <button class="tab-pill" data-tab="tabCustom"><i class="fas fa-plus-circle me-1"></i> Add Custom
+                Product</button>
+            <button class="tab-pill" data-tab="tabCart"><i class="fas fa-shopping-cart me-1"></i> Bulk Cart (<span
+                    id="cartCountBadge">0</span>)</button>
+            <button class="tab-pill" data-tab="tabOrders"><i class="fas fa-truck me-1"></i> My Orders &amp;
+                Tracking</button>
+        </div>
+
+        <div id="portalAlert"></div>
+
+        <!-- TAB 1: Catalog -->
+        <div id="tabCatalog" class="tab-pane active">
+            <div class="bg-white p-3 rounded-3 border mb-3">
+                <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+                    <input type="text" id="catSearch" class="form-control" style="max-width:360px;"
+                        placeholder="Search by component name or catalog # (e.g. ESP32, 164)...">
+                    <span id="catInfoText" class="small text-muted fw-semibold"></span>
+                    <span class="ms-auto small text-muted"><i class="fas fa-info-circle me-1"></i> Add items &amp;
+                        quantities to request a custom bulk quotation.</span>
+                </div>
+                <div id="catChips" class="cat-chips"></div>
+            </div>
+            <div class="row g-3" id="catalogGrid"></div>
+            <div class="text-center mt-4">
+                <button type="button" id="loadMoreBtn" class="btn btn-outline-primary px-4 d-none">Show More
+                    Components</button>
+            </div>
+        </div>
+
+        <!-- TAB 2: Add Custom Product -->
+        <div id="tabCustom" class="tab-pane">
+            <div class="bg-white p-4 rounded-3 border" style="max-width:720px;">
+                <h4 class="mb-2"><i class="fas fa-plus-square me-2 text-info"></i>Add Custom Component / Product to Cart
+                </h4>
+                <p class="small text-muted mb-3">Need components, PCBs, 3D prints, or kits not listed in the catalog?
+                    Add them directly to your bulk cart.</p>
+                <form id="customProductForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Product / Component Name *</label>
+                            <input type="text" id="cpName" class="form-control"
+                                placeholder="e.g., STM32F103C8T6 Blue Pill" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            <input type="text" id="cpCategory" class="form-control"
+                                placeholder="e.g., Microcontrollers / Custom PCB" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Quantity *</label>
+                            <input type="number" id="cpQty" class="form-control" min="1" value="10" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Specifications / Part No. / Notes</label>
+                            <input type="text" id="cpNotes" class="form-control"
+                                placeholder="e.g., Original chip, SMD/DIP, specific color">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                                <i class="fas fa-cart-plus me-1"></i> Add Custom Item to Cart
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: Cart & Checkout -->
+        <div id="tabCart" class="tab-pane">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="bg-white p-4 rounded-3 border h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Your Bulk Cart</h5>
+                            <button type="button" id="clearCartBtn" class="btn btn-outline-danger btn-sm">Clear
+                                Cart</button>
+                        </div>
+                        <div id="cartItemsWrap"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="bg-white p-4 rounded-3 border">
+                        <h5 class="mb-3">Business &amp; Delivery Details</h5>
+                        <form id="checkoutForm">
+                            <div class="row g-2">
+                                <div class="col-md-7">
+                                    <label class="form-label small fw-semibold">College / Shop / Startup / Business Name
+                                        *</label>
+                                    <input type="text" id="coOrgName" class="form-control" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Organization Type *</label>
+                                    <select id="coOrgType" class="form-select" required>
+                                        <option value="College / University">College / University</option>
+                                        <option value="Electronics Shop / Reseller">Electronics Shop / Reseller</option>
+                                        <option value="Startup / R&D">Startup / R&amp;D</option>
+                                        <option value="Industrial / Corporate">Industrial / Corporate</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Contact Person Name *</label>
+                                    <input type="text" id="coContactName" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Phone / WhatsApp *</label>
+                                    <input type="tel" id="coPhone" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Email *</label>
+                                    <input type="email" id="coEmail" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">GSTIN (Optional)</label>
+                                    <input type="text" id="coGst" class="form-control" placeholder="Optional">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Delivery Address *</label>
+                                    <input type="text" id="coAddress" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">City *</label>
+                                    <input type="text" id="coCity" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">State *</label>
+                                    <input type="text" id="coState" class="form-control" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Pincode *</label>
+                                    <input type="text" id="coPincode" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Required Timeline &amp; Notes</label>
+                                    <textarea id="coNotes" class="form-control" rows="2"
+                                        placeholder="Expected delivery date, billing instructions, etc."></textarea>
+                                </div>
+                                <div class="col-12 mt-3">
+                                    <button type="submit" id="placeOrderBtn" class="btn btn-success w-100 py-2 fw-bold">
+                                        <i class="fas fa-paper-plane me-1"></i> Submit Bulk Order &amp; Request
+                                        Quotation
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: My Orders & Live Tracking -->
+        <div id="tabOrders" class="tab-pane">
+            <div class="bg-white p-4 rounded-3 border">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h4 class="mb-0">My Bulk Orders &amp; Tracking</h4>
+                    <button id="refreshOrdersBtn" class="btn btn-outline-primary btn-sm"><i
+                            class="fas fa-sync-alt me-1"></i> Refresh</button>
+                </div>
+                <div id="ordersListWrap">Loading orders...</div>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="imgZoomDialog" style="border:0;border-radius:14px;padding:12px;max-width:90vw;" onclick="this.close()">
+        <img id="imgZoomTarget" src="" alt="Component Preview"
+            style="max-width:min(82vw,440px);max-height:75vh;object-fit:contain;display:block;">
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="elegets-requirement-app/catalog.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Firebase Auth Setup ---
+            const firebaseConfig = {
+                apiKey: "AIzaSyDB9VU-feSkR7bRdipyWXniDTh7RmbTd0A",
+                authDomain: "elegets-5a84c.firebaseapp.com",
+                projectId: "elegets-5a84c",
+                storageBucket: "elegets-5a84c.firebasestorage.app",
+                messagingSenderId: "219753615890",
+                appId: "1:219753615890:web:15e330bc149ceaa9f8fecb",
+                measurementId: "G-22K8T68NE4"
+            };
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth();
+            auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => { });
+
+            // --- Supabase Setup ---
+            const supabase = window.supabase.createClient(
+                'https://oborglvlgafnglzqczot.supabase.co',
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk'
+            );
+
+            // --- Real Elegets Catalog from elegets-requirement-app/catalog.js ---
+            const RAW_CATALOG = Array.isArray(window.CATALOG) ? window.CATALOG : [];
+            const G = { A: ['Arduino', /arduino|uno|nano|mega/i], SH: ['Shields', /shield/i], LP: ['LilyPad', /lilypad/i], PI: ['Raspberry Pi', /raspberry|\bpi\b/i], AI: ['AI Boards', /jetson|\bai\b|vision/i], PR: ['Programmers', /programmer|debugger|isp|jtag|st.?link/i], DB: ['Dev Boards', /board|stm|esp|pic|fpga/i], SE: ['Sensors', /sensor|detector/i], GS: ['GSM & GPS', /gsm|gps|sim\d|antenna/i], RF: ['RFID & Biometric', /rfid|finger|biometric|nfc/i], DI: ['Displays', /lcd|oled|display|tft/i], CA: ['Cameras', /camera|cam\b/i], XB: ['RF & XBee', /xbee|\brf\b|433|zigbee|nrf/i], BT: ['Bluetooth', /bluetooth|ble|hc.?0[56]/i], WF: ['WiFi', /wi.?fi|esp/i], LO: ['LoRa & UWB', /lora|uwb/i], AT: ['Ai-Thinker', /ai.?thinker|esp|rd.?0/i], SO: ['Sonoff', /sonoff/i], PW: ['Power', /power|battery|adapter|charger|buck|boost|smps/i], IN: ['Interfacing', /module|converter|interface/i], RL: ['Relays', /relay/i], RA: ['Robot Accessories', /wheel|chassis|clamp|bracket/i], RM: ['Robot Models', /robot|kit|car\b/i], MO: ['Motors', /motor|rpm/i], MD: ['Motor Drivers', /driver|l298|l293/i], ST: ['Stepper & Servo', /stepper|servo|nema/i], CB: ['Cables', /cable|wire/i], QD: ['Quadcopter', /quad|drone|propeller|esc\b|bldc/i], TL: ['Tools & DIY', /tool|solder|iron|cutter|diy/i] };
+            const H = { 'ARDUINO': 'A', 'SHIELD': 'SH', 'SHIED-LILYPAD': 'SH LP', 'LILYPAD-RASPBERRYPI': 'LP PI', 'RASPBERRYPI': 'PI', 'AI': 'AI', 'AI-ARDUINO-ORG': 'AI A', 'ARDUINO-ORG AND PROGRAMMER': 'A PR', 'PROGRAMMER': 'PR', 'DEVBOARD': 'DB', 'DEVBOARD AND SENSOR': 'DB SE', 'SENSOR': 'SE', 'SENSOR, GSM': 'SE GS', 'GPS,GSMGPS,GSM-ANTENNA': 'GS', 'GSM-ANTENNA , GPS-ANTENNA AND RFID': 'GS RF', 'RFID': 'RF', 'RFID,BIOMETRIC AND DISPLAY': 'RF DI', 'DISPLAY': 'DI', 'CAMERA': 'CA', 'CAMERA-RF': 'CA XB', 'RF-XBEE': 'XB', 'BLUETOOTH': 'BT', 'BLUETOOTH-WIFI': 'BT WF', 'WIFI': 'WF', 'UWB-LORA': 'LO', 'LORA-AITHINKER': 'LO AT', 'AITHINKER': 'AT', 'AITHINKER-SONOFF': 'AT SO', 'SONOFF-POWER': 'SO PW', 'POWER': 'PW', 'POWER-INTERFACING': 'PW IN', 'INTERFACING': 'IN', 'INTERFACING-RELAY': 'IN RL', 'RELAY': 'RL', 'ROBOACCESS': 'RA', 'ROBOACCESS-ROBOMODELS': 'RA RM', 'ROBOMODELS': 'RM', 'ROBOMODELS, MOTORS': 'RM MO', 'MOTORS': 'MO', 'MOTORS-MOTORDRIVE': 'MO MD', 'MOTORDRIVE': 'MD', 'MOTORDRIVE- MOTOR-STEPPER- MOTORDRIVE-STEPPER': 'MD ST', 'MOTORDRIVE-STEPPER-MOTOR-SERVO': 'MD ST', 'CABLE': 'CB', 'CABLE-QUAD': 'CB QD', 'QUAD': 'QD', 'TOOLS': 'TL', 'TOOLS, DIY': 'TL' };
+            let _pg = 0, _st = 0;
+            const CATALOG = RAW_CATALOG.map((it, idx) => {
+                const k = (H[it.cat] || '').split(' ');
+                if (it.page !== _pg) { _pg = it.page; _st = 0; }
+                for (let j = k.length - 1; j > _st; j--) {
+                    if (G[k[j]] && G[k[j]][1].test(it.name)) { _st = j; break; }
+                }
+                const group = G[k[_st]] ? G[k[_st]][0] : (it.cat || 'Other');
+                const imgPath = it.img ? `elegets-requirement-app/${it.img}` : '';
+                return { idx, n: it.n, name: it.name, cat: group, rawCat: it.cat, page: it.page, img: imgPath };
+            });
+            const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'%3E%3Crect width='400' height='240' fill='%230D253F'/%3E%3Ctext x='50%25' y='50%25' fill='%2301B4E4' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' dominant-baseline='middle'%3EElegets Component%3C/text%3E%3C/svg%3E";
+
+            let currentUser = null;
+            let cart = [];
+
+            const esc = (s) => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
+            const showAuthAlert = (msg, type = 'danger') => {
+                document.getElementById('authAlert').innerHTML = `<div class="alert alert-${type} py-2 small">${esc(msg)}</div>`;
+            };
+            const showPortalAlert = (msg, type = 'success') => {
+                document.getElementById('portalAlert').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show py-2 small">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+            };
+
+            const cartKey = () => `elegets_bulk_cart_${currentUser?.uid || 'guest'}`;
+            const loadCart = () => {
+                try { cart = JSON.parse(localStorage.getItem(cartKey()) || '[]'); } catch { cart = []; }
+                updateCartBadge();
+            };
+            const saveCart = () => {
+                localStorage.setItem(cartKey(), JSON.stringify(cart));
+                updateCartBadge();
+                renderCart();
+            };
+            const updateCartBadge = () => {
+                document.getElementById('cartCountBadge').textContent = cart.length;
+            };
+
+            // --- Auth Mode Switching ---
+            document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-auth-mode]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const m = btn.dataset.authMode;
+                    document.getElementById('signInForm').classList.toggle('d-none', m !== 'signin');
+                    document.getElementById('signUpForm').classList.toggle('d-none', m !== 'signup');
+                    document.getElementById('forgotForm').classList.toggle('d-none', m !== 'forgot');
+                    document.getElementById('authAlert').innerHTML = '';
+                });
+            });
+
+            document.getElementById('signInForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await auth.signInWithEmailAndPassword(document.getElementById('siEmail').value.trim(), document.getElementById('siPassword').value);
+                } catch (err) { showAuthAlert(err.message); }
+            });
+            document.getElementById('googleAuthBtn').addEventListener('click', async () => {
+                try {
+                    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+                } catch (err) { showAuthAlert(err.message); }
+            });
+            document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    const cred = await auth.createUserWithEmailAndPassword(document.getElementById('suEmail').value.trim(), document.getElementById('suPassword').value);
+                    await cred.user.updateProfile({ displayName: document.getElementById('suName').value.trim() });
+                } catch (err) { showAuthAlert(err.message); }
+            });
+            document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await auth.sendPasswordResetEmail(document.getElementById('fpEmail').value.trim());
+                    showAuthAlert('Password reset link sent to your email!', 'success');
+                } catch (err) { showAuthAlert(err.message); }
+            });
+            document.getElementById('logoutBtn').addEventListener('click', () => auth.signOut());
+
+            auth.onAuthStateChanged((user) => {
+                currentUser = user;
+                const loggedIn = Boolean(user);
+                document.getElementById('authSection').classList.toggle('d-none', loggedIn);
+                document.getElementById('portalSection').classList.toggle('d-none', !loggedIn);
+                document.getElementById('navUserBadge').classList.toggle('d-none', !loggedIn);
+                document.getElementById('logoutBtn').classList.toggle('d-none', !loggedIn);
+
+                if (loggedIn) {
+                    document.getElementById('navUserBadge').textContent = user.email;
+                    document.getElementById('coEmail').value = user.email || '';
+                    if (user.displayName && !document.getElementById('coContactName').value) {
+                        document.getElementById('coContactName').value = user.displayName;
+                    }
+                    loadCart();
+                    syncCatalogOverrides().then(() => renderCatalog());
+                    renderCart();
+                    loadMyOrders();
+                }
+            });
+
+            // --- Portal Tabs ---
+            const switchTab = (tabId) => {
+                document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+                if (tabId === 'tabOrders') loadMyOrders();
+            };
+            document.querySelectorAll('.tab-pill').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // --- Render Catalog ---
+            let selectedCat = 'All';
+            let catLimit = 60;
+            let catNames = ['All', ...new Set(CATALOG.map(i => i.cat))];
+            const renderCatChips = () => {
+                catNames = ['All', ...new Set(CATALOG.filter(i => !i.hidden).map(i => i.cat))];
+                document.getElementById('catChips').innerHTML = catNames.map((n, k) => `<button type="button" class="cat-chip ${n === selectedCat ? 'active' : ''}" data-cat-idx="${k}">${esc(n)}</button>`).join('');
+            };
+            renderCatChips();
+
+            const syncCatalogOverrides = async () => {
+                try {
+                    const { data } = await supabase.from('bulk_catalog_overrides').select('*');
+                    if (!data || !data.length) return;
+                    data.forEach(ov => {
+                        const found = CATALOG.find(c => Number(c.n) === Number(ov.catalog_no));
+                        const imgUrl = ov.img ? (ov.img.startsWith('http') || ov.img.startsWith('elegets-requirement-app/') ? ov.img : `elegets-requirement-app/${ov.img}`) : '';
+                        if (found) {
+                            if (ov.name) found.name = ov.name;
+                            if (ov.cat) found.cat = ov.cat;
+                            if (ov.page !== null && ov.page !== undefined) found.page = ov.page;
+                            if (imgUrl) found.img = imgUrl;
+                            found.hidden = ov.is_active === false;
+                        } else if (ov.is_active !== false) {
+                            CATALOG.push({
+                                idx: CATALOG.length,
+                                n: Number(ov.catalog_no),
+                                name: ov.name || `Component #${ov.catalog_no}`,
+                                cat: ov.cat || 'Other',
+                                page: ov.page || 1,
+                                img: imgUrl,
+                                hidden: false
+                            });
+                        }
+                    });
+                    renderCatChips();
+                } catch {}
+            };
+
+            const renderCatalog = () => {
+                const q = document.getElementById('catSearch').value.trim().toLowerCase();
+                const words = q ? q.split(/\s+/) : [];
+                const list = CATALOG.filter(item => {
+                    if (item.hidden) return false;
+                    if (selectedCat !== 'All' && item.cat !== selectedCat) return false;
+                    if (words.length) {
+                        if (/^\d+$/.test(q)) return String(item.n).startsWith(q);
+                        return words.every(w => item.name.toLowerCase().includes(w) || item.cat.toLowerCase().includes(w));
+                    }
+                    return true;
+                });
+
+                document.getElementById('catInfoText').textContent = `${selectedCat} · ${list.length} components`;
+                document.getElementById('catalogGrid').innerHTML = list.slice(0, catLimit).map(item => `
+                    <div class="col-md-6 col-lg-3 col-sm-6">
+                        <div class="prod-card">
+                            <div class="prod-img-wrap">
+                                <img src="${esc(item.img || FALLBACK_SVG)}" alt="${esc(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'">
+                            </div>
+                            <span class="cat-badge">${esc(item.cat)}</span>
+                            <h6 class="fw-bold mb-1" style="font-size:0.9rem;">${esc(item.name)}</h6>
+                            <p class="small text-muted mb-2 flex-grow-1">#${item.n} · Page ${item.page} · <span class="text-primary fw-semibold">Quote on Request</span></p>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="number" min="1" value="10" id="qty_${item.idx}" class="form-control form-control-sm" style="width:76px;" aria-label="Quantity">
+                                <button type="button" class="btn btn-primary btn-sm flex-grow-1" data-add-idx="${item.idx}">
+                                    <i class="fas fa-cart-plus me-1"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>`).join('');
+
+                document.getElementById('loadMoreBtn').classList.toggle('d-none', list.length <= catLimit);
+            };
+
+            document.getElementById('catChips').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-cat-idx]');
+                if (!btn) return;
+                const k = Number(btn.dataset.catIdx);
+                selectedCat = catNames[k];
+                catLimit = 60;
+                document.querySelectorAll('.cat-chip').forEach((b, j) => b.classList.toggle('active', j === k));
+                renderCatalog();
+            });
+            document.getElementById('catSearch').addEventListener('input', () => { catLimit = 60; renderCatalog(); });
+            document.getElementById('loadMoreBtn').addEventListener('click', () => { catLimit += 60; renderCatalog(); });
+
+            document.getElementById('catalogGrid').addEventListener('click', (e) => {
+                const imgEl = e.target.closest('.prod-img-wrap img');
+                if (imgEl) {
+                    document.getElementById('imgZoomTarget').src = imgEl.src;
+                    document.getElementById('imgZoomDialog').showModal();
+                    return;
+                }
+                const btn = e.target.closest('[data-add-idx]');
+                if (!btn) return;
+                const item = CATALOG[Number(btn.dataset.addIdx)];
+                if (!item) return;
+                const qty = Math.max(1, parseInt(document.getElementById(`qty_${item.idx}`).value, 10) || 1);
+                const existing = cart.find(c => c.n === item.n && c.name === item.name && !c.isCustom);
+                if (existing) existing.qty += qty;
+                else cart.push({ n: item.n, name: item.name, category: item.cat, page: item.page, img: item.img, qty, notes: `Catalog #${item.n}`, isCustom: false });
+                saveCart();
+                showPortalAlert(`Added <strong>${qty} x ${esc(item.name)}</strong> to your bulk cart.`);
+            });
+
+            // --- Custom Product ---
+            document.getElementById('customProductForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('cpName').value.trim();
+                const category = document.getElementById('cpCategory').value.trim();
+                const qty = Math.max(1, parseInt(document.getElementById('cpQty').value, 10) || 1);
+                const notes = document.getElementById('cpNotes').value.trim();
+                cart.push({ name, category, qty, notes, isCustom: true });
+                saveCart();
+                e.target.reset();
+                document.getElementById('cpQty').value = 10;
+                showPortalAlert(`Custom item <strong>${qty} x ${esc(name)}</strong> added to your bulk cart!`);
+            });
+
+            // --- Cart Rendering ---
+            const renderCart = () => {
+                const wrap = document.getElementById('cartItemsWrap');
+                if (cart.length === 0) {
+                    wrap.innerHTML = '<p class="text-muted small mb-0">Your bulk cart is empty. Add components from the catalog or add custom products.</p>';
+                    return;
+                }
+                wrap.innerHTML = `
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Component</th><th style="width:90px;">Qty</th><th></th></tr></thead>
+                        <tbody>
+                            ${cart.map((c, idx) => `
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold small">${esc(c.name)} ${c.isCustom ? '<span class="badge bg-warning text-dark">Custom</span>' : ''}</div>
+                                        <small class="text-muted">${esc(c.category)}${c.notes ? ' · ' + esc(c.notes) : ''}</small>
+                                    </td>
+                                    <td><input type="number" min="1" class="form-control form-control-sm cart-qty-inp" data-idx="${idx}" value="${c.qty}"></td>
+                                    <td><button type="button" class="btn btn-sm btn-outline-danger cart-del-btn" data-idx="${idx}"><i class="fas fa-trash"></i></button></td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            };
+
+            document.getElementById('cartItemsWrap').addEventListener('change', (e) => {
+                const inp = e.target.closest('.cart-qty-inp');
+                if (!inp) return;
+                cart[Number(inp.dataset.idx)].qty = Math.max(1, parseInt(inp.value, 10) || 1);
+                saveCart();
+            });
+            document.getElementById('cartItemsWrap').addEventListener('click', (e) => {
+                const btn = e.target.closest('.cart-del-btn');
+                if (!btn) return;
+                cart.splice(Number(btn.dataset.idx), 1);
+                saveCart();
+            });
+            document.getElementById('clearCartBtn').addEventListener('click', () => {
+                if (!cart.length) return;
+                cart = [];
+                saveCart();
+            });
+
+            // --- Place Bulk Order ---
+            document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (cart.length === 0) {
+                    showPortalAlert('Please add at least one item to your bulk cart before submitting.', 'warning');
+                    return;
+                }
+                const btn = document.getElementById('placeOrderBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Submitting Order...';
+
+                try {
+                    const totalQty = cart.reduce((s, c) => s + (Number(c.qty) || 0), 0);
+                    const payload = {
+                        user_uid: currentUser.uid,
+                        user_email: currentUser.email,
+                        organization_name: document.getElementById('coOrgName').value.trim(),
+                        organization_type: document.getElementById('coOrgType').value,
+                        contact_name: document.getElementById('coContactName').value.trim(),
+                        phone: document.getElementById('coPhone').value.trim(),
+                        email: document.getElementById('coEmail').value.trim(),
+                        gstin: document.getElementById('coGst').value.trim() || null,
+                        address_line: document.getElementById('coAddress').value.trim(),
+                        city: document.getElementById('coCity').value.trim(),
+                        state: document.getElementById('coState').value.trim(),
+                        pincode: document.getElementById('coPincode').value.trim(),
+                        notes: document.getElementById('coNotes').value.trim() || null,
+                        items: cart,
+                        total_items: cart.length,
+                        total_quantity: totalQty,
+                        status: 'Quote Requested',
+                        quoted_amount: 'Pending Quotation'
+                    };
+
+                    const { data: inserted, error } = await supabase.from('bulk_orders').insert([payload]).select('id').single();
+                    if (error) throw error;
+
+                    cart = [];
+                    saveCart();
+                    e.target.reset();
+                    document.getElementById('coEmail').value = currentUser.email || '';
+                    showPortalAlert(`Bulk Order <strong>#BLK-${inserted.id}</strong> submitted! Our team will review and send your quotation shortly.`, 'success');
+                    switchTab('tabOrders');
+                } catch (err) {
+                    showPortalAlert('Order submission failed: ' + esc(err.message), 'danger');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Submit Bulk Order &amp; Request Quotation';
+                }
+            });
+
+            // --- My Orders & Amazon-style Tracking ---
+            const ORDER_STEPS = [
+                { key: 'Quote Requested', label: 'Quote Requested', icon: 'fa-file-alt' },
+                { key: 'Quotation Sent', label: 'Quotation Sent', icon: 'fa-file-invoice' },
+                { key: 'Order Accepted', label: 'Order Accepted', icon: 'fa-thumbs-up' },
+                { key: 'Packing & Dispatch', label: 'Dispatched', icon: 'fa-shipping-fast' },
+                { key: 'Delivered', label: 'Delivered', icon: 'fa-check-double' }
+            ];
+
+            const renderOrderStepper = (status) => {
+                if (status === 'Cancelled') return '<div class="alert alert-danger py-2 small mb-2">Order Cancelled</div>';
+                const idx = Math.max(0, ORDER_STEPS.findIndex(s => s.key === status));
+                const pct = Math.round((idx / (ORDER_STEPS.length - 1)) * 84);
+                return `
+                    <div class="steps-track">
+                        <div class="steps-progress" style="width:${pct}%"></div>
+                        ${ORDER_STEPS.map((st, i) => {
+                    const cls = i < idx ? 'done' : (i === idx ? 'current' : '');
+                    const icon = i < idx ? 'fa-check' : st.icon;
+                    return `<div class="step-node ${cls}"><div class="step-circle"><i class="fas ${icon}"></i></div><span class="step-label">${esc(st.label)}</span></div>`;
+                }).join('')}
+                    </div>`;
+            };
+
+            const loadMyOrders = async () => {
+                if (!currentUser) return;
+                const wrap = document.getElementById('ordersListWrap');
+                wrap.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+
+                const { data, error } = await supabase
+                    .from('bulk_orders')
+                    .select('*')
+                    .eq('user_uid', currentUser.uid)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    wrap.innerHTML = `<div class="alert alert-danger small">Error loading orders: ${esc(error.message)}</div>`;
+                    return;
+                }
+                if (!data || data.length === 0) {
+                    wrap.innerHTML = '<p class="text-muted small mb-0">You have not placed any bulk orders yet.</p>';
+                    return;
+                }
+
+                wrap.innerHTML = data.map(o => `
+                    <div class="border rounded-3 p-3 mb-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div>
+                                <strong class="text-primary">Order #BLK-${o.id}</strong> · ${esc(o.organization_name)} (${esc(o.organization_type)})
+                                <div class="small text-muted">${esc(new Date(o.created_at).toLocaleString('en-IN'))} · ${o.total_items} line items (${o.total_quantity} total units)</div>
+                            </div>
+                            <span class="badge bg-primary px-3 py-2">${esc(o.status)}</span>
+                        </div>
+                        ${renderOrderStepper(o.status)}
+                        <div class="row g-2 small mt-2">
+                            <div class="col-md-4"><strong>Quoted Amount:</strong> ${esc(o.quoted_amount || 'Pending Quotation')}</div>
+                            <div class="col-md-4"><strong>Shipping Carrier:</strong> ${esc(o.shipping_carrier || 'Pending')}</div>
+                            <div class="col-md-4"><strong>Tracking ID:</strong> ${esc(o.shipping_tracking_id || 'Pending')}</div>
+                            ${o.quotation_details ? `<div class="col-12"><strong>Quotation Breakdown:</strong> ${esc(o.quotation_details)}</div>` : ''}
+                            ${o.admin_notes ? `<div class="col-12 text-primary"><strong>Elegets Note:</strong> ${esc(o.admin_notes)}</div>` : ''}
+                        </div>
+                        <details class="mt-2">
+                            <summary class="small fw-semibold text-secondary" style="cursor:pointer;">View Ordered Components (${(o.items || []).length})</summary>
+                            <ul class="small mt-2 mb-0">
+                                ${(o.items || []).map(it => `<li><strong>${esc(it.qty)}x</strong> ${esc(it.name)} (${esc(it.category)})${it.notes ? ' — ' + esc(it.notes) : ''}</li>`).join('')}
+                            </ul>
+                        </details>
+                    </div>`).join('');
+            };
+
+            document.getElementById('refreshOrdersBtn').addEventListener('click', loadMyOrders);
+        });
+    </script>
+</body>
+
+</html>
