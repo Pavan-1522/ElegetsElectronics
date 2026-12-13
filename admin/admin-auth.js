@@ -141,12 +141,138 @@
         }
     });
 
+    const ADMIN_API_URL = 'https://oborglvlgafnglzqczot.supabase.co/functions/v1/admin-api';
+
+    function getAdminToken() {
+        if (auth.currentUser) {
+            return auth.currentUser.getIdToken();
+        }
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                unsub();
+                reject(new Error('Admin authentication timed out. Please sign in again.'));
+            }, 8000);
+            const unsub = auth.onAuthStateChanged((user) => {
+                clearTimeout(timer);
+                unsub();
+                if (user && isAuthorizedAdmin(user)) {
+                    user.getIdToken().then(resolve, reject);
+                } else {
+                    reject(new Error('Admin session not authenticated.'));
+                }
+            });
+        });
+    }
+
+    function createAdminClient() {
+        return {
+            from(table) {
+                const req = {
+                    table,
+                    op: 'select',
+                    select: '*',
+                    selectOptions: null,
+                    filters: [],
+                    order: null,
+                    single: null,
+                    payload: null,
+                    upsertOptions: null
+                };
+
+                const builder = {
+                    select(cols = '*', opts = null) {
+                        if (req.op === 'select') {
+                            req.select = cols;
+                            req.selectOptions = opts;
+                        } else {
+                            req.select = cols;
+                        }
+                        return builder;
+                    },
+                    insert(payload) {
+                        req.op = 'insert';
+                        req.payload = payload;
+                        req.select = null;
+                        return builder;
+                    },
+                    update(payload) {
+                        req.op = 'update';
+                        req.payload = payload;
+                        req.select = null;
+                        return builder;
+                    },
+                    upsert(payload, opts = null) {
+                        req.op = 'upsert';
+                        req.payload = payload;
+                        req.upsertOptions = opts;
+                        req.select = null;
+                        return builder;
+                    },
+                    delete() {
+                        req.op = 'delete';
+                        req.select = null;
+                        return builder;
+                    },
+                    eq(column, value) {
+                        req.filters.push({ type: 'eq', column, value });
+                        return builder;
+                    },
+                    ilike(column, value) {
+                        req.filters.push({ type: 'ilike', column, value });
+                        return builder;
+                    },
+                    order(column, opts = {}) {
+                        req.order = { column, ascending: opts.ascending !== false };
+                        return builder;
+                    },
+                    single() {
+                        req.single = 'single';
+                        return builder;
+                    },
+                    maybeSingle() {
+                        req.single = 'maybeSingle';
+                        return builder;
+                    },
+                    async exec() {
+                        try {
+                            const token = await getAdminToken();
+                            const res = await fetch(ADMIN_API_URL, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': 'Bearer ' + token
+                                },
+                                body: JSON.stringify(req)
+                            });
+                            const json = await res.json().catch(() => ({
+                                data: null,
+                                error: { message: 'Invalid response from admin-api' }
+                            }));
+                            return {
+                                data: json.data ?? null,
+                                error: json.error ?? (res.ok ? null : { message: `HTTP ${res.status}` }),
+                                count: json.count ?? null
+                            };
+                        } catch (err) {
+                            return { data: null, error: { message: err.message || 'Admin API request failed' }, count: null };
+                        }
+                    },
+                    then(onFulfilled, onRejected) {
+                        return builder.exec().then(onFulfilled, onRejected);
+                    }
+                };
+                return builder;
+            }
+        };
+    }
+
     window.ElegetsAuth = {
         auth,
         recordLoginSession,
         clearLoginSession,
         isWithinSevenDays,
         isAuthorizedAdmin,
-        logout
+        logout,
+        createAdminClient
     };
 })();

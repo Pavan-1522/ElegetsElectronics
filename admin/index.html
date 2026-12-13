@@ -563,7 +563,7 @@
             // Supabase Client
             const supabaseUrl = 'https://oborglvlgafnglzqczot.supabase.co';
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
-            const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+            const supabase = window.ElegetsAuth.createAdminClient();
 
             const escapeHtml = (str) => {
                 const div = document.createElement('div');

@@ -390,10 +390,7 @@ CREATE POLICY "Allow public update cat_ov" ON public.bulk_catalog_overrides FOR 
     <script src="../elegets-requirement-app/catalog.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const supabase = window.supabase.createClient(
-                'https://oborglvlgafnglzqczot.supabase.co',
-                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk'
-            );
+            const supabase = window.ElegetsAuth.createAdminClient();
             const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
 
             let allOrders = [], activeMailOrder = null, activeMailHtml = '', activeWaOrder = null;
