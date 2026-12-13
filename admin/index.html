@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -31,7 +34,12 @@
             --sidebar-w: 260px;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
             background-color: var(--bg);
@@ -39,8 +47,18 @@
             min-height: 100vh;
             display: flex;
         }
-        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
-        a { text-decoration: none; color: inherit; }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
 
         /* Sidebar */
         .sidebar {
@@ -50,25 +68,49 @@
             display: flex;
             flex-direction: column;
             position: fixed;
-            top: 0; left: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            bottom: 0;
             z-index: 1000;
             transition: transform 0.3s ease;
             border-right: 1px solid rgba(255, 255, 255, 0.08);
         }
+
         .sidebar-brand {
-            display: flex; align-items: center; gap: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             padding: 24px 22px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .sidebar-brand img { width: 40px; height: 40px; border-radius: 8px; }
-        .sidebar-brand h2 { font-size: 1.15rem; color: var(--white); letter-spacing: 0.5px; }
-        .sidebar-brand span { display: block; font-size: 0.72rem; color: var(--secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+
+        .sidebar-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 1.15rem;
+            color: var(--white);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-brand span {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
 
         .sidebar-nav {
             padding: 20px 14px;
             flex: 1;
             overflow-y: auto;
         }
+
         .nav-section-label {
             font-size: 0.7rem;
             text-transform: uppercase;
@@ -78,9 +120,15 @@
             margin: 16px 0 8px;
             font-weight: 600;
         }
-        .nav-section-label:first-child { margin-top: 0; }
+
+        .nav-section-label:first-child {
+            margin-top: 0;
+        }
+
         .nav-item {
-            display: flex; align-items: center; gap: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             padding: 11px 14px;
             border-radius: 10px;
             color: rgba(255, 255, 255, 0.8);
@@ -89,17 +137,25 @@
             margin-bottom: 4px;
             transition: all 0.2s ease;
         }
-        .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
         .nav-item:hover {
             background: rgba(255, 255, 255, 0.08);
             color: var(--white);
         }
+
         .nav-item.active {
             background: var(--secondary);
             color: var(--primary-dark);
             font-weight: 600;
             box-shadow: 0 6px 16px rgba(1, 180, 228, 0.28);
         }
+
         .nav-badge {
             margin-left: auto;
             background: rgba(255, 255, 255, 0.16);
@@ -109,6 +165,7 @@
             border-radius: 50px;
             font-weight: 600;
         }
+
         .nav-item.active .nav-badge {
             background: var(--primary-dark);
             color: var(--white);
@@ -117,16 +174,29 @@
         .sidebar-footer {
             padding: 16px 20px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex; align-items: center; gap: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             background: rgba(0, 0, 0, 0.15);
         }
+
         .admin-avatar {
-            width: 38px; height: 38px; border-radius: 10px;
-            background: var(--secondary); color: var(--primary-dark);
-            display: flex; align-items: center; justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--secondary);
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-weight: 700;
         }
-        .sidebar-footer small { display: block; color: rgba(255, 255, 255, 0.55); font-size: 0.74rem; }
+
+        .sidebar-footer small {
+            display: block;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.74rem;
+        }
 
         /* Main Workspace */
         .main-content {
@@ -150,22 +220,46 @@
             top: 0;
             z-index: 900;
         }
-        .topbar-left { display: flex; align-items: center; gap: 14px; }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
         .menu-toggle {
             display: none;
             background: var(--bg);
             border: 1px solid var(--border);
-            width: 40px; height: 40px;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
             cursor: pointer;
             font-size: 1.1rem;
             color: var(--primary);
         }
-        .topbar h1 { font-size: 1.35rem; color: var(--primary); margin-bottom: 2px; }
-        .topbar p { font-size: 0.82rem; color: var(--muted); }
-        .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+        .topbar h1 {
+            font-size: 1.35rem;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .topbar p {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
         .btn {
-            display: inline-flex; align-items: center; gap: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             padding: 9px 16px;
             border-radius: 10px;
             font-size: 0.86rem;
@@ -175,12 +269,30 @@
             border: 1px solid transparent;
             transition: all 0.2s ease;
         }
-        .btn-outline { background: var(--white); border-color: var(--border); color: var(--primary); }
-        .btn-outline:hover { background: var(--bg); border-color: #cbd5e1; }
-        .btn-primary { background: var(--primary); color: var(--white); }
-        .btn-primary:hover { background: var(--primary-light); }
 
-        .dashboard-body { padding: 28px 32px 48px; }
+        .btn-outline {
+            background: var(--white);
+            border-color: var(--border);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg);
+            border-color: #cbd5e1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .dashboard-body {
+            padding: 28px 32px 48px;
+        }
 
         /* KPI Cards */
         .kpi-grid {
@@ -189,6 +301,7 @@
             gap: 1.25rem;
             margin-bottom: 1.75rem;
         }
+
         .kpi-card {
             background: var(--white);
             border-radius: var(--radius);
@@ -200,15 +313,48 @@
             gap: 10px;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-        .kpi-top { display: flex; justify-content: space-between; align-items: center; }
-        .kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-        .kpi-icon {
-            width: 42px; height: 42px; border-radius: 11px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
-        .kpi-value { font-family: 'Montserrat', sans-serif; font-size: 1.85rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
-        .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .kpi-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
 
         /* Module Quick Launch Grid */
         .section-heading {
@@ -219,12 +365,14 @@
             align-items: center;
             gap: 8px;
         }
+
         .modules-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 1.15rem;
             margin-bottom: 1.75rem;
         }
+
         .module-card {
             background: var(--white);
             border: 1px solid var(--border);
@@ -237,21 +385,50 @@
             gap: 14px;
             transition: all 0.25s ease;
         }
+
         .module-card:hover {
             border-color: var(--secondary);
             transform: translateY(-3px);
             box-shadow: var(--shadow-md);
         }
-        .module-left { display: flex; align-items: center; gap: 14px; }
-        .module-icon {
-            width: 48px; height: 48px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.25rem; flex-shrink: 0;
+
+        .module-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
-        .module-card h3 { font-size: 1rem; color: var(--primary); margin-bottom: 2px; }
-        .module-card p { font-size: 0.8rem; color: var(--muted); }
-        .module-arrow { color: #94a3b8; transition: transform 0.2s ease, color 0.2s ease; }
-        .module-card:hover .module-arrow { transform: translateX(4px); color: var(--secondary); }
+
+        .module-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .module-card h3 {
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .module-card p {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .module-arrow {
+            color: #94a3b8;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .module-card:hover .module-arrow {
+            transform: translateX(4px);
+            color: var(--secondary);
+        }
 
         /* Bottom Split Grid */
         .split-grid {
@@ -259,6 +436,7 @@
             grid-template-columns: 1.65fr 1fr;
             gap: 1.25rem;
         }
+
         .panel {
             background: var(--white);
             border: 1px solid var(--border);
@@ -266,60 +444,310 @@
             padding: 1.4rem;
             box-shadow: var(--shadow-sm);
         }
+
         .panel-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 1rem; padding-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
             border-bottom: 1px solid var(--border);
         }
-        .panel-header h3 { font-size: 1rem; color: var(--primary); }
-        .panel-link { font-size: 0.82rem; font-weight: 600; color: var(--secondary); }
-        .panel-link:hover { text-decoration: underline; }
 
-        .recent-table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-        th {
-            text-align: left; font-size: 0.74rem; text-transform: uppercase;
-            letter-spacing: 0.4px; color: var(--muted); padding: 10px 8px;
-            border-bottom: 1px solid var(--border); font-family: 'Montserrat', sans-serif;
+        .panel-header h3 {
+            font-size: 1rem;
+            color: var(--primary);
         }
-        td { padding: 11px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
+
+        .panel-link {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .panel-link:hover {
+            text-decoration: underline;
+        }
+
+        .recent-table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--muted);
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        td {
+            padding: 11px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
 
         .badge {
-            display: inline-block; padding: 3px 10px; border-radius: 50px;
-            font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
         }
-        .badge-Created { background: #e2e8f0; color: #334155; }
-        .badge-Accepted { background: #dbeafe; color: #1d4ed8; }
-        .badge-Started { background: #fef3c7; color: #b45309; }
-        .badge-Testing { background: #ede9fe; color: #6d28d9; }
-        .badge-Completed { background: #dcfce7; color: #15803d; }
-        .badge-Cancelled { background: #fee2e2; color: #b91c1c; }
 
-        .bar-row { margin-bottom: 0.9rem; }
-        .bar-row:last-child { margin-bottom: 0; }
-        .bar-meta { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; font-weight: 500; }
-        .bar-track { height: 8px; background: var(--bg); border-radius: 50px; overflow: hidden; }
-        .bar-fill { height: 100%; border-radius: 50px; transition: width 0.5s ease; }
+        .badge-Created {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .badge-Accepted {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-Started {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-Testing {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .badge-Completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-Cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .bar-row {
+            margin-bottom: 0.9rem;
+        }
+
+        .bar-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .bar-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .bar-track {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 50px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.5s ease;
+        }
 
         .sidebar-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(7, 23, 41, 0.55); z-index: 999;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 23, 41, 0.55);
+            z-index: 999;
         }
 
         @media (max-width: 1024px) {
-            .split-grid { grid-template-columns: 1fr; }
+            .split-grid {
+                grid-template-columns: 1fr;
+            }
         }
+
         @media (max-width: 820px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.open { transform: translateX(0); }
-            .sidebar-overlay.open { display: block; }
-            .main-content { margin-left: 0; }
-            .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
-            .topbar, .dashboard-body { padding-left: 18px; padding-right: 18px; }
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .topbar,
+            .dashboard-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+
+        /* Embedded E-Commerce Shop Workspace */
+        .shop-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .shop-tab-btn {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .shop-tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .b-red {
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+        }
+
+        .b-amber {
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+
+        .b-green {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .b-blue {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+        }
+
+        .btn-danger {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+        }
+
+        .shop-field {
+            margin-bottom: 12px;
+        }
+
+        .shop-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .shop-field input,
+        .shop-field select,
+        .shop-field textarea {
+            width: 100%;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+
+        .shop-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .shop-modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 23, 41, 0.58);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1200;
+        }
+
+        .shop-modal-bg.open {
+            display: flex;
+        }
+
+        .shop-modal-card {
+            background: #fff;
+            border-radius: 14px;
+            width: min(640px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+        }
+
+        .shop-alert {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .shop-alert-ok {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+        }
+
+        .shop-alert-err {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
         }
     </style>
 </head>
+
 <body>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -335,13 +763,13 @@
 
         <nav class="sidebar-nav">
             <div class="nav-section-label">Overview</div>
-            <a href="index.html" class="nav-item active">
+            <a href="#dashboard" id="navDashLink" class="nav-item active">
                 <i class="fas fa-chart-pie"></i>
                 <span>Dashboard</span>
             </a>
 
             <div class="nav-section-label">Operations</div>
-            <a href="shop_admin.html" class="nav-item">
+            <a href="#shop" id="navShopLink" class="nav-item">
                 <i class="fas fa-store"></i>
                 <span>E-Commerce Shop</span>
             </a>
@@ -391,10 +819,13 @@
         <div class="sidebar-footer">
             <div class="admin-avatar"><i class="fas fa-shield-alt"></i></div>
             <div style="min-width:0;flex:1;">
-                <strong style="font-size:0.84rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" data-admin-email>Administrator</strong>
+                <strong
+                    style="font-size:0.84rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                    data-admin-email>Administrator</strong>
                 <small data-admin-session-exp>Elegets Electronics</small>
             </div>
-            <button type="button" data-admin-logout title="Sign Out" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">
+            <button type="button" data-admin-logout title="Sign Out"
+                style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1rem;">
                 <i class="fas fa-sign-out-alt"></i>
             </button>
         </div>
@@ -433,7 +864,8 @@
                 <div class="kpi-card">
                     <div class="kpi-top">
                         <span class="kpi-label">Project Requests</span>
-                        <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-microchip"></i></div>
+                        <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-microchip"></i>
+                        </div>
                     </div>
                     <div class="kpi-value" id="kpiProjects">-</div>
                     <div class="kpi-sub" id="kpiProjectsSub">Loading...</div>
@@ -442,7 +874,8 @@
                 <div class="kpi-card">
                     <div class="kpi-top">
                         <span class="kpi-label">Revenue Collected</span>
-                        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-rupee-sign"></i></div>
+                        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;"><i
+                                class="fas fa-rupee-sign"></i></div>
                     </div>
                     <div class="kpi-value" id="kpiRevenue">-</div>
                     <div class="kpi-sub" id="kpiBalanceSub">Pending balance: -</div>
@@ -451,7 +884,8 @@
                 <div class="kpi-card">
                     <div class="kpi-top">
                         <span class="kpi-label">Active Internships</span>
-                        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i
+                                class="fas fa-graduation-cap"></i></div>
                     </div>
                     <div class="kpi-value" id="kpiInternships">-</div>
                     <div class="kpi-sub">Published internship roles</div>
@@ -460,7 +894,8 @@
                 <div class="kpi-card">
                     <div class="kpi-top">
                         <span class="kpi-label">Team Employees</span>
-                        <div class="kpi-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-users"></i></div>
+                        <div class="kpi-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-users"></i>
+                        </div>
                     </div>
                     <div class="kpi-value" id="kpiEmployees">-</div>
                     <div class="kpi-sub">Registered staff records</div>
@@ -468,11 +903,13 @@
             </div>
 
             <!-- Quick Modules -->
-            <h2 class="section-heading"><i class="fas fa-th-large" style="color:var(--secondary);"></i> Management Modules</h2>
+            <h2 class="section-heading"><i class="fas fa-th-large" style="color:var(--secondary);"></i> Management
+                Modules</h2>
             <div class="modules-grid">
-                <a href="shop_admin.html" class="module-card">
+                <a href="#shop" id="cardShopLink" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#e0f7fa;color:#0284c7;"><i class="fas fa-store"></i></div>
+                        <div class="module-icon" style="background:#e0f7fa;color:#0284c7;"><i class="fas fa-store"></i>
+                        </div>
                         <div>
                             <h3>E-Commerce Shop Admin</h3>
                             <p>Products, orders, offers, tickets &amp; payments</p>
@@ -483,7 +920,8 @@
 
                 <a href="project_admin.html" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-project-diagram"></i></div>
+                        <div class="module-icon" style="background:#e0f2fe;color:#0284c7;"><i
+                                class="fas fa-project-diagram"></i></div>
                         <div>
                             <h3>Manage Projects</h3>
                             <p>Requests, billing, analytics &amp; client mail</p>
@@ -494,7 +932,8 @@
 
                 <a href="internships_adm.html" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-graduation-cap"></i></div>
+                        <div class="module-icon" style="background:#dcfce7;color:#16a34a;"><i
+                                class="fas fa-graduation-cap"></i></div>
                         <div>
                             <h3>Manage Internships</h3>
                             <p>Add, edit &amp; remove internship listings</p>
@@ -505,7 +944,8 @@
 
                 <a href="emp_add.html" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-user-tie"></i></div>
+                        <div class="module-icon" style="background:#ede9fe;color:#7c3aed;"><i
+                                class="fas fa-user-tie"></i></div>
                         <div>
                             <h3>Manage Employees</h3>
                             <p>Edit employee directory &amp; roles</p>
@@ -516,7 +956,8 @@
 
                 <a href="certificate.html" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-certificate"></i></div>
+                        <div class="module-icon" style="background:#fef3c7;color:#d97706;"><i
+                                class="fas fa-certificate"></i></div>
                         <div>
                             <h3>Internship Certificates</h3>
                             <p>Generate, save &amp; email verified certificates</p>
@@ -527,7 +968,8 @@
 
                 <a href="bulk_admin.html" class="module-card">
                     <div class="module-left">
-                        <div class="module-icon" style="background:#ffedd5;color:#ea580c;"><i class="fas fa-shopping-cart"></i></div>
+                        <div class="module-icon" style="background:#ffedd5;color:#ea580c;"><i
+                                class="fas fa-shopping-cart"></i></div>
                         <div>
                             <h3>B2B Bulk Orders</h3>
                             <p>Manage bulk quotes, dispatch &amp; mail</p>
@@ -541,7 +983,8 @@
             <div class="split-grid">
                 <div class="panel">
                     <div class="panel-header">
-                        <h3><i class="fas fa-clock me-2" style="color:var(--secondary);"></i> Recent Project Requests</h3>
+                        <h3><i class="fas fa-clock me-2" style="color:var(--secondary);"></i> Recent Project Requests
+                        </h3>
                         <a href="project_admin.html" class="panel-link">View All &rarr;</a>
                     </div>
                     <div class="recent-table-wrap" id="recentProjectsWrap">
@@ -551,7 +994,8 @@
 
                 <div class="panel">
                     <div class="panel-header">
-                        <h3><i class="fas fa-chart-bar me-2" style="color:var(--accent);"></i> Project Status Breakdown</h3>
+                        <h3><i class="fas fa-chart-bar me-2" style="color:var(--accent);"></i> Project Status Breakdown
+                        </h3>
                         <a href="project_admin.html" class="panel-link">Analytics &rarr;</a>
                     </div>
                     <div id="statusBreakdownWrap">
@@ -559,10 +1003,325 @@
                     </div>
                 </div>
             </div>
+            <!-- Embedded E-Commerce Shop Workspace -->
+            <section id="shopWorkspace" style="display:none;">
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.25rem;">
+                    <div>
+                        <h2 style="font-size:1.25rem;color:var(--primary);"><i class="fas fa-store"
+                                style="color:var(--secondary);margin-right:8px;"></i>E-Commerce Shop Management</h2>
+                        <p style="font-size:0.85rem;color:var(--muted);">Manage store orders, products, offers, customer
+                            tickets &amp; payment gateways.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn btn-outline" id="backToDashBtn"><i
+                                class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                        <button type="button" class="btn btn-primary" id="refreshShopBtn"><i
+                                class="fas fa-sync-alt"></i> Refresh Shop</button>
+                    </div>
+                </div>
+                <div id="shopGlobalAlert"></div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-info"><small>Shop Revenue</small><strong id="shopKpiRev">₹0</strong></div>
+                        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;"><i
+                                class="fas fa-rupee-sign"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info"><small>Total Orders</small><strong id="shopKpiOrders">0</strong></div>
+                        <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;"><i
+                                class="fas fa-shopping-bag"></i></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info"><small>Active Products</small><strong id="shopKpiProducts">0</strong>
+                        </div>
+                        <div class="kpi-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-microchip"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-info"><small>Open Tickets</small><strong id="shopKpiTickets">0</strong></div>
+                        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-headset"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shop-tabs">
+                    <button type="button" class="shop-tab-btn active" data-stab="stabOrders">Orders</button>
+                    <button type="button" class="shop-tab-btn" data-stab="stabProducts">Products</button>
+                    <button type="button" class="shop-tab-btn" data-stab="stabOffers">Offers &amp; Coupons</button>
+                    <button type="button" class="shop-tab-btn" data-stab="stabTickets">Complaints / Tickets</button>
+                    <button type="button" class="shop-tab-btn" data-stab="stabSettings">Payment &amp; Store
+                        Controls</button>
+                </div>
+
+                <div id="stabOrders" class="shop-pane panel">
+                    <div class="panel-header">
+                        <h3>Manage Customer Orders</h3>
+                        <input id="shopOrderSearch" placeholder="Search order #, name, email..."
+                            style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.84rem;min-width:240px;">
+                    </div>
+                    <div class="recent-table-wrap" id="shopOrdersWrap"></div>
+                </div>
+
+                <div id="stabProducts" class="shop-pane panel" style="display:none;">
+                    <div class="panel-header">
+                        <h3>Products Catalog</h3>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openShopProdModal()">+ Add
+                            Product</button>
+                    </div>
+                    <div class="recent-table-wrap" id="shopProductsWrap"></div>
+                </div>
+
+                <div id="stabOffers" class="shop-pane panel" style="display:none;">
+                    <div class="panel-header">
+                        <h3>Offers &amp; Discount Coupons</h3>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openShopOfferModal()">+ Add
+                            Offer</button>
+                    </div>
+                    <div class="recent-table-wrap" id="shopOffersWrap"></div>
+                </div>
+
+                <div id="stabTickets" class="shop-pane panel" style="display:none;">
+                    <div class="panel-header">
+                        <h3>Customer Complaints &amp; Support Tickets</h3>
+                    </div>
+                    <div class="recent-table-wrap" id="shopTicketsWrap"></div>
+                </div>
+
+                <div id="stabSettings" class="shop-pane panel" style="display:none;">
+                    <div class="panel-header">
+                        <h3>Payment Methods &amp; Store Settings</h3>
+                    </div>
+                    <form id="shopSettingsForm" style="max-width:620px;">
+                        <div class="shop-field">
+                            <label><input type="checkbox" id="setCod" style="width:auto;margin-right:8px;"> Enable Cash
+                                on Delivery (COD)</label>
+                            <label><input type="checkbox" id="setRzp" style="width:auto;margin-right:8px;"> Enable
+                                Razorpay Payment Gateway</label>
+                            <label style="margin-left:22px;color:var(--muted);"><input type="checkbox"
+                                    id="setRzpTestMode" style="width:auto;margin-right:8px;"> Use Razorpay <strong>Test
+                                    Mode</strong> (unchecked = <strong>Live Mode</strong>)</label>
+                            <label><input type="checkbox" id="setUpi" style="width:auto;margin-right:8px;"> Enable
+                                Direct UPI QR + UTR Verification</label>
+                        </div>
+                        <div class="shop-grid-2">
+                            <div class="shop-field"><label>UPI ID</label><input id="setUpiId" required></div>
+                            <div class="shop-field"><label>UPI Payee Name</label><input id="setUpiName" required></div>
+                        </div>
+                        <div class="shop-grid-2">
+                            <div class="shop-field"><label>Free Shipping Above (₹)</label><input type="number"
+                                    id="setFreeShip" min="0" required></div>
+                            <div class="shop-field"><label>Standard Shipping Fee (₹)</label><input type="number"
+                                    id="setShipFee" min="0" required></div>
+                        </div>
+                        <div class="shop-field"><label>Top Store Notice Banner</label><input id="setNotice"></div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </section>
         </main>
     </div>
 
+    <!-- Shop Modals -->
+    <div class="shop-modal-bg" id="shopOrderModal">
+        <div class="shop-modal-card">
+            <h3 id="somTitle" style="margin-bottom:12px;">Manage Order</h3>
+            <form id="shopOrderForm">
+                <input type="hidden" id="somId">
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Order Status</label><select id="somStatus">
+                            <option>PLACED</option>
+                            <option>CONFIRMED</option>
+                            <option>PACKED</option>
+                            <option>SHIPPED</option>
+                            <option>DELIVERED</option>
+                            <option>CANCELLED</option>
+                        </select></div>
+                    <div class="shop-field"><label>Payment Status</label><select id="somPayStatus">
+                            <option>PENDING</option>
+                            <option>PENDING_VERIFICATION</option>
+                            <option>PAID</option>
+                            <option>FAILED</option>
+                            <option>REFUNDED</option>
+                        </select></div>
+                </div>
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Courier / Carrier</label><input id="somCarrier"
+                            placeholder="Delhivery / DTDC"></div>
+                    <div class="shop-field"><label>Tracking Number</label><input id="somTrackNo"></div>
+                </div>
+                <div class="shop-field"><label>Customer Update Note</label><textarea id="somNotes" rows="2"></textarea>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-outline btn-sm"
+                        onclick="closeShopModal('shopOrderModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="shop-modal-bg" id="shopProdModal">
+        <div class="shop-modal-card">
+            <h3 id="spmHead" style="margin-bottom:12px;">Product</h3>
+            <form id="shopProdForm">
+                <input type="hidden" id="spmId">
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>SKU *</label><input id="spmSku" required></div>
+                    <div class="shop-field"><label>Category *</label><select id="spmCat">
+                            <option>Microcontrollers</option>
+                            <option>Sensors &amp; Modules</option>
+                            <option>Power &amp; Motor Drivers</option>
+                            <option>3D Printed Enclosures</option>
+                            <option>Tools &amp; Equipment</option>
+                            <option>Kits &amp; Bundles</option>
+                        </select></div>
+                </div>
+                <div class="shop-field"><label>Product Name *</label><input id="spmName" required></div>
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Selling Price (₹) *</label><input type="number" step="0.01"
+                            id="spmPrice" required></div>
+                    <div class="shop-field"><label>MRP (₹)</label><input type="number" step="0.01" id="spmMrp"></div>
+                </div>
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Stock Qty *</label><input type="number" id="spmStock" required></div>
+                    <div class="shop-field"><label>Active in Store</label><select id="spmActive">
+                            <option value="true">Yes</option>
+                            <option value="false">Hidden</option>
+                        </select></div>
+                </div>
+                <div class="shop-field"><label>Image URL</label><input id="spmImg"></div>
+                <div class="shop-field"><label>Short Description</label><textarea id="spmDesc" rows="2"></textarea>
+                </div>
+                <div class="shop-field"><label>Specs (comma separated)</label><input id="spmSpecs"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-outline btn-sm"
+                        onclick="closeShopModal('shopProdModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="shop-modal-bg" id="shopOfferModal">
+        <div class="shop-modal-card">
+            <h3 style="margin-bottom:12px;">Offer / Coupon</h3>
+            <form id="shopOfferForm">
+                <input type="hidden" id="sofId">
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Coupon Code *</label><input id="sofCode" required
+                            style="text-transform:uppercase;"></div>
+                    <div class="shop-field"><label>Discount Type</label><select id="sofType">
+                            <option value="PERCENT">Percentage (%)</option>
+                            <option value="FLAT">Flat Amount (₹)</option>
+                        </select></div>
+                </div>
+                <div class="shop-field"><label>Offer Title *</label><input id="sofTitle" required></div>
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Discount Value *</label><input type="number" step="0.01" id="sofVal"
+                            required></div>
+                    <div class="shop-field"><label>Min Order (₹)</label><input type="number" step="0.01" id="sofMin"
+                            value="0"></div>
+                </div>
+                <div class="shop-grid-2">
+                    <div class="shop-field"><label>Max Discount Cap (₹)</label><input type="number" step="0.01"
+                            id="sofMax"></div>
+                    <div class="shop-field"><label>Active</label><select id="sofActive">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select></div>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-outline btn-sm"
+                        onclick="closeShopModal('shopOfferModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="shop-modal-bg" id="shopTicketModal">
+        <div class="shop-modal-card">
+            <h3 id="stmTitle" style="margin-bottom:12px;">Reply to Ticket</h3>
+            <form id="shopTicketForm">
+                <input type="hidden" id="stmId">
+                <div class="shop-field"><label>Status</label><select id="stmStatus">
+                        <option>OPEN</option>
+                        <option>IN_PROGRESS</option>
+                        <option>RESOLVED</option>
+                        <option>CLOSED</option>
+                    </select></div>
+                <div class="shop-field"><label>Admin Reply</label><textarea id="stmReply" rows="3" required></textarea>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-outline btn-sm"
+                        onclick="closeShopModal('shopTicketModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Reply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="shop-modal-bg" id="shopMailModal">
+        <div class="shop-modal-card" style="width:min(720px,100%);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;">Send Order Email</h3>
+                <button type="button" class="btn btn-outline btn-sm"
+                    onclick="closeShopModal('shopMailModal')">&times;</button>
+            </div>
+            <div class="shop-grid-2">
+                <div class="shop-field"><label>To</label><input id="smTo" readonly></div>
+                <div class="shop-field"><label>Template</label><select id="smTemplate">
+                        <option value="status">Order Status Update</option>
+                        <option value="payment_pending">Payment Pending Reminder</option>
+                        <option value="shipped">Order Shipped</option>
+                        <option value="delivered">Order Delivered</option>
+                        <option value="cancelled">Order Cancelled</option>
+                    </select></div>
+            </div>
+            <div class="shop-field"><label>Subject</label><input id="smSubject"></div>
+            <div class="shop-field"><label>Preview</label>
+                <div id="smPreview"
+                    style="border:1px solid var(--border);border-radius:8px;padding:10px;max-height:240px;overflow-y:auto;background:#F8FAFC;">
+                </div>
+            </div>
+            <div id="smStatus" style="font-size:0.84rem;margin-bottom:10px;"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                <a id="smMailtoBtn" href="#" class="btn btn-outline btn-sm">Open Mail App</a>
+                <button type="button" id="smCopyBtn" class="btn btn-outline btn-sm">Copy HTML</button>
+                <button type="button" id="smSendBtn" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane"></i>
+                    Send Mail</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="shop-modal-bg" id="shopWaModal">
+        <div class="shop-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="margin:0;">Send WhatsApp Update</h3>
+                <button type="button" class="btn btn-outline btn-sm"
+                    onclick="closeShopModal('shopWaModal')">&times;</button>
+            </div>
+            <div class="shop-grid-2">
+                <div class="shop-field"><label>Customer Phone</label><input id="swPhone" readonly></div>
+                <div class="shop-field"><label>Template</label><select id="swTemplate">
+                        <option value="status">Order Status</option>
+                        <option value="payment_pending">Payment Pending</option>
+                        <option value="shipped">Order Shipped</option>
+                        <option value="delivered">Order Delivered</option>
+                    </select></div>
+            </div>
+            <div class="shop-field"><label>Message</label><textarea id="swText" rows="6"></textarea></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" id="swCopyBtn" class="btn btn-outline btn-sm">Copy</button>
+                <a id="swOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"
+                    style="background:#16A34A;"><i class="fab fa-whatsapp"></i> Open WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../shop/shop-config.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Mobile sidebar toggle
@@ -646,8 +1405,8 @@
                             </thead>
                             <tbody>
                                 ${top5.map(p => {
-                                    const title = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
-                                    return `
+                        const title = p.selected_project === 'Custom' ? (p.custom_project_name || 'Custom Project') : p.selected_project;
+                        return `
                                         <tr>
                                             <td><strong>${escapeHtml(p.full_name)}</strong></td>
                                             <td>${escapeHtml(title)}</td>
@@ -655,7 +1414,7 @@
                                             <td><span class="badge ${statusBadgeClass(p.status)}">${escapeHtml(p.status)}</span></td>
                                             <td>₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}</td>
                                         </tr>`;
-                                }).join('')}
+                    }).join('')}
                             </tbody>
                         </table>`;
                 }
@@ -687,7 +1446,257 @@
 
             document.getElementById('refreshAllBtn').addEventListener('click', loadDashboardData);
             loadDashboardData();
+
+            // --- Embedded E-Commerce Shop Admin ---
+            const { esc: sEsc, inr: sInr, callAdminApi } = window.ElegetsShop;
+            const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
+            let shopBundle = { orders: [], products: [], offers: [], tickets: [], settings: {} };
+            let activeMailOrder = null, activeMailHtml = '', activeWaOrder = null;
+
+            const dashChildren = Array.from(document.querySelector('.dashboard-body').children).filter(el => el.id !== 'shopWorkspace');
+            const shopWorkspace = document.getElementById('shopWorkspace');
+            const navDashLink = document.getElementById('navDashLink');
+            const navShopLink = document.getElementById('navShopLink');
+
+            function showView(view) {
+                const isShop = view === 'shop';
+                dashChildren.forEach(el => el.style.display = isShop ? 'none' : '');
+                shopWorkspace.style.display = isShop ? 'block' : 'none';
+                navDashLink.classList.toggle('active', !isShop);
+                navShopLink.classList.toggle('active', isShop);
+                if (isShop) loadShopAdminData();
+                toggleSidebar(false);
+            }
+            navDashLink.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', 'index.html'); showView('dash'); });
+            navShopLink.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#shop'); showView('shop'); });
+            document.getElementById('cardShopLink').addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#shop'); showView('shop'); });
+            document.getElementById('backToDashBtn').addEventListener('click', () => { history.replaceState(null, '', 'index.html'); showView('dash'); });
+            document.getElementById('refreshShopBtn').addEventListener('click', loadShopAdminData);
+            if (window.location.hash === '#shop') showView('shop');
+
+            window.closeShopModal = (id) => document.getElementById(id).classList.remove('open');
+            const openShopModal = (id) => document.getElementById(id).classList.add('open');
+
+            document.querySelectorAll('.shop-tab-btn').forEach(b => b.addEventListener('click', () => {
+                document.querySelectorAll('.shop-tab-btn').forEach(x => x.classList.toggle('active', x === b));
+                document.querySelectorAll('.shop-pane').forEach(p => p.style.display = p.id === b.dataset.stab ? 'block' : 'none');
+            }));
+
+            function shopBadgeCls(st) {
+                const s = String(st || '').toUpperCase();
+                if (['CANCELLED', 'FAILED', 'REJECTED', 'REFUNDED', 'CLOSED'].includes(s)) return 'b-red';
+                if (['PENDING', 'PENDING_VERIFICATION', 'PLACED', 'OPEN', 'IN_PROGRESS'].includes(s)) return 'b-amber';
+                if (['PAID', 'DELIVERED', 'RESOLVED'].includes(s)) return 'b-green';
+                return 'b-blue';
+            }
+
+            function shopNotice(msg, ok = true) {
+                document.getElementById('shopGlobalAlert').innerHTML = `<div class="shop-alert ${ok ? 'shop-alert-ok' : 'shop-alert-err'}">${sEsc(msg)}</div>`;
+            }
+
+            async function loadShopAdminData() {
+                try {
+                    shopBundle = await callAdminApi({ action: 'dashboard_bundle' });
+                    const rev = shopBundle.orders.filter(o => o.order_status !== 'CANCELLED').reduce((s, o) => s + Number(o.total_amount || 0), 0);
+                    document.getElementById('shopKpiRev').textContent = sInr(rev);
+                    document.getElementById('shopKpiOrders').textContent = shopBundle.orders.length;
+                    document.getElementById('shopKpiProducts').textContent = shopBundle.products.filter(p => p.is_active).length;
+                    document.getElementById('shopKpiTickets').textContent = shopBundle.tickets.filter(t => ['OPEN', 'IN_PROGRESS'].includes(t.status)).length;
+                    renderShopOrders(); renderShopProducts(); renderShopOffers(); renderShopTickets();
+                    if (shopBundle.settings) {
+                        document.getElementById('setCod').checked = Boolean(shopBundle.settings.cod_enabled);
+                        document.getElementById('setRzp').checked = Boolean(shopBundle.settings.razorpay_enabled);
+                        document.getElementById('setRzpTestMode').checked = Boolean(shopBundle.settings.razorpay_test_mode);
+                        document.getElementById('setUpi').checked = Boolean(shopBundle.settings.upi_qr_enabled);
+                        document.getElementById('setUpiId').value = shopBundle.settings.upi_id || '';
+                        document.getElementById('setUpiName').value = shopBundle.settings.upi_name || '';
+                        document.getElementById('setFreeShip').value = shopBundle.settings.free_shipping_above ?? 999;
+                        document.getElementById('setShipFee').value = shopBundle.settings.shipping_fee ?? 60;
+                        document.getElementById('setNotice').value = shopBundle.settings.store_notice || '';
+                    }
+                } catch (err) {
+                    shopNotice(err.message, false);
+                }
+            }
+
+            function renderShopOrders() {
+                const q = document.getElementById('shopOrderSearch').value.trim().toLowerCase();
+                const list = shopBundle.orders.filter(o => !q || `${o.order_number} ${o.customer_name} ${o.customer_email}`.toLowerCase().includes(q));
+                document.getElementById('shopOrdersWrap').innerHTML = `<table><thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Tracking</th><th>Actions</th></tr></thead><tbody>${list.map(o => `<tr>
+                    <td><strong>${sEsc(o.order_number)}</strong><br><small>${sEsc(new Date(o.created_at).toLocaleDateString('en-IN'))}</small></td>
+                    <td>${sEsc(o.customer_name)}<br><small>${sEsc(o.customer_phone)} • ${sEsc(o.customer_email)}</small></td>
+                    <td><strong>${sInr(o.total_amount)}</strong></td>
+                    <td>${sEsc(o.payment_method)}<br><span class="badge ${shopBadgeCls(o.payment_status)}">${sEsc(o.payment_status)}</span>${o.payment_reference ? `<br><small>${sEsc(o.payment_reference)}</small>` : ''}</td>
+                    <td><span class="badge ${shopBadgeCls(o.order_status)}">${sEsc(o.order_status)}</span></td>
+                    <td>${o.tracking_number ? `${sEsc(o.tracking_carrier || '')}<br><code>${sEsc(o.tracking_number)}</code>` : '-'}</td>
+                    <td><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" onclick="openShopOrderEdit(${o.id})">Manage</button><button type="button" class="btn btn-outline btn-sm" onclick="openShopMailModal(${o.id})"><i class="fas fa-envelope"></i></button><button type="button" class="btn btn-outline btn-sm" style="color:#16A34A;border-color:#BBF7D0;" onclick="openShopWaModal(${o.id})"><i class="fab fa-whatsapp"></i></button></div></td>
+                </tr>`).join('')}</tbody></table>`;
+            }
+            document.getElementById('shopOrderSearch').addEventListener('input', renderShopOrders);
+
+            window.openShopOrderEdit = (id) => {
+                const o = shopBundle.orders.find(x => x.id === id); if (!o) return;
+                document.getElementById('somId').value = o.id;
+                document.getElementById('somTitle').textContent = `Manage ${o.order_number}`;
+                document.getElementById('somStatus').value = o.order_status;
+                document.getElementById('somPayStatus').value = o.payment_status;
+                document.getElementById('somCarrier').value = o.tracking_carrier || '';
+                document.getElementById('somTrackNo').value = o.tracking_number || '';
+                document.getElementById('somNotes').value = o.admin_notes || '';
+                openShopModal('shopOrderModal');
+            };
+            document.getElementById('shopOrderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await callAdminApi({ action: 'update_order', order: { id: Number(document.getElementById('somId').value), order_status: document.getElementById('somStatus').value, payment_status: document.getElementById('somPayStatus').value, tracking_carrier: document.getElementById('somCarrier').value.trim(), tracking_number: document.getElementById('somTrackNo').value.trim(), admin_notes: document.getElementById('somNotes').value.trim() } });
+                closeShopModal('shopOrderModal'); shopNotice('Order updated.'); await loadShopAdminData();
+            });
+
+            function renderShopProducts() {
+                document.getElementById('shopProductsWrap').innerHTML = `<table><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th>Actions</th></tr></thead><tbody>${shopBundle.products.map(p => `<tr>
+                    <td><code>${sEsc(p.sku)}</code></td><td><strong>${sEsc(p.name)}</strong></td><td>${sEsc(p.category)}</td><td>${sInr(p.price)}</td><td>${p.stock}</td><td>${p.is_active ? 'Yes' : 'Hidden'}</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" onclick="openShopProdModal(${p.id})">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="delShopProd(${p.id})">Del</button></td>
+                </tr>`).join('')}</tbody></table>`;
+            }
+            window.openShopProdModal = (id = null) => {
+                const p = id ? shopBundle.products.find(x => x.id === id) : null;
+                document.getElementById('spmId').value = p ? p.id : '';
+                document.getElementById('spmHead').textContent = p ? 'Edit Product' : 'Add Product';
+                document.getElementById('spmSku').value = p ? p.sku : '';
+                document.getElementById('spmName').value = p ? p.name : '';
+                document.getElementById('spmCat').value = p ? p.category : 'Microcontrollers';
+                document.getElementById('spmPrice').value = p ? p.price : '';
+                document.getElementById('spmMrp').value = p?.mrp ?? '';
+                document.getElementById('spmStock').value = p ? p.stock : 10;
+                document.getElementById('spmActive').value = p ? String(p.is_active) : 'true';
+                document.getElementById('spmImg').value = p?.image_url || '';
+                document.getElementById('spmDesc').value = p?.short_desc || '';
+                document.getElementById('spmSpecs').value = Array.isArray(p?.specs) ? p.specs.join(', ') : '';
+                openShopModal('shopProdModal');
+            };
+            document.getElementById('shopProdForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await callAdminApi({ action: 'save_product', product: { id: document.getElementById('spmId').value || undefined, sku: document.getElementById('spmSku').value.trim(), name: document.getElementById('spmName').value.trim(), category: document.getElementById('spmCat').value, price: Number(document.getElementById('spmPrice').value), mrp: document.getElementById('spmMrp').value ? Number(document.getElementById('spmMrp').value) : null, stock: Number(document.getElementById('spmStock').value), is_active: document.getElementById('spmActive').value === 'true', image_url: document.getElementById('spmImg').value.trim(), short_desc: document.getElementById('spmDesc').value.trim(), specs: document.getElementById('spmSpecs').value.split(',').map(s => s.trim()).filter(Boolean) } });
+                closeShopModal('shopProdModal'); shopNotice('Product saved.'); await loadShopAdminData();
+            });
+            window.delShopProd = async (id) => { if (!confirm('Delete this product?')) return; await callAdminApi({ action: 'delete_product', id }); shopNotice('Product deleted.'); await loadShopAdminData(); };
+
+            function renderShopOffers() {
+                document.getElementById('shopOffersWrap').innerHTML = `<table><thead><tr><th>Code</th><th>Title</th><th>Discount</th><th>Min Order</th><th>Active</th><th>Actions</th></tr></thead><tbody>${shopBundle.offers.map(o => `<tr>
+                    <td><code>${sEsc(o.code)}</code></td><td>${sEsc(o.title)}</td><td>${o.discount_type === 'PERCENT' ? `${o.discount_value}%` : sInr(o.discount_value)}</td><td>${sInr(o.min_order_amount)}</td><td>${o.is_active ? 'Active' : 'Disabled'}</td>
+                    <td><button type="button" class="btn btn-outline btn-sm" onclick="openShopOfferModal(${o.id})">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="delShopOffer(${o.id})">Del</button></td>
+                </tr>`).join('')}</tbody></table>`;
+            }
+            window.openShopOfferModal = (id = null) => {
+                const o = id ? shopBundle.offers.find(x => x.id === id) : null;
+                document.getElementById('sofId').value = o ? o.id : '';
+                document.getElementById('sofCode').value = o ? o.code : '';
+                document.getElementById('sofTitle').value = o ? o.title : '';
+                document.getElementById('sofType').value = o ? o.discount_type : 'PERCENT';
+                document.getElementById('sofVal').value = o ? o.discount_value : '';
+                document.getElementById('sofMin').value = o ? o.min_order_amount : 0;
+                document.getElementById('sofMax').value = o?.max_discount ?? '';
+                document.getElementById('sofActive').value = o ? String(o.is_active) : 'true';
+                openShopModal('shopOfferModal');
+            };
+            document.getElementById('shopOfferForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await callAdminApi({ action: 'save_offer', offer: { id: document.getElementById('sofId').value || undefined, code: document.getElementById('sofCode').value.trim().toUpperCase(), title: document.getElementById('sofTitle').value.trim(), discount_type: document.getElementById('sofType').value, discount_value: Number(document.getElementById('sofVal').value), min_order_amount: Number(document.getElementById('sofMin').value || 0), max_discount: document.getElementById('sofMax').value ? Number(document.getElementById('sofMax').value) : null, is_active: document.getElementById('sofActive').value === 'true' } });
+                closeShopModal('shopOfferModal'); shopNotice('Offer saved.'); await loadShopAdminData();
+            });
+            window.delShopOffer = async (id) => { if (!confirm('Delete this offer?')) return; await callAdminApi({ action: 'delete_offer', id }); shopNotice('Offer deleted.'); await loadShopAdminData(); };
+
+            function renderShopTickets() {
+                document.getElementById('shopTicketsWrap').innerHTML = `<table><thead><tr><th>Ticket #</th><th>Customer</th><th>Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead><tbody>${shopBundle.tickets.map(t => `<tr>
+                    <td><strong>${sEsc(t.ticket_number)}</strong>${t.order_number ? `<br><small>${sEsc(t.order_number)}</small>` : ''}</td>
+                    <td>${sEsc(t.customer_name)}<br><small>${sEsc(t.customer_email)}</small></td>
+                    <td><span class="badge b-blue">${sEsc(t.category)}</span><br><strong>${sEsc(t.subject)}</strong></td>
+                    <td style="max-width:260px;">${sEsc(t.message)}${t.admin_reply ? `<div style="margin-top:4px;color:#059669;font-size:12px;">Reply: ${sEsc(t.admin_reply)}</div>` : ''}</td>
+                    <td><span class="badge ${shopBadgeCls(t.status)}">${sEsc(t.status)}</span></td>
+                    <td><button type="button" class="btn btn-outline btn-sm" onclick="openShopTicketModal(${t.id})">Reply</button></td>
+                </tr>`).join('')}</tbody></table>`;
+            }
+            window.openShopTicketModal = (id) => {
+                const t = shopBundle.tickets.find(x => x.id === id); if (!t) return;
+                document.getElementById('stmId').value = t.id;
+                document.getElementById('stmTitle').textContent = `Ticket ${t.ticket_number}`;
+                document.getElementById('stmStatus').value = t.status;
+                document.getElementById('stmReply').value = t.admin_reply || '';
+                openShopModal('shopTicketModal');
+            };
+            document.getElementById('shopTicketForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await callAdminApi({ action: 'update_ticket', ticket: { id: Number(document.getElementById('stmId').value), status: document.getElementById('stmStatus').value, admin_reply: document.getElementById('stmReply').value.trim() } });
+                closeShopModal('shopTicketModal'); shopNotice('Ticket updated.'); await loadShopAdminData();
+            });
+
+            document.getElementById('shopSettingsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await callAdminApi({ action: 'save_settings', settings: { cod_enabled: document.getElementById('setCod').checked, razorpay_enabled: document.getElementById('setRzp').checked, razorpay_test_mode: document.getElementById('setRzpTestMode').checked, upi_qr_enabled: document.getElementById('setUpi').checked, upi_id: document.getElementById('setUpiId').value.trim(), upi_name: document.getElementById('setUpiName').value.trim(), free_shipping_above: Number(document.getElementById('setFreeShip').value), shipping_fee: Number(document.getElementById('setShipFee').value), store_notice: document.getElementById('setNotice').value.trim() } });
+                shopNotice('Store & payment settings saved.'); await loadShopAdminData();
+            });
+
+            function buildShopEmail(o, tpl) {
+                const items = Array.isArray(o.items) ? o.items : [];
+                const rows = items.map(i => `<tr><td style="padding:6px;border-bottom:1px solid #e2e8f0;">${sEsc(i.name)} × ${i.qty}</td><td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:right;">${sInr(i.line_total)}</td></tr>`).join('');
+                let head = `Order Update: ${o.order_status}`, body = `Latest update for Order <strong>#${sEsc(o.order_number)}</strong>.`;
+                if (tpl === 'payment_pending') { head = 'Payment Pending Reminder'; body = `Order <strong>#${sEsc(o.order_number)}</strong> (${sInr(o.total_amount)}) has payment pending. Complete payment in your account.`; }
+                else if (tpl === 'shipped') { head = 'Order Shipped!'; body = `Order <strong>#${sEsc(o.order_number)}</strong> shipped via ${sEsc(o.tracking_carrier || 'Courier')} (Tracking: <strong>${sEsc(o.tracking_number || 'Updated in Account')}</strong>).`; }
+                else if (tpl === 'delivered') { head = 'Order Delivered'; body = `Order <strong>#${sEsc(o.order_number)}</strong> has been delivered. Thank you!`; }
+                else if (tpl === 'cancelled') { head = 'Order Cancelled'; body = `Order <strong>#${sEsc(o.order_number)}</strong> has been cancelled.`; }
+                const subj = `[Elegets Store] #${o.order_number} — ${head}`;
+                const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;"><div style="background:#0D253F;color:#fff;padding:16px 20px;"><h2 style="margin:0;font-size:17px;">Elegets Electronics Store</h2><p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">${sEsc(head)}</p></div><div style="padding:18px 20px;font-size:14px;"><p>Dear ${sEsc(o.customer_name)},</p><p>${body}</p><table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;">${rows}<tr><td style="padding:8px;font-weight:700;">Total (${sEsc(o.payment_method)} — ${sEsc(o.payment_status)})</td><td style="padding:8px;font-weight:700;text-align:right;">${sInr(o.total_amount)}</td></tr></table><p><a href="https://elegets.in/shop/account.html" style="display:inline-block;background:#0D253F;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;">View Order &amp; Track Live</a></p></div></div>`;
+                return { subj, html };
+            }
+            window.openShopMailModal = (id) => {
+                const o = shopBundle.orders.find(x => x.id === id); if (!o) return;
+                activeMailOrder = o; document.getElementById('smTo').value = o.customer_email; document.getElementById('smStatus').innerHTML = '';
+                document.getElementById('smTemplate').value = (o.payment_status === 'PENDING' && o.payment_method !== 'COD') ? 'payment_pending' : (o.order_status === 'SHIPPED' ? 'shipped' : 'status');
+                const { subj, html } = buildShopEmail(o, document.getElementById('smTemplate').value);
+                activeMailHtml = html; document.getElementById('smSubject').value = subj; document.getElementById('smPreview').innerHTML = html;
+                document.getElementById('smMailtoBtn').href = `mailto:${encodeURIComponent(o.customer_email)}?subject=${encodeURIComponent(subj)}`;
+                openShopModal('shopMailModal');
+            };
+            document.getElementById('smTemplate').addEventListener('change', () => {
+                if (!activeMailOrder) return;
+                const { subj, html } = buildShopEmail(activeMailOrder, document.getElementById('smTemplate').value);
+                activeMailHtml = html; document.getElementById('smSubject').value = subj; document.getElementById('smPreview').innerHTML = html;
+            });
+            document.getElementById('smCopyBtn').addEventListener('click', async () => { await navigator.clipboard?.writeText(activeMailHtml); document.getElementById('smStatus').innerHTML = '<span style="color:#059669;">Copied!</span>'; });
+            document.getElementById('smSendBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('smSendBtn'), st = document.getElementById('smStatus');
+                btn.disabled = true; btn.textContent = 'Sending...';
+                try {
+                    const res = await fetch(MAIL_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ to: document.getElementById('smTo').value.trim(), subject: document.getElementById('smSubject').value.trim(), htmlBody: activeMailHtml }) });
+                    if (!res.ok) throw new Error(`Status ${res.status}`);
+                    st.innerHTML = '<span style="color:#059669;">Email sent!</span>';
+                } catch (err) { st.innerHTML = `<span style="color:#DC2626;">${sEsc(err.message)}</span>`; }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Mail'; }
+            });
+
+            function refreshShopWa() {
+                if (!activeWaOrder) return;
+                const o = activeWaOrder, tpl = document.getElementById('swTemplate').value;
+                let msg = `Hello ${o.customer_name},\n\nOrder *#${o.order_number}* Update:\nStatus: *${o.order_status}*\nPayment: *${o.payment_status}* (${sInr(o.total_amount)})\n\nTrack: https://elegets.in/shop/account.html`;
+                if (tpl === 'payment_pending') msg = `Hello ${o.customer_name},\n\nOrder *#${o.order_number}* (${sInr(o.total_amount)}) has *Payment Pending*. Complete payment here:\nhttps://elegets.in/shop/account.html`;
+                else if (tpl === 'shipped') msg = `Hello ${o.customer_name},\n\nOrder *#${o.order_number}* is *SHIPPED*!\nCourier: ${o.tracking_carrier || 'Updated'}\nTracking: ${o.tracking_number || 'Check account'}\nhttps://elegets.in/shop/account.html`;
+                else if (tpl === 'delivered') msg = `Hello ${o.customer_name},\n\nOrder *#${o.order_number}* has been *DELIVERED*. Thank you for choosing Elegets Electronics!`;
+                document.getElementById('swText').value = msg;
+                document.getElementById('swOpenBtn').href = `https://wa.me/91${String(o.customer_phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(msg)}`;
+            }
+            window.openShopWaModal = (id) => {
+                const o = shopBundle.orders.find(x => x.id === id); if (!o) return;
+                activeWaOrder = o; document.getElementById('swPhone').value = o.customer_phone;
+                document.getElementById('swTemplate').value = (o.payment_status === 'PENDING' && o.payment_method !== 'COD') ? 'payment_pending' : (o.order_status === 'SHIPPED' ? 'shipped' : 'status');
+                refreshShopWa(); openShopModal('shopWaModal');
+            };
+            document.getElementById('swTemplate').addEventListener('change', refreshShopWa);
+            document.getElementById('swText').addEventListener('input', () => {
+                if (!activeWaOrder) return;
+                document.getElementById('swOpenBtn').href = `https://wa.me/91${String(activeWaOrder.customer_phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(document.getElementById('swText').value)}`;
+            });
+            document.getElementById('swCopyBtn').addEventListener('click', async () => { await navigator.clipboard?.writeText(document.getElementById('swText').value); alert('Copied!'); });
         });
     </script>
 </body>
+
 </html>

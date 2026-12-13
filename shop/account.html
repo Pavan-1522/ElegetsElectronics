@@ -327,6 +327,8 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="ordersTab"><i class="fas fa-box"></i> My Orders &amp;
           Tracking</button>
+        <button type="button" class="tab-btn" data-tab="projectsTab"><i class="fas fa-microchip"></i> My Project
+          Requests</button>
         <button type="button" class="tab-btn" data-tab="addressesTab"><i class="fas fa-map-marker-alt"></i> Saved
           Addresses &amp; Profile</button>
         <button type="button" class="tab-btn" data-tab="ticketsTab"><i class="fas fa-headset"></i> Complaints &amp;
@@ -335,6 +337,10 @@
 
       <div id="ordersTab" class="tab-pane">
         <div id="ordersList">Loading your orders...</div>
+      </div>
+
+      <div id="projectsTab" class="tab-pane" style="display:none;">
+        <div id="projectsList">Loading your project requests...</div>
       </div>
 
       <div id="addressesTab" class="tab-pane" style="display:none;">
@@ -482,10 +488,11 @@
     };
 
     window.loadAllData = async () => {
-      const [ordRes, profRes, tktRes] = await Promise.all([
+      const [ordRes, profRes, tktRes, projRes] = await Promise.all([
         callUserApi({ action: 'list_my_orders' }),
         callUserApi({ action: 'get_profile' }),
-        callUserApi({ action: 'list_my_tickets' })
+        callUserApi({ action: 'list_my_tickets' }),
+        callUserApi({ action: 'list_my_projects' }).catch(() => ({ projects: [] }))
       ]);
 
       if (profRes.profile) {
@@ -496,6 +503,44 @@
       renderAddresses();
 
       const orders = ordRes.orders || [];
+      const projects = projRes.projects || [];
+      const PROJ_STEPS = ['Created', 'Accepted', 'Started / Processing', 'Testing', 'Completed'];
+      const pWrap = document.getElementById('projectsList');
+      if (projects.length === 0) {
+        pWrap.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">No custom project requests found for your email. <a href="index.html">Request a Project in Store</a></div>';
+      } else {
+        pWrap.innerHTML = projects.map(pr => {
+          const title = pr.selected_project === 'Custom' ? (pr.custom_project_name || 'Custom Project') : pr.selected_project;
+          const stCls = pr.status === 'Cancelled' ? 'b-red' : (pr.status === 'Completed' ? 'b-green' : (pr.status === 'Created' ? 'b-amber' : 'b-blue'));
+          const pIdx = Math.max(0, PROJ_STEPS.indexOf(pr.status));
+          const stepperHtml = pr.status === 'Cancelled'
+            ? '<div class="alert alert-err" style="margin:10px 0 0;">Project Cancelled</div>'
+            : `<div class="stepper">${PROJ_STEPS.map((st, i) => `<div class="step ${i < pIdx ? 'done' : (i === pIdx ? 'curr' : '')}"><div class="step-dot">${i < pIdx ? '✓' : i + 1}</div><div class="step-lbl">${esc(st)}</div></div>`).join('')}</div>`;
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+                <div>
+                  <h3 style="font-size:16px;">Project #${esc(pr.id)} — ${esc(title)}</h3>
+                  <div style="font-size:12.5px;color:var(--muted);">Submitted ${esc(new Date(pr.created_at).toLocaleString('en-IN'))} • Platform: ${esc(pr.platform_type || 'None')}</div>
+                </div>
+                <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                  <span class="badge ${stCls}">${esc(pr.status)}</span>
+                  <div style="font-size:12.5px;color:var(--navy);">Amount: <strong>${esc(pr.amount || 'Pending Quote')}</strong> • Paid: <strong>₹${Number(pr.amount_paid || 0).toLocaleString('en-IN')}</strong> • Bal: <strong>₹${Number(pr.balance || 0).toLocaleString('en-IN')}</strong></div>
+                </div>
+              </div>
+              ${stepperHtml}
+              <div style="font-size:13px;margin-top:10px;background:#F8FAFC;padding:10px 12px;border-radius:8px;">
+                ${pr.extra_features ? `<div><strong>Extra Features:</strong> ${esc(pr.extra_features)}</div>` : ''}
+                ${pr.admin_notes ? `<div style="margin-top:4px;color:var(--navy);"><strong>Engineer Update:</strong> ${esc(pr.admin_notes)}</div>` : ''}
+                ${pr.shipping_status || pr.shipping_tracking_id ? `<div style="margin-top:4px;color:var(--muted);"><strong>Shipping:</strong> ${esc(pr.shipping_status || 'Pending')} ${pr.shipping_carrier ? '(' + esc(pr.shipping_carrier) + ')' : ''} ${pr.shipping_tracking_id ? '• Tracking: <code>' + esc(pr.shipping_tracking_id) + '</code>' : ''}</div>` : ''}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                  <a href="../tracking.html?type=project&id=${encodeURIComponent(pr.id)}" class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;">Live Tracker</a>
+                  <a href="../project_portal.html?id=${encodeURIComponent(pr.id)}" class="btn btn-primary" style="padding:6px 12px;font-size:12.5px;">${pr.terms_accepted ? 'Project &amp; Payment Portal' : 'Accept Terms &amp; Pay'}</a>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
       const oWrap = document.getElementById('ordersList');
       if (orders.length === 0) {
         oWrap.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">You have not placed any orders yet. <a href="index.html">Browse Store</a></div>';

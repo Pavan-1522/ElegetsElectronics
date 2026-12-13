@@ -333,7 +333,7 @@
     <a href="../index.html"><i class="fas fa-home"></i> Main Site</a>
     <a href="account.html"><i class="fas fa-box"></i> Track Orders</a>
     <a href="account.html#tickets"><i class="fas fa-headset"></i> Support &amp; Tickets</a>
-    <a href="../admin/shop_admin.html"><i class="fas fa-user-shield"></i> Admin</a>
+    <a href="../admin/index.html#shop"><i class="fas fa-user-shield"></i> Admin</a>
   </div>
 </div>
 
@@ -1184,7 +1184,7 @@
       balance: 0
     };
     try {
-      const { data: inserted, error } = await sb.from('projects').insert([payload]).select('id').single();
+      const { data: inserted, error } = await sb.rpc('submit_project_request', { p_payload: payload });
       if (error) throw error;
       const pid = inserted?.id || '';
       document.getElementById('prForm').style.display = 'none';

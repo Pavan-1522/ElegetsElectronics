@@ -418,8 +418,8 @@
                     <h5 class="modal-title text-white"><i class="fas fa-edit me-2"></i>Edit Project Request</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form id="editProjectForm">
-                    <div class="modal-body p-4">
+                <form id="editProjectForm" style="display:flex;flex-direction:column;min-height:0;overflow:hidden;">
+                    <div class="modal-body p-4" style="max-height:74vh;overflow-y:auto;">
                         <input type="hidden" id="edit_id" name="id">
 
                         <!-- Status & Billing (Highlighted) -->
@@ -731,6 +731,10 @@
                             <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlRazorpayEnabled">
                             <label class="form-check-label fw-bold" for="ctrlRazorpayEnabled">Razorpay Gateway</label>
                             <small class="d-block text-muted">Turn ON when Razorpay account is active; OFF puts Razorpay on hold.</small>
+                            <div class="form-check form-switch mt-2 pt-2 border-top">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlRazorpayTestMode">
+                                <label class="form-check-label small fw-semibold" for="ctrlRazorpayTestMode">Use Razorpay Test Mode (unchecked = Live Mode)</label>
+                            </div>
                         </div>
                         <div class="form-check form-switch mb-3 p-3 rounded border">
                             <input class="form-check-input ms-0 me-2" type="checkbox" id="ctrlUpiQrEnabled" checked>
@@ -1636,6 +1640,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 if (data) {
                     document.getElementById('ctrlAcceptPayments').checked = data.accept_payments !== false;
                     document.getElementById('ctrlRazorpayEnabled').checked = Boolean(data.razorpay_enabled);
+                    document.getElementById('ctrlRazorpayTestMode').checked = Boolean(data.razorpay_test_mode);
                     document.getElementById('ctrlUpiQrEnabled').checked = data.upi_qr_enabled !== false;
                     document.getElementById('ctrlUpiId').value = data.upi_id || '6302085024-6@ybl';
                     document.getElementById('ctrlPauseMsg').value = data.pause_message || '';
@@ -1654,6 +1659,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                         id: 1,
                         accept_payments: document.getElementById('ctrlAcceptPayments').checked,
                         razorpay_enabled: document.getElementById('ctrlRazorpayEnabled').checked,
+                        razorpay_test_mode: document.getElementById('ctrlRazorpayTestMode').checked,
                         upi_qr_enabled: document.getElementById('ctrlUpiQrEnabled').checked,
                         upi_id: document.getElementById('ctrlUpiId').value.trim() || '6302085024-6@ybl',
                         pause_message: document.getElementById('ctrlPauseMsg').value.trim() || null

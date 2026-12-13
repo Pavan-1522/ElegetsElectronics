@@ -61,14 +61,28 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const rzpKeyId = Deno.env.get('RAZORPAY_KEY_ID');
-    const rzpKeySecret = Deno.env.get('RAZORPAY_KEY_SECRET');
-
-    if (!supabaseUrl || !serviceRoleKey || !rzpKeyId || !rzpKeySecret) {
-      return jsonResponse({ error: 'Payment server secrets are not configured' }, 500);
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse({ error: 'Supabase server secrets are not configured' }, 500);
     }
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const { data: paySettings } = await supabase
+      .from('payment_settings')
+      .select('razorpay_test_mode')
+      .eq('id', 1)
+      .maybeSingle();
+
+    const isTestMode = Boolean(paySettings?.razorpay_test_mode);
+    const rzpKeyId = Deno.env.get(isTestMode ? 'RAZORPAY_TEST_KEY_ID' : 'RAZORPAY_KEY_ID');
+    const rzpKeySecret = Deno.env.get(isTestMode ? 'RAZORPAY_TEST_KEY_SECRET' : 'RAZORPAY_KEY_SECRET');
+
+    if (!rzpKeyId || !rzpKeySecret) {
+      return jsonResponse({
+        error: isTestMode
+          ? 'Razorpay Test Mode secrets (RAZORPAY_TEST_KEY_ID / RAZORPAY_TEST_KEY_SECRET) are not configured'
+          : 'Razorpay Live Mode secrets are not configured',
+      }, 500);
+    }
     const body = await req.json();
     const action = String(body.action || '');
     const projectId = Number(body.project_id);

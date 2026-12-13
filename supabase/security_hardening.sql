@@ -6,6 +6,10 @@
 -- and email-verified client project portal actions.
 -- =============================================================================
 
+-- 0. Safe column additions for Payment Controls
+ALTER TABLE public.payment_settings
+  ADD COLUMN IF NOT EXISTS razorpay_test_mode boolean NOT NULL DEFAULT false;
+
 -- 1. Table CHECK Constraints (prevent negative balances/amounts & invalid statuses)
 DO $$
 BEGIN
@@ -232,8 +236,7 @@ BEGIN
   UPDATE public.projects
   SET
     terms_accepted = true,
-    terms_accepted_at = now(),
-    terms_accepted_email = lower(trim(p_email))
+    terms_accepted_at = now()
   WHERE id = p_id
     AND lower(trim(email)) = lower(trim(p_email))
   RETURNING * INTO v_updated;
@@ -301,9 +304,62 @@ BEGIN
 END;
 $$;
 
+-- 5g. Public project request submission (returns only { id } without exposing SELECT on projects)
+CREATE OR REPLACE FUNCTION public.submit_project_request(p_payload jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id bigint;
+BEGIN
+  IF p_payload IS NULL OR length(trim(COALESCE(p_payload->>'full_name', ''))) = 0 OR length(trim(COALESCE(p_payload->>'email', ''))) = 0 THEN
+    RAISE EXCEPTION 'Full name and email are required';
+  END IF;
+
+  INSERT INTO public.projects (
+    full_name, email, phone, alternate_phone,
+    college_name, degree, department, year_of_study, roll_number,
+    address_line, city, state, pincode,
+    selected_project, custom_project_name, custom_project_description,
+    platform_type, extra_features,
+    status, amount, amount_paid, balance, terms_accepted
+  ) VALUES (
+    trim(p_payload->>'full_name'),
+    trim(p_payload->>'email'),
+    trim(COALESCE(p_payload->>'phone', '')),
+    NULLIF(trim(COALESCE(p_payload->>'alternate_phone', '')), ''),
+    trim(COALESCE(p_payload->>'college_name', '')),
+    NULLIF(trim(COALESCE(p_payload->>'degree', '')), ''),
+    trim(COALESCE(p_payload->>'department', '')),
+    NULLIF(trim(COALESCE(p_payload->>'year_of_study', '')), ''),
+    NULLIF(trim(COALESCE(p_payload->>'roll_number', '')), ''),
+    trim(COALESCE(p_payload->>'address_line', '')),
+    trim(COALESCE(p_payload->>'city', '')),
+    trim(COALESCE(p_payload->>'state', '')),
+    trim(COALESCE(p_payload->>'pincode', '')),
+    trim(COALESCE(p_payload->>'selected_project', '')),
+    NULLIF(trim(COALESCE(p_payload->>'custom_project_name', '')), ''),
+    NULLIF(trim(COALESCE(p_payload->>'custom_project_description', '')), ''),
+    COALESCE(NULLIF(trim(COALESCE(p_payload->>'platform_type', '')), ''), 'None'),
+    NULLIF(trim(COALESCE(p_payload->>'extra_features', '')), ''),
+    'Created',
+    'Will get shortly after accepting project',
+    0,
+    0,
+    false
+  )
+  RETURNING id INTO v_id;
+
+  RETURN jsonb_build_object('id', v_id);
+END;
+$$;
+
 GRANT EXECUTE ON FUNCTION public.track_project_public(bigint) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.track_internship_public(bigint) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_certificate_public(text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_client_project_portal(bigint, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.accept_client_terms(bigint, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.submit_upi_payment_proof(bigint, text, numeric, text, text, text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_project_request(jsonb) TO anon, authenticated;

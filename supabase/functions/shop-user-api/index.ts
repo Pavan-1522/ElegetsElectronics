@@ -506,6 +506,18 @@ Deno.serve(async (req) => {
       return jsonResponse({ ticket: data });
     }
 
+    // 8. List Logged-In User's Custom Project Requests (matched by verified Firebase email)
+    if (action === 'list_my_projects') {
+      if (!user.email) return jsonResponse({ projects: [] });
+      const { data, error } = await supabase
+        .from('projects')
+        .select('id, created_at, selected_project, custom_project_name, custom_project_description, platform_type, extra_features, status, amount, amount_paid, balance, admin_notes, shipping_status, shipping_carrier, shipping_tracking_id, working_video_url, terms_accepted')
+        .ilike('email', user.email.trim())
+        .order('created_at', { ascending: false });
+      if (error) return jsonResponse({ error: error.message }, 400);
+      return jsonResponse({ projects: data || [] });
+    }
+
     return jsonResponse({ error: `Unsupported action: ${action}` }, 400);
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unexpected error';
