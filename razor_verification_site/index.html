@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elegets Electronics | Electronic Components, Hardware &amp; Computer Equipment</title>
+    <meta name="description" content="Elegets Electronics supplies electronic components, embedded hardware modules, sensor kits, 3D-printed enclosures, and custom hardware equipment across India.">
+    <link rel="icon" href="https://elegets.in/elegets-logo-cut.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0D253F;
+            --primary-light: #1e4268;
+            --secondary: #01B4E4;
+            --accent: #F4A261;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; color: var(--primary); }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .brand img { height: 42px; width: auto; }
+        nav { display: flex; gap: 22px; flex-wrap: wrap; }
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        nav a:hover { color: var(--secondary); }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #163b63 100%);
+            color: #fff;
+            padding: 72px 20px;
+            text-align: center;
+        }
+        .hero-inner { max-width: 860px; margin: 0 auto; }
+        .hero h1 { color: #fff; font-size: clamp(1.9rem, 4vw, 2.9rem); margin-bottom: 16px; }
+        .hero p { color: #dbeafe; font-size: 1.05rem; margin-bottom: 28px; }
+        .btn {
+            display: inline-block;
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+        }
+        .btn-primary { background: var(--secondary); color: #062135; }
+        .btn-primary:hover { background: #26c6f0; }
+        .btn-outline { background: transparent; color: #fff; border: 1.5px solid #93c5fd; margin-left: 10px; }
+
+        section { max-width: 1180px; margin: 0 auto; padding: 64px 20px; }
+        .sec-title { text-align: center; margin-bottom: 40px; }
+        .sec-title h2 { font-size: 1.9rem; margin-bottom: 8px; }
+        .sec-title p { color: var(--muted); max-width: 680px; margin: 0 auto; }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(13, 37, 63, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: #e0f7fa;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+        .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+        .card p { color: var(--muted); font-size: 0.93rem; margin-bottom: 16px; }
+        .price { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .about-box {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 36px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            align-items: center;
+        }
+        .checklist { list-style: none; }
+        .checklist li { margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+        .checklist i { color: #16a34a; margin-top: 4px; }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .contact-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+        .contact-item h4 { margin-bottom: 6px; font-size: 1rem; }
+        .contact-item p { color: var(--muted); font-size: 0.92rem; }
+
+        footer {
+            background: var(--primary);
+            color: #cbd5e1;
+            padding: 48px 20px 28px;
+            margin-top: 40px;
+        }
+        .footer-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .footer-inner h4 { color: #fff; margin-bottom: 12px; font-size: 1rem; }
+        .footer-inner a { color: #cbd5e1; text-decoration: none; display: block; margin-bottom: 8px; font-size: 0.9rem; }
+        .footer-inner a:hover { color: var(--secondary); }
+        .copyright { max-width: 1180px; margin: 20px auto 0; font-size: 0.85rem; color: #94a3b8; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-wrap">
+        <a href="index.html" class="brand">
+            <img src="https://elegets.in/elegets-logo-cut.png" alt="Elegets Electronics">
+            <span>Elegets Electronics</span>
+        </a>
+        <nav>
+            <a href="#products">Products &amp; Hardware</a>
+            <a href="#services">Equipment &amp; Prototyping</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </div>
+</header>
+
+<div class="hero">
+    <div class="hero-inner">
+        <h1>Electronic Components, Computer Hardware &amp; Custom Embedded Equipment</h1>
+        <p>Elegets Electronics supplies microcontrollers, IoT sensor modules, power electronics, 3D-printed hardware enclosures, and custom-built electronic equipment across India.</p>
+        <a href="#products" class="btn btn-primary">Browse Hardware Catalog</a>
+        <a href="#contact" class="btn btn-outline">Request Bulk Quote</a>
+    </div>
+</div>
+
+<section id="products">
+    <div class="sec-title">
+        <h2>Electronic &amp; Computer Equipment Catalog</h2>
+        <p>Genuine components, development boards, and hardware assemblies tested and shipped pan-India from Visakhapatnam.</p>
+    </div>
+    <div class="grid-3">
+        <div class="card">
+            <div>
+                <span class="badge">Microcontrollers &amp; Boards</span>
+                <div class="icon"><i class="fas fa-microchip"></i></div>
+                <h3>ESP32 Wi-Fi + BLE Development Board</h3>
+                <p>Dual-core 32-bit microcontroller module with USB-C interface for embedded automation and IoT hardware.</p>
+            </div>
+            <div>
+                <div class="price">₹349.00</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Order / Enquire</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="badge">Computer &amp; Interface Hardware</span>
+                <div class="icon"><i class="fas fa-memory"></i></div>
+                <h3>Arduino Uno R3 ATmega328P Kit</h3>
+                <p>Standard ATmega328P controller board with USB cable and header pins for hardware control and interfacing.</p>
+            </div>
+            <div>
+                <div class="price">₹499.00</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Order / Enquire</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="badge">Sensors &amp; Modules</span>
+                <div class="icon"><i class="fas fa-satellite-dish"></i></div>
+                <h3>Industrial IoT Sensor &amp; Relay Bundle</h3>
+                <p>Includes DHT22, ultrasonic distance sensor, 4-channel 5V relay module, OLED display, and jumper cables.</p>
+            </div>
+            <div>
+                <div class="price">₹1,250.00</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Order / Enquire</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="badge">3D Printed Enclosures</span>
+                <div class="icon"><i class="fas fa-cubes"></i></div>
+                <h3>Custom 3D-Printed Hardware Enclosures</h3>
+                <p>Precision PLA/ABS/PETG enclosures, mounting brackets, and mechanical parts printed in multiple colors.</p>
+            </div>
+            <div>
+                <div class="price">Starting at ₹450.00</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Order / Enquire</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="badge">Custom Hardware</span>
+                <div class="icon"><i class="fas fa-cogs"></i></div>
+                <h3>Custom Embedded &amp; Automation Hardware</h3>
+                <p>End-to-end hardware design, PCB assembly, and enclosure integration for IoT, robotics, and industrial systems.</p>
+            </div>
+            <div>
+                <div class="price">₹3,500.00 – ₹25,000.00</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Request Quote</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <span class="badge">Bulk B2B Supply</span>
+                <div class="icon"><i class="fas fa-boxes"></i></div>
+                <h3>Institutional &amp; Lab Component Kits</h3>
+                <p>Bulk component kits, power supplies, multimeters, soldering stations, and testing equipment for labs and businesses.</p>
+            </div>
+            <div>
+                <div class="price">Custom Bulk Pricing</div>
+                <a href="#contact" class="btn btn-primary" style="width:100%;text-align:center;">Request Bulk Quote</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="services" style="padding-top:16px;">
+    <div class="about-box" id="about">
+        <div>
+            <h2>About Elegets Electronics</h2>
+            <p style="color:var(--muted); margin:14px 0 18px;">
+                Elegets Electronics is an Indian electronics hardware and computer equipment supplier headquartered in Visakhapatnam, Andhra Pradesh. We supply quality electronic components, embedded hardware units, 3D-printed parts, and custom hardware assemblies to businesses, labs, and engineers nationwide.
+            </p>
+            <ul class="checklist">
+                <li><i class="fas fa-check-circle"></i><span>Pan-India shipping for components, 3D prints, and hardware units</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Pre-dispatch hardware testing and quality verification</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Dedicated B2B &amp; bulk component procurement support</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Transparent billing and milestone-based custom hardware orders</span></li>
+            </ul>
+        </div>
+        <div style="background:#f1f5f9; border-radius:12px; padding:26px;">
+            <h3 style="margin-bottom:12px;"><i class="fas fa-shield-alt" style="color:var(--secondary);margin-right:8px;"></i>Business Information</h3>
+            <p style="font-size:0.93rem; margin-bottom:8px;"><strong>Legal / Trade Name:</strong> Elegets Electronics</p>
+            <p style="font-size:0.93rem; margin-bottom:8px;"><strong>Proprietor:</strong> Pavan Kumar Madeti</p>
+            <p style="font-size:0.93rem; margin-bottom:8px;"><strong>Category:</strong> Computer &amp; Electronic Equipment</p>
+            <p style="font-size:0.93rem; margin-bottom:0;"><strong>Location:</strong> Visakhapatnam, Andhra Pradesh, India</p>
+        </div>
+    </div>
+</section>
+
+<section id="contact" style="padding-top:16px;">
+    <div class="sec-title">
+        <h2>Contact Elegets Electronics</h2>
+        <p>Reach out for component orders, bulk quotations, hardware support, or order tracking.</p>
+    </div>
+    <div class="contact-grid">
+        <div class="contact-item">
+            <h4><i class="fas fa-map-marker-alt" style="color:var(--secondary);margin-right:8px;"></i>Registered Address</h4>
+            <p>Visakha Valley Heights 1, 1, Veterinary Colony, Visakhavalley heights, Visakhapatnam, Andhra Pradesh 530040, India</p>
+        </div>
+        <div class="contact-item">
+            <h4><i class="fas fa-envelope" style="color:var(--secondary);margin-right:8px;"></i>Email Support</h4>
+            <p><a href="mailto:contact.elegets@gmail.com" style="color:var(--primary);text-decoration:none;font-weight:500;">contact.elegets@gmail.com</a></p>
+        </div>
+        <div class="contact-item">
+            <h4><i class="fas fa-phone-alt" style="color:var(--secondary);margin-right:8px;"></i>Phone &amp; WhatsApp</h4>
+            <p><a href="tel:+916302085024" style="color:var(--primary);text-decoration:none;font-weight:500;">+91 6302085024</a><br>Mon – Sat, 9:30 AM – 6:30 PM IST</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <h4>Elegets Electronics</h4>
+            <p style="font-size:0.88rem;">Electronic Components, Computer Equipment, Custom Hardware &amp; 3D Printing Solutions across India.</p>
+        </div>
+        <div>
+            <h4>Quick Links</h4>
+            <a href="index.html">Home</a>
+            <a href="#products">Hardware Catalog</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+        </div>
+        <div>
+            <h4>Policies</h4>
+            <a href="terms.html">Terms &amp; Conditions</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="refund.html">Refund &amp; Cancellation Policy</a>
+            <a href="shipping.html">Shipping &amp; Delivery Policy</a>
+        </div>
+    </div>
+    <div class="copyright">
+        &copy; 2026 Elegets Electronics. All rights reserved. | Visakhapatnam, Andhra Pradesh, India
+    </div>
+</footer>
+
+</body>
+</html>
