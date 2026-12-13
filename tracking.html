@@ -333,11 +333,9 @@
                 out.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
 
                 try {
-                    const { data, error } = await supabase
-                        .from('projects')
-                        .select('id, created_at, selected_project, custom_project_name, custom_project_description, platform_type, extra_features, status, admin_notes, college_name, city, state')
-                        .eq('id', Number(cleanId))
-                        .maybeSingle();
+                    const { data, error } = await supabase.rpc('track_project_public', {
+                        p_id: Number(cleanId)
+                    });
 
                     if (error) throw error;
                     if (!data) {
@@ -394,11 +392,9 @@
                 out.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
 
                 try {
-                    const { data, error } = await supabase
-                        .from('internship_applications')
-                        .select('id, created_at, internship_title, internship_type, interest, college, start_date, end_date, status')
-                        .eq('id', Number(cleanId))
-                        .maybeSingle();
+                    const { data, error } = await supabase.rpc('track_internship_public', {
+                        p_id: Number(cleanId)
+                    });
 
                     if (error) throw error;
                     if (!data) {

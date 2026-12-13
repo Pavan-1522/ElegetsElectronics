@@ -371,8 +371,6 @@
       </p>
       <label>Step 1: Type Intern ID <strong id="delExpectedId" style="color:var(--tx);"></strong> to confirm</label>
       <input id="confirmDeleteId" placeholder="Enter exact Intern ID">
-      <label>Cloudinary API Key (Required once for Cloudinary delete)</label>
-      <input id="cloudinaryApiKeyInput" placeholder="Enter Cloudinary API Key">
       <div id="deleteModalMsg" style="font-size:12px;color:#dc2626;margin-top:8px;min-height:16px;"></div>
       <div class="b" style="margin-top:14px;">
         <button type="button" class="o" id="cancelDeleteBtn">Cancel</button>
@@ -566,8 +564,8 @@
       catch (e) { $('m').textContent = 'PDF failed: ' + e.message }
     };
 
-    // --- Tab 2: View & Delete Certificates (View-Only + 2-Step Delete + Cloudinary Destroy) ---
-    const CLOUDINARY_API_SECRET = 'DVjENp2TqBCgI0CJObGlSAYXjnQ';
+    // --- Tab 2: View & Delete Certificates (View-Only + 2-Step Delete + Server-Side Cloudinary Destroy) ---
+    const CLOUDINARY_DESTROY_ENDPOINT = 'https://oborglvlgafnglzqczot.supabase.co/functions/v1/cloudinary-destroy';
     let allCerts = [];
     let pendingDeleteCert = null;
 
@@ -666,7 +664,6 @@
         $('confirmDeleteId').value = '';
         $('confirmDeleteBtn').disabled = true;
         $('deleteModalMsg').textContent = '';
-        $('cloudinaryApiKeyInput').value = localStorage.getItem('elegets_cloudinary_api_key') || '';
         $('deleteCertModal').classList.add('open');
       }
     });
@@ -687,30 +684,23 @@
       return null;
     }
 
-    async function sha1Hex(str) {
-      const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
     async function deleteFromCloudinary(cert) {
-      const apiKey = ($('cloudinaryApiKeyInput').value || '').trim();
-      if (!apiKey) throw new Error('Cloudinary API Key is required to delete the file from Cloudinary.');
-      localStorage.setItem('elegets_cloudinary_api_key', apiKey);
-
+      const user = window.ElegetsAuth && window.ElegetsAuth.auth && window.ElegetsAuth.auth.currentUser;
+      if (!user) throw new Error('Admin session not found. Please sign in again.');
+      const idToken = await user.getIdToken();
       const publicId = extractCloudinaryPublicId(cert.certificate_url) || ('elegets_certificates/' + cert.intern_id);
-      const timestamp = Math.floor(Date.now() / 1000);
-      const signature = await sha1Hex(`public_id=${publicId}&timestamp=${timestamp}${CLOUDINARY_API_SECRET}`);
 
-      const fd = new FormData();
-      fd.append('public_id', publicId);
-      fd.append('timestamp', String(timestamp));
-      fd.append('api_key', apiKey);
-      fd.append('signature', signature);
-
-      const res = await fetch('https://api.cloudinary.com/v1_1/dtz9eajwg/image/destroy', { method: 'POST', body: fd });
-      const data = await res.json();
+      const res = await fetch(CLOUDINARY_DESTROY_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + idToken
+        },
+        body: JSON.stringify({ public_id: publicId })
+      });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || (data.result !== 'ok' && data.result !== 'not found')) {
-        throw new Error(data.error?.message || ('Cloudinary destroy failed: ' + JSON.stringify(data)));
+        throw new Error(data.error || ('Cloudinary destroy failed: ' + JSON.stringify(data)));
       }
       return data.result;
     }

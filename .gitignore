@@ -64,6 +64,17 @@ node_modules/
 
 # dotenv environment variables file
 .env
+.env.*
+!.env.example
+
+# Vercel & local deployment metadata
+.vercel/
+.firebase/
+
+# Backups & database dumps
+*.bak
+*.dump
+*.sql.bak
 
 # dataconnect generated files
 .dataconnect

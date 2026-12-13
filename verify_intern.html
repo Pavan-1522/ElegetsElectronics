@@ -204,11 +204,9 @@
                 resultArea.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
 
                 try {
-                    const { data, error } = await supabase
-                        .from('certificates')
-                        .select('*')
-                        .ilike('intern_id', internId)
-                        .maybeSingle();
+                    const { data, error } = await supabase.rpc('verify_certificate_public', {
+                        p_intern_id: internId
+                    });
 
                     if (error) throw error;
 

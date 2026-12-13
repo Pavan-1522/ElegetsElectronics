@@ -402,10 +402,10 @@
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            // Razorpay Key ID (replace with your rzp_live_... or rzp_test_... key from Razorpay Dashboard)
+            // Razorpay Key ID (public publishable key)
             const RAZORPAY_KEY_ID = 'rzp_live_NytKhnX2FEVQwm';
-            // Optional: Apps Script URL with create_razorpay_order handler (recommended for Live Mode order_id)
-            const RAZORPAY_ORDER_ENDPOINT = '';
+            // Server-side Supabase Edge Function for order creation & HMAC signature verification
+            const RAZORPAY_ORDER_ENDPOINT = 'https://oborglvlgafnglzqczot.supabase.co/functions/v1/razorpay-verify';
             // Direct UPI Fallback
             const ELEGETS_UPI_ID = '6302085024-6@ybl';
             const ELEGETS_UPI_NAME = 'Elegets Electronics';
@@ -416,6 +416,7 @@
             const portalContent = document.getElementById('portalContent');
             const lockPortalBtn = document.getElementById('lockPortalBtn');
             let currentProject = null;
+            let currentPayments = [];
 
             const esc = (s) => {
                 const d = document.createElement('div');
@@ -465,18 +466,17 @@
                     throw new Error('Please enter a valid numeric Project ID and registered email.');
                 }
 
-                const { data, error } = await supabase
-                    .from('projects')
-                    .select('*')
-                    .eq('id', Number(cleanId))
-                    .ilike('email', email.trim())
-                    .maybeSingle();
+                const { data, error } = await supabase.rpc('get_client_project_portal', {
+                    p_id: Number(cleanId),
+                    p_email: email.trim()
+                });
 
                 if (error) throw error;
-                if (!data) throw new Error('No matching project found for that Project ID and registered email.');
+                if (!data || !data.project) throw new Error('No matching project found for that Project ID and registered email.');
 
-                currentProject = data;
-                sessionStorage.setItem('elegets_portal_auth', JSON.stringify({ id: data.id, email: data.email }));
+                currentProject = data.project;
+                currentPayments = Array.isArray(data.payments) ? data.payments : [];
+                sessionStorage.setItem('elegets_portal_auth', JSON.stringify({ id: currentProject.id, email: currentProject.email }));
                 authGate.classList.add('d-none');
                 portalContent.classList.remove('d-none');
                 lockPortalBtn.classList.remove('d-none');
@@ -646,12 +646,19 @@
                     }
                 }
 
-                // Payment History
-                const { data: payments } = await supabase
-                    .from('project_payments')
-                    .select('*')
-                    .eq('project_id', p.id)
-                    .order('created_at', { ascending: false });
+                // Payment History (fetched via email-verified RPC)
+                let payments = currentPayments;
+                try {
+                    const { data: portalRefresh } = await supabase.rpc('get_client_project_portal', {
+                        p_id: p.id,
+                        p_email: p.email
+                    });
+                    if (portalRefresh && portalRefresh.project) {
+                        currentProject = portalRefresh.project;
+                        payments = Array.isArray(portalRefresh.payments) ? portalRefresh.payments : [];
+                        currentPayments = payments;
+                    }
+                } catch {}
 
                 const histWrap = document.getElementById('paymentHistoryWrap');
                 if (!payments || payments.length === 0) {
@@ -722,51 +729,39 @@
                 const totalNum = numericAmount(p.amount) || 0;
                 const newPaid = oldPaid + amt;
                 const newBal = Math.max(0, totalNum - newPaid);
-                const payType = oldPaid === 0 && newBal > 0 ? 'Advance (30%+)' : (newBal === 0 ? 'Full / Final' : 'Partial');
-                const initRef = `RZP_PENDING_${Date.now()}`;
-                let pendingRowId = null;
+                const payType = oldPaid === 0 && newBal > 0 ? 'ADVANCE' : (newBal === 0 ? 'FULL' : 'PARTIAL');
+                const payLabel = payType === 'ADVANCE' ? 'Advance (30%+)' : (payType === 'FULL' ? 'Full / Final' : 'Partial');
                 let completedOrFailed = false;
 
+                let orderInfo = null;
                 try {
-                    const { data: preRow } = await supabase.from('project_payments').insert([{
-                        project_id: p.id,
-                        amount: amt,
-                        payment_type: payType,
-                        cashfree_order_id: initRef,
-                        payment_status: 'PENDING'
-                    }]).select('id').single();
-                    pendingRowId = preRow?.id || null;
-                } catch (e) {
-                    console.warn('Pre-record payment warning:', e);
-                }
-
-                let rzpOrderId = null;
-                if (RAZORPAY_ORDER_ENDPOINT) {
-                    try {
-                        const ordRes = await fetch(RAZORPAY_ORDER_ENDPOINT, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({
-                                action: 'create_razorpay_order',
-                                amount: Math.round(amt * 100),
-                                currency: 'INR',
-                                receipt: `PRJ_${p.id}_${Date.now()}`
-                            })
-                        });
-                        const ordJson = await ordRes.json();
-                        if (ordJson && ordJson.id) rzpOrderId = ordJson.id;
-                    } catch (e) {
-                        console.warn('Order creation skipped:', e);
+                    const ordRes = await fetch(RAZORPAY_ORDER_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: 'create_order',
+                            project_id: p.id,
+                            email: p.email,
+                            payment_type: payType,
+                            requested_amount: amt
+                        })
+                    });
+                    orderInfo = await ordRes.json();
+                    if (!ordRes.ok || !orderInfo.order_id) {
+                        throw new Error(orderInfo.error || 'Could not initialize server-verified payment order.');
                     }
+                } catch (e) {
+                    alertEl.innerHTML = `<div class="alert alert-danger">Payment initialization failed: ${esc(e.message)}</div>`;
+                    return;
                 }
 
                 const options = {
-                    key: RAZORPAY_KEY_ID,
-                    amount: Math.round(amt * 100),
-                    currency: 'INR',
-                    ...(rzpOrderId ? { order_id: rzpOrderId } : {}),
+                    key: orderInfo.key_id || RAZORPAY_KEY_ID,
+                    amount: orderInfo.amount_paise,
+                    currency: orderInfo.currency || 'INR',
+                    order_id: orderInfo.order_id,
                     name: 'Elegets Electronics',
-                    description: `Project #${p.id} (${payType})`,
+                    description: `Project #${p.id} (${payLabel})`,
                     image: 'https://elegets.in/elegets-logo-cut.png',
                     prefill: {
                         name: p.full_name || '',
@@ -775,49 +770,39 @@
                     },
                     notes: {
                         project_id: String(p.id),
-                        payment_type: payType
+                        payment_type: payLabel
                     },
                     theme: { color: '#0D253F' },
                     handler: async (response) => {
                         completedOrFailed = true;
                         try {
-                            const payId = response.razorpay_payment_id || `RZP_${Date.now()}`;
-                            if (pendingRowId) {
-                                const { error: payErr } = await supabase.from('project_payments').update({
-                                    cashfree_order_id: payId,
-                                    payment_status: 'VERIFIED'
-                                }).eq('id', pendingRowId);
-                                if (payErr) throw payErr;
-                            } else {
-                                const { error: payErr } = await supabase.from('project_payments').insert([{
+                            const verRes = await fetch(RAZORPAY_ORDER_ENDPOINT, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    action: 'verify_payment',
                                     project_id: p.id,
-                                    amount: amt,
-                                    payment_type: payType,
-                                    cashfree_order_id: payId,
-                                    payment_status: 'VERIFIED'
-                                }]);
-                                if (payErr) throw payErr;
+                                    email: p.email,
+                                    payment_type: payLabel,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                })
+                            });
+                            const verJson = await verRes.json();
+                            if (!verRes.ok || !verJson.verified) {
+                                throw new Error(verJson.error || 'Server signature verification failed');
                             }
-
-                            const { data: updated, error: updErr } = await supabase
-                                .from('projects')
-                                .update({ amount_paid: newPaid, balance: newBal })
-                                .eq('id', p.id)
-                                .select('*')
-                                .single();
-                            if (updErr) throw updErr;
-                            currentProject = updated;
-                            alertEl.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> Razorpay payment of <strong>₹${amt.toLocaleString('en-IN')}</strong> successful! (Ref: <code>${esc(payId)}</code>). Balance updated.</div>`;
+                            alertEl.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> Razorpay payment of <strong>₹${Number(verJson.amount_inr).toLocaleString('en-IN')}</strong> verified! (Ref: <code>${esc(verJson.payment_id)}</code>). Balance updated.</div>`;
                             await renderPortalData();
                         } catch (err) {
-                            alertEl.innerHTML = `<div class="alert alert-danger">Payment succeeded (${esc(response.razorpay_payment_id)}) but failed to save record: ${esc(err.message)}</div>`;
+                            alertEl.innerHTML = `<div class="alert alert-danger">Payment verification error (${esc(response.razorpay_payment_id || '')}): ${esc(err.message)}</div>`;
                         }
                     },
                     modal: {
                         ondismiss: async () => {
                             if (!completedOrFailed) {
-                                alertEl.innerHTML = '<div class="alert alert-warning py-2 small">Razorpay checkout was closed. Your attempt is recorded as <strong>PENDING</strong>; if amount was debited, our team will verify and approve it shortly.</div>';
-                                await renderPortalData();
+                                alertEl.innerHTML = '<div class="alert alert-warning py-2 small">Razorpay checkout was closed before completion.</div>';
                             }
                         }
                     }
@@ -828,14 +813,7 @@
                     completedOrFailed = true;
                     const failId = resp?.error?.metadata?.payment_id || 'FAILED';
                     const reason = resp?.error?.description || 'Payment failed or declined.';
-                    if (pendingRowId) {
-                        await supabase.from('project_payments').update({
-                            cashfree_order_id: failId,
-                            payment_status: 'FAILED'
-                        }).eq('id', pendingRowId);
-                    }
                     alertEl.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times-circle me-1"></i> Payment failed: ${esc(reason)} (Ref: <code>${esc(failId)}</code>)</div>`;
-                    await renderPortalData();
                 });
                 rzp.open();
             };
@@ -878,14 +856,14 @@
                     const totalNum = numericAmount(currentProject.amount) || 0;
                     const payType = oldPaid === 0 && amt < totalNum ? 'Advance (30%+)' : (oldPaid + amt >= totalNum ? 'Full / Final' : 'Partial');
 
-                    const { error } = await supabase.from('project_payments').insert([{
-                        project_id: currentProject.id,
-                        amount: amt,
-                        payment_type: payType,
-                        cashfree_order_id: utr,
-                        proof_url: proofUrl,
-                        payment_status: 'PENDING_VERIFICATION'
-                    }]);
+                    const { error } = await supabase.rpc('submit_upi_payment_proof', {
+                        p_id: currentProject.id,
+                        p_email: currentProject.email,
+                        p_amount: amt,
+                        p_payment_type: payType,
+                        p_reference: utr,
+                        p_proof_url: proofUrl
+                    });
                     if (error) throw error;
 
                     alertEl.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle me-1"></i> Payment reference <strong>${esc(utr)}</strong> (₹${amt.toLocaleString('en-IN')}) submitted! Once verified by our team, your balance will be updated automatically.</div>`;
@@ -906,12 +884,10 @@
                 const btn = document.getElementById('acceptTermsBtn');
                 btn.disabled = true;
                 try {
-                    const { data, error } = await supabase
-                        .from('projects')
-                        .update({ terms_accepted: true, terms_accepted_at: new Date().toISOString() })
-                        .eq('id', currentProject.id)
-                        .select('*')
-                        .single();
+                    const { data, error } = await supabase.rpc('accept_client_terms', {
+                        p_id: currentProject.id,
+                        p_email: currentProject.email
+                    });
                     if (error) throw error;
                     currentProject = data;
                     document.getElementById('portalAlert').innerHTML = '<div class="alert alert-success">Terms &amp; Conditions accepted! You can now scan the UPI QR or use your UPI app to pay.</div>';
