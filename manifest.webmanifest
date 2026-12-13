@@ -1,0 +1,45 @@
+{
+  "name": "Elegets Electronics & Store",
+  "short_name": "Elegets",
+  "description": "Electronic components, custom IoT/embedded hardware projects, 3D printing, and order tracking.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0D253F",
+  "icons": [
+    {
+      "src": "/elegets-logo-cut.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/elegets-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Shop",
+      "short_name": "Shop",
+      "url": "/shop/index.html",
+      "icons": [{ "src": "/elegets-logo-cut.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Orders & Projects",
+      "short_name": "Account",
+      "url": "/shop/account.html",
+      "icons": [{ "src": "/elegets-logo-cut.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Track Order / Project",
+      "short_name": "Track",
+      "url": "/tracking.html",
+      "icons": [{ "src": "/elegets-logo-cut.png", "sizes": "192x192" }]
+    }
+  ]
+}

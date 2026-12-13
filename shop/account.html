@@ -6,6 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Account &amp; Order Tracking | Elegets Store</title>
   <link rel="icon" href="https://elegets.in/elegets-logo-cut.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0D253F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/elegets-logo-cut.png">
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap"
     rel="stylesheet">
@@ -287,6 +291,7 @@
         <span>Elegets Store — Account</span>
       </a>
       <div style="display:flex;gap:10px;align-items:center;">
+        <button type="button" class="btn btn-outline" data-pwa-install style="display:none;"><i class="fas fa-download"></i> Install App</button>
         <a href="index.html" class="btn btn-outline"><i class="fas fa-store"></i> Back to Shop</a>
         <button type="button" id="logoutBtn" class="btn btn-danger" style="display:none;"><i
             class="fas fa-sign-out-alt"></i> Sign Out</button>
@@ -721,6 +726,7 @@
       }
     });
   </script>
+  <script src="../pwa-install.js"></script>
 </body>
 
 </html>

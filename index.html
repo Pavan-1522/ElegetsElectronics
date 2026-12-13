@@ -12,6 +12,10 @@
     <meta name="description"
         content="Elegets Electronics - Innovating the future of electronics with cutting-edge solutions for IoT, embedded systems, and smart technology.">
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0D253F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="elegets-logo-cut.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -1412,6 +1416,7 @@
                         <a href="shop/index.html" class="hero-cta">Visit Shop</a>
                         <a href="projects.html" class="hero-cta hero-cta-outline">Request a Project</a>
                         <a href="intern.html" class="hero-cta hero-cta-outline">Explore Internships</a>
+                        <button type="button" class="hero-cta hero-cta-outline" data-pwa-install style="display:none;cursor:pointer;"><i class="fas fa-download"></i> Install App</button>
                     </div>
                 </div>
             </div>
@@ -2003,6 +2008,7 @@
             appendMessage('bot', 'Hello! I\'m Elegets AI Assistant. How can I help you with electronics, IoT, or programming today?');
         });
     </script>
+    <script src="pwa-install.js"></script>
 </body>
 
 </html>

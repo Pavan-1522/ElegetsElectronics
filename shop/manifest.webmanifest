@@ -1,0 +1,39 @@
+{
+  "name": "Elegets Store | Electronics & Projects",
+  "short_name": "Elegets Store",
+  "description": "Shop electronic components, IoT modules, 3D enclosures & submit custom hardware project requests.",
+  "start_url": "/shop/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0D253F",
+  "icons": [
+    {
+      "src": "/elegets-logo-cut.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/elegets-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Orders & Projects",
+      "short_name": "Account",
+      "url": "/shop/account.html",
+      "icons": [{ "src": "/elegets-logo-cut.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Project Request",
+      "short_name": "Projects",
+      "url": "/projects.html",
+      "icons": [{ "src": "/elegets-logo-cut.png", "sizes": "192x192" }]
+    }
+  ]
+}
