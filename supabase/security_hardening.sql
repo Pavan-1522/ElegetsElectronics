@@ -64,7 +64,7 @@ CREATE POLICY projects_public_insert ON public.projects
   FOR INSERT
   TO anon, authenticated
   WITH CHECK (
-    COALESCE(status, 'CREATED') = 'CREATED'
+    upper(COALESCE(status, 'CREATED')) = 'CREATED'
     AND COALESCE(amount_paid, 0) = 0
     AND COALESCE(balance, 0) = 0
     AND COALESCE(terms_accepted, false) = false

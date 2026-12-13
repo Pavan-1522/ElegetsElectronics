@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Admin Portal | Elegets Store</title>
+  <link rel="icon" href="https://elegets.in/elegets-logo-cut.png" type="image/png">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="admin-auth.js?v=20261213"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { --navy:#0D253F; --cyan:#01B4E4; --bg:#F1F5F9; --border:#E2E8F0; --text:#0F172A; --muted:#64748B; --green:#059669; --red:#DC2626; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    h1,h2,h3,h4 { font-family:'Montserrat',sans-serif; color:var(--navy); }
+    header { background:#fff; border-bottom:1px solid var(--border); padding:14px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .container { max-width:1360px; margin:24px auto 60px; padding:0 20px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+    .kpi { background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .kpi small { color:var(--muted); font-weight:600; text-transform:uppercase; font-size:11.5px; }
+    .kpi strong { display:block; font-size:24px; color:var(--navy); margin-top:4px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .tab-btn { padding:9px 16px; border-radius:8px; border:1px solid var(--border); background:#fff; font-weight:600; font-size:13px; cursor:pointer; color:var(--muted); }
+    .tab-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; overflow-x:auto; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; text-decoration:none; }
+    .btn-primary { background:var(--navy); color:#fff; }
+    .btn-outline { background:#fff; color:var(--navy); border-color:var(--border); }
+    .btn-danger { background:#FEF2F2; color:var(--red); border-color:#FECACA; }
+    .btn-sm { padding:5px 10px; font-size:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; min-width:760px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:#F8FAFC; color:var(--navy); font-weight:600; font-size:12px; text-transform:uppercase; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; background:#EFF6FF; color:#1D4ED8; }
+    .b-red { background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; }
+    .b-amber { background:#FFFBEB; color:#B45309; border:1px solid #FDE68A; }
+    .b-green { background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; }
+    .b-blue { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12.5px; font-weight:600; color:var(--navy); margin-bottom:4px; }
+    .field input, .field select, .field textarea { width:100%; padding:8px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:200; }
+    .modal-bg.open { display:flex; }
+    .modal-card { background:#fff; border-radius:14px; width:min(600px,100%); max-height:90vh; overflow-y:auto; padding:22px; }
+    .alert { padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
+    .alert-ok { background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; }
+    .alert-err { background:#FEF2F2; color:#991B1B; border:1px solid #FECACA; }
+  </style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <img src="https://elegets.in/elegets-logo-cut.png" alt="Elegets" style="height:34px;">
+    <div>
+      <strong style="font-family:'Montserrat',sans-serif;color:var(--navy);">Elegets Shop Admin</strong>
+      <div id="adminEmailLabel" style="font-size:12px;color:var(--muted);"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <a href="../shop/index.html" target="_blank" class="btn btn-outline">View Store</a>
+    <a href="index.html" class="btn btn-outline">Main Admin</a>
+    <button type="button" class="btn btn-danger" data-admin-logout id="adminLogoutBtn" style="display:none;">Sign Out</button>
+  </div>
+</header>
+
+<main class="container">
+  <div id="adminGate" class="card" style="max-width:420px;margin:40px auto;display:none;">
+    <h2 style="margin-bottom:8px;">Shop Admin Sign In</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Authorized Elegets Admin credentials required.</p>
+    <div id="gateAlert"></div>
+    <form id="adminLoginForm">
+      <div class="field"><label>Admin Email</label><input type="email" id="adEmail" required></div>
+      <div class="field"><label>Password</label><input type="password" id="adPwd" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+    </form>
+  </div>
+
+  <div id="adminApp" style="display:none;">
+    <div id="globalAlert"></div>
+    <div class="kpis">
+      <div class="kpi"><small>Total Revenue</small><strong id="kpiRev">₹0</strong></div>
+      <div class="kpi"><small>Total Orders</small><strong id="kpiOrders">0</strong></div>
+      <div class="kpi"><small>Active Products</small><strong id="kpiProducts">0</strong></div>
+      <div class="kpi"><small>Open Complaints</small><strong id="kpiTickets">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tabOrders">Orders</button>
+      <button type="button" class="tab-btn" data-tab="tabProducts">Products</button>
+      <button type="button" class="tab-btn" data-tab="tabOffers">Offers &amp; Coupons</button>
+      <button type="button" class="tab-btn" data-tab="tabTickets">Complaints / Tickets</button>
+      <button type="button" class="tab-btn" data-tab="tabSettings">Payment &amp; Store Controls</button>
+    </div>
+
+    <div id="tabOrders" class="tab-pane card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <h3>Manage Customer Orders</h3>
+        <input id="orderSearch" placeholder="Search order #, name, email..." style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;min-width:240px;">
+      </div>
+      <div id="ordersTableWrap"></div>
+    </div>
+
+    <div id="tabProducts" class="tab-pane card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>Products Catalog</h3>
+        <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Add Product</button>
+      </div>
+      <div id="productsTableWrap"></div>
+    </div>
+
+    <div id="tabOffers" class="tab-pane card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>Offers &amp; Discount Coupons</h3>
+        <button type="button" class="btn btn-primary" onclick="openOfferModal()">+ Add Offer</button>
+      </div>
+      <div id="offersTableWrap"></div>
+    </div>
+
+    <div id="tabTickets" class="tab-pane card" style="display:none;">
+      <h3 style="margin-bottom:14px;">Customer Complaints &amp; Support Tickets</h3>
+      <div id="ticketsTableWrap"></div>
+    </div>
+
+    <div id="tabSettings" class="tab-pane card" style="display:none;">
+      <h3 style="margin-bottom:14px;">Payment Methods &amp; Store Settings</h3>
+      <form id="settingsForm" style="max-width:620px;">
+        <div class="field">
+          <label><input type="checkbox" id="setCod" style="width:auto;margin-right:8px;"> Enable Cash on Delivery (COD)</label>
+          <label><input type="checkbox" id="setRzp" style="width:auto;margin-right:8px;"> Enable Razorpay Payment Gateway</label>
+          <label style="margin-left:22px;color:var(--muted);"><input type="checkbox" id="setRzpTestMode" style="width:auto;margin-right:8px;"> Use Razorpay <strong>Test Mode</strong> (unchecked = <strong>Live Mode</strong>)</label>
+          <label><input type="checkbox" id="setUpi" style="width:auto;margin-right:8px;"> Enable Direct UPI QR + UTR Verification</label>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>UPI ID</label><input id="setUpiId" required></div>
+          <div class="field"><label>UPI Payee Name</label><input id="setUpiName" required></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Free Shipping Above (₹)</label><input type="number" id="setFreeShip" min="0" required></div>
+          <div class="field"><label>Standard Shipping Fee (₹)</label><input type="number" id="setShipFee" min="0" required></div>
+        </div>
+        <div class="field"><label>Top Store Notice Banner</label><input id="setNotice"></div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- Order Modal -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal-card">
+    <h3 id="omTitle" style="margin-bottom:12px;">Update Order</h3>
+    <form id="orderForm">
+      <input type="hidden" id="omId">
+      <div class="grid-2">
+        <div class="field"><label>Order Status</label>
+          <select id="omStatus"><option>PLACED</option><option>CONFIRMED</option><option>PACKED</option><option>SHIPPED</option><option>DELIVERED</option><option>CANCELLED</option></select>
+        </div>
+        <div class="field"><label>Payment Status</label>
+          <select id="omPayStatus"><option>PENDING</option><option>PENDING_VERIFICATION</option><option>PAID</option><option>FAILED</option><option>REFUNDED</option></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Courier / Carrier</label><input id="omCarrier" placeholder="Delhivery / DTDC / BlueDart"></div>
+        <div class="field"><label>Tracking Number</label><input id="omTrackNo"></div>
+      </div>
+      <div class="field"><label>Customer Update Note</label><textarea id="omNotes" rows="2"></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('orderModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Order</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-bg" id="prodModal">
+  <div class="modal-card">
+    <h3 id="pmHead" style="margin-bottom:12px;">Product</h3>
+    <form id="prodForm">
+      <input type="hidden" id="pmId">
+      <div class="grid-2">
+        <div class="field"><label>SKU *</label><input id="pmSku" required></div>
+        <div class="field"><label>Category *</label>
+          <select id="pmCat">
+            <option>Microcontrollers</option><option>Sensors &amp; Modules</option><option>Power &amp; Motor Drivers</option>
+            <option>3D Printed Enclosures</option><option>Tools &amp; Equipment</option><option>Kits &amp; Bundles</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Product Name *</label><input id="pmName" required></div>
+      <div class="grid-2">
+        <div class="field"><label>Selling Price (₹) *</label><input type="number" step="0.01" id="pmPrice" required></div>
+        <div class="field"><label>MRP (₹)</label><input type="number" step="0.01" id="pmMrp"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Stock Qty *</label><input type="number" id="pmStock" required></div>
+        <div class="field"><label>Active in Store</label><select id="pmActive"><option value="true">Yes (Visible)</option><option value="false">No (Hidden)</option></select></div>
+      </div>
+      <div class="field"><label>Image URL</label><input id="pmImg" placeholder="https://..."></div>
+      <div class="field"><label>Short Description</label><textarea id="pmDesc" rows="2"></textarea></div>
+      <div class="field"><label>Key Specs (comma separated)</label><input id="pmSpecs" placeholder="3.3V Logic, USB-C, Dual Core"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('prodModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Offer Modal -->
+<div class="modal-bg" id="offerModal">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px;">Offer / Coupon</h3>
+    <form id="offerForm">
+      <input type="hidden" id="ofId">
+      <div class="grid-2">
+        <div class="field"><label>Coupon Code *</label><input id="ofCode" required style="text-transform:uppercase;"></div>
+        <div class="field"><label>Discount Type</label><select id="ofType"><option value="PERCENT">Percentage (%)</option><option value="FLAT">Flat Amount (₹)</option></select></div>
+      </div>
+      <div class="field"><label>Offer Title *</label><input id="ofTitle" required placeholder="10% Off Above ₹999"></div>
+      <div class="grid-2">
+        <div class="field"><label>Discount Value *</label><input type="number" step="0.01" id="ofVal" required></div>
+        <div class="field"><label>Min Order Amount (₹)</label><input type="number" step="0.01" id="ofMin" value="0"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Max Discount Cap (₹, optional)</label><input type="number" step="0.01" id="ofMax"></div>
+        <div class="field"><label>Active</label><select id="ofActive"><option value="true">Yes</option><option value="false">No</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('offerModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Offer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Ticket Modal -->
+<div class="modal-bg" id="ticketModal">
+  <div class="modal-card">
+    <h3 id="tmTitle" style="margin-bottom:12px;">Respond to Ticket</h3>
+    <form id="ticketForm">
+      <input type="hidden" id="tmId">
+      <div class="field"><label>Status</label><select id="tmStatus"><option>OPEN</option><option>IN_PROGRESS</option><option>RESOLVED</option><option>CLOSED</option></select></div>
+      <div class="field"><label>Admin Reply to Customer</label><textarea id="tmReply" rows="3" required></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('ticketModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Reply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Send Mail Modal -->
+<div class="modal-bg" id="shopMailModal">
+  <div class="modal-card" style="width:min(720px,100%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">Send Order Email</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('shopMailModal')">&times;</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>To</label><input id="smTo" readonly></div>
+      <div class="field"><label>Email Template</label>
+        <select id="smTemplate">
+          <option value="status">Order Status Update</option>
+          <option value="payment_pending">Payment Pending Reminder</option>
+          <option value="shipped">Order Shipped / Tracking</option>
+          <option value="delivered">Order Delivered</option>
+          <option value="cancelled">Order Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Subject</label><input id="smSubject"></div>
+    <div class="field"><label>Email Preview</label><div id="smPreview" style="border:1px solid var(--border);border-radius:8px;padding:10px;max-height:260px;overflow-y:auto;background:#F8FAFC;"></div></div>
+    <div id="smStatus" style="font-size:13px;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <a id="smMailtoBtn" href="#" class="btn btn-outline btn-sm">Open Mail App</a>
+      <button type="button" id="smCopyBtn" class="btn btn-outline btn-sm">Copy HTML</button>
+      <button type="button" id="smSendBtn" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane"></i> Send Mail Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send WhatsApp Modal -->
+<div class="modal-bg" id="shopWaModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">Send WhatsApp Update</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('shopWaModal')">&times;</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Customer Phone</label><input id="swPhone" readonly></div>
+      <div class="field"><label>Message Template</label>
+        <select id="swTemplate">
+          <option value="status">Order Status Update</option>
+          <option value="payment_pending">Payment Pending Reminder</option>
+          <option value="shipped">Order Shipped &amp; Tracking</option>
+          <option value="delivered">Order Delivered</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Message (Editable)</label><textarea id="swText" rows="7"></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" id="swCopyBtn" class="btn btn-outline btn-sm">Copy Message</button>
+      <a id="swOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#16A34A;"><i class="fab fa-whatsapp"></i> Open in WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script src="../shop/shop-config.js"></script>
+<script>
+  const { auth, esc, inr, callAdminApi } = window.ElegetsShop;
+  const MAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzX6gilI1xIf7zrOUydzvCtLGn4zx4aqe_MFmK78fReda-kbgo1n2VAa7Z77hXLEonxjA/exec';
+  let bundle = { orders: [], products: [], offers: [], tickets: [], settings: {} };
+  let activeMailOrder = null, activeMailHtml = '', activeWaOrder = null;
+
+  function statusBadgeClass(st) {
+    const s = String(st || '').toUpperCase();
+    if (['CANCELLED', 'FAILED', 'REJECTED', 'REFUNDED', 'CLOSED'].includes(s)) return 'b-red';
+    if (['PENDING', 'PENDING_VERIFICATION', 'PLACED', 'OPEN', 'IN_PROGRESS'].includes(s)) return 'b-amber';
+    if (['PAID', 'DELIVERED', 'RESOLVED'].includes(s)) return 'b-green';
+    return 'b-blue';
+  }
+
+  window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+  const openModal = (id) => document.getElementById(id).classList.add('open');
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === b.dataset.tab ? 'block' : 'none');
+  }));
+
+  function showMsg(msg, ok = true) {
+    document.getElementById('globalAlert').innerHTML = `<div class="alert ${ok ? 'alert-ok' : 'alert-err'}">${esc(msg)}</div>`;
+  }
+
+  async function loadAdminData() {
+    bundle = await callAdminApi({ action: 'dashboard_bundle' });
+    const rev = bundle.orders.filter(o => o.order_status !== 'CANCELLED').reduce((s, o) => s + Number(o.total_amount || 0), 0);
+    document.getElementById('kpiRev').textContent = inr(rev);
+    document.getElementById('kpiOrders').textContent = bundle.orders.length;
+    document.getElementById('kpiProducts').textContent = bundle.products.filter(p => p.is_active).length;
+    document.getElementById('kpiTickets').textContent = bundle.tickets.filter(t => t.status === 'OPEN' || t.status === 'IN_PROGRESS').length;
+
+    renderOrders();
+    renderProducts();
+    renderOffers();
+    renderTickets();
+    if (bundle.settings) {
+      document.getElementById('setCod').checked = Boolean(bundle.settings.cod_enabled);
+      document.getElementById('setRzp').checked = Boolean(bundle.settings.razorpay_enabled);
+      document.getElementById('setRzpTestMode').checked = Boolean(bundle.settings.razorpay_test_mode);
+      document.getElementById('setUpi').checked = Boolean(bundle.settings.upi_qr_enabled);
+      document.getElementById('setUpiId').value = bundle.settings.upi_id || '';
+      document.getElementById('setUpiName').value = bundle.settings.upi_name || '';
+      document.getElementById('setFreeShip').value = bundle.settings.free_shipping_above ?? 999;
+      document.getElementById('setShipFee').value = bundle.settings.shipping_fee ?? 60;
+      document.getElementById('setNotice').value = bundle.settings.store_notice || '';
+    }
+  }
+
+  function renderOrders() {
+    const q = document.getElementById('orderSearch').value.trim().toLowerCase();
+    const list = bundle.orders.filter(o => !q || `${o.order_number} ${o.customer_name} ${o.customer_email}`.toLowerCase().includes(q));
+    document.getElementById('ordersTableWrap').innerHTML = `<table>
+      <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Tracking</th><th>Action</th></tr></thead>
+      <tbody>${list.map(o => `
+        <tr>
+          <td><strong>${esc(o.order_number)}</strong><br><small>${esc(new Date(o.created_at).toLocaleDateString('en-IN'))}</small></td>
+          <td>${esc(o.customer_name)}<br><small>${esc(o.customer_phone)} • ${esc(o.customer_email)}</small></td>
+          <td><strong>${inr(o.total_amount)}</strong></td>
+          <td>${esc(o.payment_method)}<br><span class="badge ${statusBadgeClass(o.payment_status)}">${esc(o.payment_status)}</span>${o.payment_reference ? `<br><small>${esc(o.payment_reference)}</small>` : ''}</td>
+          <td><span class="badge ${statusBadgeClass(o.order_status)}">${esc(o.order_status)}</span></td>
+          <td>${o.tracking_number ? `${esc(o.tracking_carrier || '')}<br><code>${esc(o.tracking_number)}</code>` : '-'}</td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openOrderEdit(${o.id})">Manage</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openShopMailModal(${o.id})" title="Send Email"><i class="fas fa-envelope"></i></button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:#16A34A;border-color:#BBF7D0;" onclick="openShopWaModal(${o.id})" title="Send WhatsApp"><i class="fab fa-whatsapp"></i></button>
+            </div>
+          </td>
+        </tr>`).join('')}</tbody></table>`;
+  }
+  document.getElementById('orderSearch').addEventListener('input', renderOrders);
+
+  window.openOrderEdit = (id) => {
+    const o = bundle.orders.find(x => x.id === id);
+    if (!o) return;
+    document.getElementById('omId').value = o.id;
+    document.getElementById('omTitle').textContent = `Manage Order ${o.order_number}`;
+    document.getElementById('omStatus').value = o.order_status;
+    document.getElementById('omPayStatus').value = o.payment_status;
+    document.getElementById('omCarrier').value = o.tracking_carrier || '';
+    document.getElementById('omTrackNo').value = o.tracking_number || '';
+    document.getElementById('omNotes').value = o.admin_notes || '';
+    openModal('orderModal');
+  };
+
+  document.getElementById('orderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await callAdminApi({
+      action: 'update_order',
+      order: {
+        id: Number(document.getElementById('omId').value),
+        order_status: document.getElementById('omStatus').value,
+        payment_status: document.getElementById('omPayStatus').value,
+        tracking_carrier: document.getElementById('omCarrier').value.trim(),
+        tracking_number: document.getElementById('omTrackNo').value.trim(),
+        admin_notes: document.getElementById('omNotes').value.trim()
+      }
+    });
+    closeModal('orderModal');
+    showMsg('Order updated.');
+    await loadAdminData();
+  });
+
+  function renderProducts() {
+    document.getElementById('productsTableWrap').innerHTML = `<table>
+      <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Price / MRP</th><th>Stock</th><th>Active</th><th>Actions</th></tr></thead>
+      <tbody>${bundle.products.map(p => `
+        <tr>
+          <td><code>${esc(p.sku)}</code></td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${esc(p.category)}</td>
+          <td>${inr(p.price)} ${p.mrp ? `<small style="text-decoration:line-through;">${inr(p.mrp)}</small>` : ''}</td>
+          <td>${p.stock}</td>
+          <td>${p.is_active ? 'Yes' : 'Hidden'}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openProductModal(${p.id})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delProduct(${p.id})">Del</button>
+          </td>
+        </tr>`).join('')}</tbody></table>`;
+  }
+
+  window.openProductModal = (id = null) => {
+    const p = id ? bundle.products.find(x => x.id === id) : null;
+    document.getElementById('pmId').value = p ? p.id : '';
+    document.getElementById('pmHead').textContent = p ? 'Edit Product' : 'Add New Product';
+    document.getElementById('pmSku').value = p ? p.sku : '';
+    document.getElementById('pmName').value = p ? p.name : '';
+    document.getElementById('pmCat').value = p ? p.category : 'Microcontrollers';
+    document.getElementById('pmPrice').value = p ? p.price : '';
+    document.getElementById('pmMrp').value = p?.mrp ?? '';
+    document.getElementById('pmStock').value = p ? p.stock : 10;
+    document.getElementById('pmActive').value = p ? String(p.is_active) : 'true';
+    document.getElementById('pmImg').value = p?.image_url || '';
+    document.getElementById('pmDesc').value = p?.short_desc || '';
+    document.getElementById('pmSpecs').value = Array.isArray(p?.specs) ? p.specs.join(', ') : '';
+    openModal('prodModal');
+  };
+
+  document.getElementById('prodForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const specs = document.getElementById('pmSpecs').value.split(',').map(s => s.trim()).filter(Boolean);
+    await callAdminApi({
+      action: 'save_product',
+      product: {
+        id: document.getElementById('pmId').value || undefined,
+        sku: document.getElementById('pmSku').value.trim(),
+        name: document.getElementById('pmName').value.trim(),
+        category: document.getElementById('pmCat').value,
+        price: Number(document.getElementById('pmPrice').value),
+        mrp: document.getElementById('pmMrp').value ? Number(document.getElementById('pmMrp').value) : null,
+        stock: Number(document.getElementById('pmStock').value),
+        is_active: document.getElementById('pmActive').value === 'true',
+        image_url: document.getElementById('pmImg').value.trim(),
+        short_desc: document.getElementById('pmDesc').value.trim(),
+        specs
+      }
+    });
+    closeModal('prodModal');
+    showMsg('Product saved.');
+    await loadAdminData();
+  });
+
+  window.delProduct = async (id) => {
+    if (!confirm('Delete this product?')) return;
+    await callAdminApi({ action: 'delete_product', id });
+    showMsg('Product deleted.');
+    await loadAdminData();
+  };
+
+  function renderOffers() {
+    document.getElementById('offersTableWrap').innerHTML = `<table>
+      <thead><tr><th>Code</th><th>Title</th><th>Discount</th><th>Min Order</th><th>Active</th><th>Actions</th></tr></thead>
+      <tbody>${bundle.offers.map(o => `
+        <tr>
+          <td><code>${esc(o.code)}</code></td>
+          <td>${esc(o.title)}</td>
+          <td>${o.discount_type === 'PERCENT' ? `${o.discount_value}%` : inr(o.discount_value)}</td>
+          <td>${inr(o.min_order_amount)}</td>
+          <td>${o.is_active ? 'Active' : 'Disabled'}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openOfferModal(${o.id})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delOffer(${o.id})">Del</button>
+          </td>
+        </tr>`).join('')}</tbody></table>`;
+  }
+
+  window.openOfferModal = (id = null) => {
+    const o = id ? bundle.offers.find(x => x.id === id) : null;
+    document.getElementById('ofId').value = o ? o.id : '';
+    document.getElementById('ofCode').value = o ? o.code : '';
+    document.getElementById('ofTitle').value = o ? o.title : '';
+    document.getElementById('ofType').value = o ? o.discount_type : 'PERCENT';
+    document.getElementById('ofVal').value = o ? o.discount_value : '';
+    document.getElementById('ofMin').value = o ? o.min_order_amount : 0;
+    document.getElementById('ofMax').value = o?.max_discount ?? '';
+    document.getElementById('ofActive').value = o ? String(o.is_active) : 'true';
+    openModal('offerModal');
+  };
+
+  document.getElementById('offerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await callAdminApi({
+      action: 'save_offer',
+      offer: {
+        id: document.getElementById('ofId').value || undefined,
+        code: document.getElementById('ofCode').value.trim().toUpperCase(),
+        title: document.getElementById('ofTitle').value.trim(),
+        discount_type: document.getElementById('ofType').value,
+        discount_value: Number(document.getElementById('ofVal').value),
+        min_order_amount: Number(document.getElementById('ofMin').value || 0),
+        max_discount: document.getElementById('ofMax').value ? Number(document.getElementById('ofMax').value) : null,
+        is_active: document.getElementById('ofActive').value === 'true'
+      }
+    });
+    closeModal('offerModal');
+    showMsg('Offer saved.');
+    await loadAdminData();
+  });
+
+  window.delOffer = async (id) => {
+    if (!confirm('Delete this offer?')) return;
+    await callAdminApi({ action: 'delete_offer', id });
+    showMsg('Offer deleted.');
+    await loadAdminData();
+  };
+
+  function renderTickets() {
+    document.getElementById('ticketsTableWrap').innerHTML = `<table>
+      <thead><tr><th>Ticket #</th><th>Customer</th><th>Category &amp; Subject</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${bundle.tickets.map(t => `
+        <tr>
+          <td><strong>${esc(t.ticket_number)}</strong>${t.order_number ? `<br><small>${esc(t.order_number)}</small>` : ''}</td>
+          <td>${esc(t.customer_name)}<br><small>${esc(t.customer_email)}</small></td>
+          <td><span class="badge">${esc(t.category)}</span><br><strong>${esc(t.subject)}</strong></td>
+          <td style="max-width:280px;">${esc(t.message)}${t.admin_reply ? `<div style="margin-top:4px;color:var(--green);font-size:12px;">Reply: ${esc(t.admin_reply)}</div>` : ''}</td>
+          <td><span class="badge ${statusBadgeClass(t.status)}">${esc(t.status)}</span></td>
+          <td><button type="button" class="btn btn-outline btn-sm" onclick="openTicketModal(${t.id})">Reply</button></td>
+        </tr>`).join('')}</tbody></table>`;
+  }
+
+  window.openTicketModal = (id) => {
+    const t = bundle.tickets.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('tmId').value = t.id;
+    document.getElementById('tmTitle').textContent = `Ticket ${t.ticket_number}`;
+    document.getElementById('tmStatus').value = t.status;
+    document.getElementById('tmReply').value = t.admin_reply || '';
+    openModal('ticketModal');
+  };
+
+  function buildOrderEmail(o, tpl) {
+    const items = Array.isArray(o.items) ? o.items : [];
+    const itemsHtml = items.map(i => `<tr><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${esc(i.name)} × ${i.qty}</td><td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;">${inr(i.line_total)}</td></tr>`).join('');
+    let headline = `Order Update: ${o.order_status}`;
+    let intro = `Here is the latest update on your Elegets Store order <strong>#${esc(o.order_number)}</strong>.`;
+    if (tpl === 'payment_pending') {
+      headline = 'Payment Pending Reminder';
+      intro = `Your order <strong>#${esc(o.order_number)}</strong> is saved, and payment of <strong>${inr(o.total_amount)}</strong> is still pending. Please log in to your account to complete payment so we can dispatch your items.`;
+    } else if (tpl === 'shipped') {
+      headline = 'Your Order Has Been Shipped!';
+      intro = `Great news! Your order <strong>#${esc(o.order_number)}</strong> has been dispatched via <strong>${esc(o.tracking_carrier || 'Courier')}</strong> (Tracking ID: <strong>${esc(o.tracking_number || 'Updated in Account')}</strong>).`;
+    } else if (tpl === 'delivered') {
+      headline = 'Order Delivered';
+      intro = `Your order <strong>#${esc(o.order_number)}</strong> has been delivered. Thank you for shopping with Elegets Electronics!`;
+    } else if (tpl === 'cancelled') {
+      headline = 'Order Cancelled';
+      intro = `Your order <strong>#${esc(o.order_number)}</strong> has been cancelled. If you have any questions, please reply to this email or raise a ticket in your account.`;
+    }
+    const subj = `[Elegets Store] #${o.order_number} — ${headline}`;
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#ffffff;">
+        <div style="background:#0D253F;color:#ffffff;padding:18px 22px;">
+          <h2 style="margin:0;font-size:18px;">Elegets Electronics Store</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">${esc(headline)}</p>
+        </div>
+        <div style="padding:20px 22px;color:#0f172a;font-size:14px;line-height:1.6;">
+          <p>Dear ${esc(o.customer_name)},</p>
+          <p>${intro}</p>
+          <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;">
+            ${itemsHtml}
+            <tr><td style="padding:8px;font-weight:700;">Total (${esc(o.payment_method)} — ${esc(o.payment_status)})</td><td style="padding:8px;font-weight:700;text-align:right;">${inr(o.total_amount)}</td></tr>
+          </table>
+          <p style="margin-top:16px;">
+            <a href="https://elegets.in/shop/account.html" style="display:inline-block;background:#0D253F;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600;">View Order &amp; Track Live</a>
+          </p>
+          <p style="font-size:12px;color:#64748b;margin-top:18px;">Elegets Electronics • Visakha Valley Heights 1, Visakhapatnam, AP 530040 • +91 6302085024</p>
+        </div>
+      </div>`;
+    return { subj, html };
+  }
+
+  function refreshMailModal() {
+    if (!activeMailOrder) return;
+    const { subj, html } = buildOrderEmail(activeMailOrder, document.getElementById('smTemplate').value);
+    activeMailHtml = html;
+    document.getElementById('smSubject').value = subj;
+    document.getElementById('smPreview').innerHTML = html;
+    document.getElementById('smMailtoBtn').href = `mailto:${encodeURIComponent(activeMailOrder.customer_email)}?subject=${encodeURIComponent(subj)}`;
+  }
+
+  window.openShopMailModal = (id) => {
+    const o = bundle.orders.find(x => x.id === id);
+    if (!o) return;
+    activeMailOrder = o;
+    document.getElementById('smTo').value = o.customer_email;
+    document.getElementById('smStatus').innerHTML = '';
+    document.getElementById('smTemplate').value = (o.payment_status === 'PENDING' && o.payment_method !== 'COD') ? 'payment_pending' : (o.order_status === 'SHIPPED' ? 'shipped' : 'status');
+    refreshMailModal();
+    openModal('shopMailModal');
+  };
+  document.getElementById('smTemplate').addEventListener('change', refreshMailModal);
+  document.getElementById('smCopyBtn').addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(activeMailHtml);
+    document.getElementById('smStatus').innerHTML = '<span style="color:var(--green);">HTML copied!</span>';
+  });
+  document.getElementById('smSendBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('smSendBtn');
+    const st = document.getElementById('smStatus');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      const res = await fetch(MAIL_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          to: document.getElementById('smTo').value.trim(),
+          subject: document.getElementById('smSubject').value.trim(),
+          htmlBody: activeMailHtml
+        })
+      });
+      if (!res.ok) throw new Error(`Webhook status ${res.status}`);
+      st.innerHTML = '<span style="color:var(--green);">Email sent successfully!</span>';
+    } catch (err) {
+      st.innerHTML = `<span style="color:var(--red);">Failed: ${esc(err.message)}. Use Open Mail App as fallback.</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Mail Now';
+    }
+  });
+
+  function refreshWaModal() {
+    if (!activeWaOrder) return;
+    const o = activeWaOrder;
+    const tpl = document.getElementById('swTemplate').value;
+    let msg = `Hello ${o.customer_name},\n\nUpdate for your Elegets Store Order *#${o.order_number}*:\nStatus: *${o.order_status}*\nPayment: *${o.payment_status}* (${inr(o.total_amount)})`;
+    if (tpl === 'payment_pending') {
+      msg = `Hello ${o.customer_name},\n\nYour Elegets Store Order *#${o.order_number}* (${inr(o.total_amount)}) has *Payment Pending*.\nPlease complete your payment in your account:\nhttps://elegets.in/shop/account.html`;
+    } else if (tpl === 'shipped') {
+      msg = `Hello ${o.customer_name},\n\nYour Elegets Store Order *#${o.order_number}* has been *SHIPPED*!\nCourier: ${o.tracking_carrier || 'Updated'}\nTracking ID: ${o.tracking_number || 'Check account'}\nTrack here: https://elegets.in/shop/account.html`;
+    } else if (tpl === 'delivered') {
+      msg = `Hello ${o.customer_name},\n\nYour Elegets Store Order *#${o.order_number}* has been *DELIVERED*. Thank you for choosing Elegets Electronics!`;
+    } else {
+      msg += `\n\nTrack your order anytime:\nhttps://elegets.in/shop/account.html`;
+    }
+    document.getElementById('swText').value = msg;
+    const digits = String(o.customer_phone || '').replace(/\D/g, '').slice(-10);
+    document.getElementById('swOpenBtn').href = `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`;
+  }
+
+  window.openShopWaModal = (id) => {
+    const o = bundle.orders.find(x => x.id === id);
+    if (!o) return;
+    activeWaOrder = o;
+    document.getElementById('swPhone').value = o.customer_phone;
+    document.getElementById('swTemplate').value = (o.payment_status === 'PENDING' && o.payment_method !== 'COD') ? 'payment_pending' : (o.order_status === 'SHIPPED' ? 'shipped' : 'status');
+    refreshWaModal();
+    openModal('shopWaModal');
+  };
+  document.getElementById('swTemplate').addEventListener('change', refreshWaModal);
+  document.getElementById('swText').addEventListener('input', () => {
+    if (!activeWaOrder) return;
+    const digits = String(activeWaOrder.customer_phone || '').replace(/\D/g, '').slice(-10);
+    document.getElementById('swOpenBtn').href = `https://wa.me/91${digits}?text=${encodeURIComponent(document.getElementById('swText').value)}`;
+  });
+  document.getElementById('swCopyBtn').addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(document.getElementById('swText').value);
+    alert('WhatsApp message copied!');
+  });
+
+  document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await callAdminApi({
+      action: 'update_ticket',
+      ticket: {
+        id: Number(document.getElementById('tmId').value),
+        status: document.getElementById('tmStatus').value,
+        admin_reply: document.getElementById('tmReply').value.trim()
+      }
+    });
+    closeModal('ticketModal');
+    showMsg('Ticket updated.');
+    await loadAdminData();
+  });
+
+  document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await callAdminApi({
+      action: 'save_settings',
+      settings: {
+        cod_enabled: document.getElementById('setCod').checked,
+        razorpay_enabled: document.getElementById('setRzp').checked,
+        razorpay_test_mode: document.getElementById('setRzpTestMode').checked,
+        upi_qr_enabled: document.getElementById('setUpi').checked,
+        upi_id: document.getElementById('setUpiId').value.trim(),
+        upi_name: document.getElementById('setUpiName').value.trim(),
+        free_shipping_above: Number(document.getElementById('setFreeShip').value),
+        shipping_fee: Number(document.getElementById('setShipFee').value),
+        store_notice: document.getElementById('setNotice').value.trim()
+      }
+    });
+    showMsg('Store & payment settings saved.');
+    await loadAdminData();
+  });
+
+  document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await auth.signInWithEmailAndPassword(document.getElementById('adEmail').value.trim(), document.getElementById('adPwd').value);
+    } catch (err) {
+      document.getElementById('gateAlert').innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+    }
+  });
+  document.getElementById('adminLogoutBtn').onclick = () => auth.signOut();
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      document.getElementById('adminGate').style.display = 'block';
+      document.getElementById('adminApp').style.display = 'none';
+      document.getElementById('adminLogoutBtn').style.display = 'none';
+      return;
+    }
+    try {
+      document.getElementById('adminEmailLabel').textContent = user.email;
+      await loadAdminData();
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
+    } catch (err) {
+      document.getElementById('adminGate').style.display = 'block';
+      document.getElementById('adminApp').style.display = 'none';
+      document.getElementById('gateAlert').innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

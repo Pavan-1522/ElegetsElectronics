@@ -1,0 +1,4 @@
+mv main_home_backup.html index.html
+git add .
+git commit -m "Restore main homepage"
+git push

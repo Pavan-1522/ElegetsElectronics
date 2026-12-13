@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Elegets Store | Electronic Components &amp; Hardware Equipment</title>
+  <link rel="icon" href="https://elegets.in/elegets-logo-cut.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0D253F;
+      --navy-2: #16375C;
+      --cyan: #01B4E4;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #059669;
+      --red: #DC2626;
+      --amber: #D97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; color: var(--navy); }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Notice Bar */
+    .top-bar {
+      background: var(--navy);
+      color: #E2E8F0;
+      font-size: 12.5px;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-bar strong { color: #38BDF8; }
+    .top-links { display: flex; gap: 16px; }
+    .top-links a { color: #CBD5E1; text-decoration: none; }
+    .top-links a:hover { color: #fff; }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+    .nav-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      white-space: nowrap;
+    }
+    .brand img { height: 36px; width: auto; }
+    .brand span.sub { font-size: 0.72rem; font-weight: 600; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F8FAFC;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--cyan); background: #fff; }
+    .search-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-accent { background: var(--cyan); color: #062135; }
+    .btn-accent:hover { background: #22c7f2; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--navy); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .cart-badge {
+      background: var(--cyan);
+      color: #062135;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Offers Strip */
+    .offers-strip {
+      background: #EFF6FF;
+      border-bottom: 1px solid #DBEAFE;
+      padding: 9px 20px;
+      font-size: 13px;
+      color: #1E3A8A;
+    }
+    .offers-strip-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .offer-pill {
+      background: #fff;
+      border: 1px dashed #3B82F6;
+      color: #1D4ED8;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Layout */
+    .container { max-width: 1320px; margin: 0 auto; padding: 28px 20px 60px; }
+    .catalog-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .cat-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cat-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .sort-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+    .p-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .p-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(13, 37, 63, 0.07); }
+    .p-img-wrap {
+      height: 190px;
+      background: #F1F5F9;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .p-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .p-discount {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    .p-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .p-meta { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .p-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; cursor: pointer; }
+    .p-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; flex: 1; }
+    .p-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+    .p-price { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .p-mrp { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+    .p-stock { font-size: 12px; margin-left: auto; font-weight: 600; }
+    .in-stock { color: var(--green); }
+    .out-stock { color: var(--red); }
+
+    /* Cart Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 200;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(430px, 100vw);
+      background: #fff;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+    .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--border); background: #F8FAFC; }
+    .cart-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .cart-item img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; background: #F1F5F9; }
+    .qty-ctrl { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+    .qty-ctrl button { background: #F8FAFC; border: none; padding: 3px 10px; cursor: pointer; font-weight: 600; }
+    .qty-ctrl span { padding: 3px 10px; font-size: 13px; font-weight: 600; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .alert-err { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+    .alert-ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .alert-info { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+
+    .pay-option {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .pay-option.selected { border-color: var(--navy); background: #F8FAFC; }
+
+    /* Footer */
+    footer { background: var(--navy); color: #CBD5E1; padding: 44px 20px 24px; }
+    .footer-grid { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .footer-grid h4 { color: #fff; margin-bottom: 10px; font-size: 14px; }
+    .footer-grid a { color: #CBD5E1; text-decoration: none; display: block; font-size: 13px; margin-bottom: 7px; }
+    .footer-grid a:hover { color: var(--cyan); }
+    .footer-bottom { max-width: 1320px; margin: 18px auto 0; font-size: 12.5px; color: #94A3B8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div id="storeNoticeText"><i class="fas fa-truck"></i> Pan-India Dispatch within 24–48 Hours | <strong>Tested Genuine Components</strong></div>
+  <div class="top-links">
+    <a href="../index.html"><i class="fas fa-home"></i> Main Site</a>
+    <a href="account.html"><i class="fas fa-box"></i> Track Orders</a>
+    <a href="account.html#tickets"><i class="fas fa-headset"></i> Support &amp; Tickets</a>
+    <a href="../admin/shop_admin.html"><i class="fas fa-user-shield"></i> Admin</a>
+  </div>
+</div>
+
+<header>
+  <div class="nav-shell">
+    <a href="index.html" class="brand">
+      <img src="https://elegets.in/elegets-logo-cut.png" alt="Elegets Electronics">
+      <div>Elegets Store<span class="sub">Components &amp; Hardware</span></div>
+    </a>
+
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="search" id="searchInput" placeholder="Search ESP32, sensors, motor drivers, 3D enclosures, SKU...">
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" class="btn btn-accent" id="openProjReqBtn"><i class="fas fa-microchip"></i> Project Request</button>
+      <button type="button" class="btn btn-outline" id="authNavBtn"><i class="fas fa-user"></i> Sign In</button>
+      <a href="account.html" class="btn btn-outline" id="accountNavBtn" style="display:none;"><i class="fas fa-user-circle"></i> <span id="navUserName">Account</span></a>
+      <button type="button" class="btn btn-primary" id="openCartBtn">
+        <i class="fas fa-shopping-cart"></i> Cart <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="offers-strip" id="offersStrip" style="display:none;">
+  <div class="offers-strip-inner" id="offersStripInner"></div>
+</div>
+
+<main class="container">
+  <div class="catalog-toolbar">
+    <div class="cat-pills" id="categoryPills"></div>
+    <select class="sort-select" id="sortSelect">
+      <option value="featured">Sort: Featured</option>
+      <option value="price_asc">Price: Low to High</option>
+      <option value="price_desc">Price: High to Low</option>
+      <option value="name_asc">Name: A to Z</option>
+    </select>
+  </div>
+
+  <div id="productsGrid" class="product-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted);">Loading catalog...</div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>Elegets Electronics</h4>
+      <p style="font-size:13px;line-height:1.6;">Electronic Components, Microcontrollers, Sensors, 3D-Printed Enclosures &amp; Custom Hardware Equipment shipped across India.</p>
+    </div>
+    <div>
+      <h4>Customer Account</h4>
+      <a href="account.html">My Orders &amp; Tracking</a>
+      <a href="account.html#addresses">Saved Addresses</a>
+      <a href="account.html#tickets">Raise Support Ticket</a>
+    </div>
+    <div>
+      <h4>Policies</h4>
+      <a href="terms.html">Terms &amp; Conditions</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund &amp; Cancellation Policy</a>
+      <a href="shipping.html">Shipping &amp; Delivery Policy</a>
+    </div>
+    <div>
+      <h4>Contact &amp; Dispatch Hub</h4>
+      <p style="font-size:12.5px;line-height:1.6;">
+        Visakha Valley Heights 1, 1, Veterinary Colony, Visakhavalley heights, Visakhapatnam, Andhra Pradesh 530040<br>
+        Email: contact.elegets@gmail.com<br>
+        Phone: +91 6302085024
+      </p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Elegets Electronics. All rights reserved.</span>
+    <span>Payments secured with server-side verification.</span>
+  </div>
+</footer>
+
+<!-- Cart Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3 style="margin:0;font-size:16px;">Your Cart</h3>
+    <button type="button" class="close-btn" id="closeCartBtn">&times;</button>
+  </div>
+  <div class="drawer-body" id="cartItemsWrap"></div>
+  <div class="drawer-foot">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input type="text" id="couponInput" placeholder="Offer code (e.g. ELEGETS10)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;text-transform:uppercase;">
+      <button type="button" class="btn btn-outline btn-sm" id="applyCouponBtn">Apply</button>
+    </div>
+    <div id="couponMsg" style="font-size:12px;margin-bottom:8px;"></div>
+    <div id="cartTotals" style="font-size:13.5px;margin-bottom:12px;"></div>
+    <button type="button" class="btn btn-primary" id="proceedCheckoutBtn" style="width:100%;">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- Product Detail Modal -->
+<div class="modal-bg" id="productModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="pmTitle" style="margin:0;font-size:17px;">Product Details</h3>
+      <button type="button" class="close-btn" onclick="closeModal('productModal')">&times;</button>
+    </div>
+    <div id="pmBody"></div>
+  </div>
+</div>
+
+<!-- Auth Modal (Sign In / Create Account / Forgot Password) -->
+<div class="modal-bg" id="authModal">
+  <div class="modal-card" style="max-width:460px;">
+    <div class="modal-head">
+      <h3 id="authTitle" style="margin:0;font-size:17px;">Sign In to Elegets Store</h3>
+      <button type="button" class="close-btn" onclick="closeModal('authModal')">&times;</button>
+    </div>
+    <div id="authAlert"></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button type="button" class="btn btn-primary btn-sm" id="tabSignInBtn" style="flex:1;">Sign In</button>
+      <button type="button" class="btn btn-outline btn-sm" id="tabSignUpBtn" style="flex:1;">Create Account</button>
+    </div>
+    <form id="authForm">
+      <div id="signUpOnlyFields" style="display:none;">
+        <div class="field"><label>Full Name *</label><input id="authName" placeholder="Your full name"></div>
+        <div class="field"><label>Phone Number *</label><input id="authPhone" placeholder="+91 9876543210"></div>
+        <div class="field"><label>Default Shipping Address *</label><input id="authAddrLine" placeholder="House/Flat, Street, Area"></div>
+        <div class="grid-2">
+          <div class="field"><label>City *</label><input id="authCity" placeholder="Visakhapatnam"></div>
+          <div class="field"><label>Pincode *</label><input id="authPin" placeholder="530040"></div>
+        </div>
+        <div class="field"><label>State *</label><input id="authState" placeholder="Andhra Pradesh"></div>
+      </div>
+      <div class="field"><label>Email *</label><input type="email" id="authEmail" required placeholder="you@example.com"></div>
+      <div class="field"><label>Password *</label><input type="password" id="authPassword" required placeholder="Min 6 characters"></div>
+      <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;margin-top:6px;">Sign In</button>
+      <div style="text-align:right;margin-top:10px;">
+        <button type="button" id="forgotPwdBtn" style="background:none;border:none;color:var(--cyan);font-size:12.5px;cursor:pointer;">Forgot Password?</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 style="margin:0;font-size:17px;">Secure Checkout</h3>
+      <button type="button" class="close-btn" onclick="closeModal('checkoutModal')">&times;</button>
+    </div>
+    <div id="checkoutAlert"></div>
+    <form id="checkoutForm">
+      <div id="savedAddrSection" style="display:none;margin-bottom:14px;">
+        <label style="font-size:12.5px;font-weight:600;color:var(--navy);display:block;margin-bottom:6px;">Saved Addresses</label>
+        <select id="savedAddrSelect" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;"></select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Full Name *</label><input id="coName" required></div>
+        <div class="field"><label>Phone Number *</label><input id="coPhone" required></div>
+      </div>
+      <div class="field"><label>Address Line *</label><input id="coLine1" required placeholder="House/Door No, Street, Landmark"></div>
+      <div class="grid-2">
+        <div class="field"><label>City *</label><input id="coCity" required></div>
+        <div class="field"><label>State *</label><input id="coState" required></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Pincode *</label><input id="coPin" required pattern="\d{6}" title="6-digit Indian pincode"></div>
+        <div class="field" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500;cursor:pointer;">
+            <input type="checkbox" id="coSaveAddr" checked style="width:auto;"> Save address to my account
+          </label>
+        </div>
+      </div>
+
+      <h4 style="font-size:14px;margin:14px 0 8px;">Payment Method</h4>
+      <div id="paymentMethodsList"></div>
+
+      <div id="upiQrCheckoutBox" style="display:none;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <img id="coUpiQrImg" src="" alt="UPI QR" style="width:140px;height:140px;border-radius:8px;border:1px solid var(--border);background:#fff;">
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:13px;font-weight:600;color:var(--navy);">Scan &amp; Pay: <span id="coUpiAmtLabel"></span></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">UPI ID: <strong id="coUpiIdLabel"></strong></div>
+            <div class="field" style="margin-bottom:0;">
+              <label>UPI Transaction / UTR Number *</label>
+              <input id="coUtrInput" placeholder="Enter 12-digit UTR after paying">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="coSummaryBox" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;margin-bottom:14px;"></div>
+      <button type="submit" class="btn btn-primary" id="placeOrderBtn" style="width:100%;">Confirm &amp; Place Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- Custom Project Request Modal (Same as projects.html) -->
+<div class="modal-bg" id="projectRequestModal">
+  <div class="modal-card" style="width:min(760px,100%);">
+    <div class="modal-head">
+      <h3 style="margin:0;font-size:17px;"><i class="fas fa-microchip" style="color:var(--cyan);margin-right:6px;"></i> Custom Hardware / Software Project Request</h3>
+      <button type="button" class="close-btn" onclick="closeModal('projectRequestModal')">&times;</button>
+    </div>
+    <div id="prAlert"></div>
+    <div id="prSuccessBox" style="display:none;"></div>
+    <form id="prForm">
+      <div class="grid-2">
+        <div class="field"><label>Full Name *</label><input id="prName" required></div>
+        <div class="field"><label>Email *</label><input type="email" id="prEmail" required></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Phone Number *</label><input id="prPhone" required></div>
+        <div class="field"><label>Alternate Phone</label><input id="prAltPhone"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>College / Organization *</label><input id="prCollege" required></div>
+        <div class="field"><label>Degree *</label>
+          <select id="prDegree" required>
+            <option value="">Select Degree</option>
+            <option>B.Tech / B.E.</option><option>M.Tech / M.E.</option><option>Diploma</option>
+            <option>B.Sc / M.Sc</option><option>PhD / Research</option><option>Industry / Startup</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Department *</label><input id="prDept" placeholder="e.g. ECE, CSE, EEE" required></div>
+        <div class="field"><label>Year of Study *</label>
+          <select id="prYear" required>
+            <option value="">Select Year</option>
+            <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Passout / Professional</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Roll Number (Optional)</label><input id="prRoll"></div>
+        <div class="field"><label>Select Project *</label>
+          <select id="prSelect" required>
+            <option value="">Choose a project or Custom</option>
+            <option>Smart IoT Energy Meter &amp; Theft Detection</option>
+            <option>AI-Based Smart Agriculture &amp; Automated Irrigation</option>
+            <option>Autonomous Obstacle Avoiding &amp; Fire Fighting Robot</option>
+            <option>EV Battery Management System (BMS) with IoT</option>
+            <option>Industrial IoT Predictive Maintenance Monitor</option>
+            <option>VLSI Low-Power ALU / RISC-V Core Design</option>
+            <option value="Custom">Custom (Enter Your Own Idea)</option>
+          </select>
+        </div>
+      </div>
+      <div id="prCustomFields" style="display:none;background:#F0F9FF;border:1px dashed var(--cyan);border-radius:10px;padding:12px;margin-bottom:12px;">
+        <div class="field"><label>Custom Project Name *</label><input id="prCustomName" placeholder="Enter your project title"></div>
+        <div class="field" style="margin-bottom:0;"><label>Custom Project Description *</label><textarea id="prCustomDesc" rows="2" placeholder="Describe hardware sensors, microcontrollers, and working flow..."></textarea></div>
+      </div>
+      <div class="field">
+        <label>Companion Software Platform *</label>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;padding:6px 0;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:0;"><input type="radio" name="prPlatform" value="App" style="width:auto;"> Mobile App</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:0;"><input type="radio" name="prPlatform" value="Website" style="width:auto;"> Website Dashboard</label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:0;"><input type="radio" name="prPlatform" value="None" checked style="width:auto;"> Hardware Only (None)</label>
+        </div>
+      </div>
+      <div class="field"><label>Extra Features Required</label><textarea id="prExtra" rows="2" placeholder="Any extra sensors, GSM alerts, 3D enclosure, etc."></textarea></div>
+      <div class="field"><label>Delivery Address *</label><input id="prAddr" required placeholder="House/Door No, Street, Area"></div>
+      <div class="grid-2">
+        <div class="field"><label>City *</label><input id="prCity" required></div>
+        <div class="field"><label>State *</label><input id="prState" required></div>
+      </div>
+      <div class="field"><label>Pincode *</label><input id="prPin" required pattern="\d{6}"></div>
+      <button type="submit" class="btn btn-primary" id="prSubmitBtn" style="width:100%;">Submit Project Request</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="shop-config.js"></script>
+<script>
+  const { supabase: sb, auth, esc, safeUrl, inr, callUserApi } = window.ElegetsShop;
+
+  let allProducts = [];
+  let allOffers = [];
+  let storeSettings = {
+    cod_enabled: true,
+    razorpay_enabled: false,
+    upi_qr_enabled: true,
+    upi_id: '6302085024-6@ybl',
+    upi_name: 'Elegets Electronics',
+    free_shipping_above: 999,
+    shipping_fee: 60
+  };
+  let activeCategory = 'ALL';
+  let appliedOffer = null;
+  let userProfile = null;
+  let authMode = 'signin';
+  let cart = JSON.parse(localStorage.getItem('elegets_shop_cart') || '[]');
+
+  window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+  const openModal = (id) => document.getElementById(id).classList.add('open');
+
+  function saveCart() {
+    localStorage.setItem('elegets_shop_cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function calcTotals() {
+    const subtotal = cart.reduce((s, item) => s + Number(item.price) * item.qty, 0);
+    let discount = 0;
+    if (appliedOffer && subtotal >= Number(appliedOffer.min_order_amount || 0)) {
+      if (appliedOffer.discount_type === 'PERCENT') {
+        discount = (subtotal * Number(appliedOffer.discount_value)) / 100;
+        if (appliedOffer.max_discount != null) discount = Math.min(discount, Number(appliedOffer.max_discount));
+      } else {
+        discount = Math.min(subtotal, Number(appliedOffer.discount_value));
+      }
+      discount = Number(discount.toFixed(2));
+    }
+    const afterDisc = Math.max(0, subtotal - discount);
+    const shipping = afterDisc === 0 ? 0 : (afterDisc >= Number(storeSettings.free_shipping_above || 0) ? 0 : Number(storeSettings.shipping_fee || 0));
+    const total = Number((afterDisc + shipping).toFixed(2));
+    return { subtotal, discount, shipping, total };
+  }
+
+  function renderCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+
+    const wrap = document.getElementById('cartItemsWrap');
+    if (cart.length === 0) {
+      wrap.innerHTML = '<div style="text-align:center;padding:48px 16px;color:var(--muted);">Your cart is empty.</div>';
+      document.getElementById('cartTotals').innerHTML = '';
+      document.getElementById('proceedCheckoutBtn').disabled = true;
+      return;
+    }
+
+    document.getElementById('proceedCheckoutBtn').disabled = false;
+    wrap.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <img src="${esc(safeUrl(item.image_url) || 'https://elegets.in/elegets-logo-cut.png')}" alt="">
+        <div style="flex:1;">
+          <div style="font-size:13.5px;font-weight:600;">${esc(item.name)}</div>
+          <div style="font-size:12.5px;color:var(--muted);">${inr(item.price)} each</div>
+          <div class="qty-ctrl">
+            <button type="button" onclick="updateQty(${item.id}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button type="button" onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;font-size:13.5px;">${inr(item.price * item.qty)}</div>
+          <button type="button" onclick="removeCartItem(${item.id})" style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;margin-top:8px;">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    const t = calcTotals();
+    document.getElementById('cartTotals').innerHTML = `
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Subtotal</span><span>${inr(t.subtotal)}</span></div>
+      ${t.discount > 0 ? `<div style="display:flex;justify-content:space-between;margin-bottom:4px;color:var(--green);"><span>Offer (${esc(appliedOffer.code)})</span><span>-${inr(t.discount)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Shipping</span><span>${t.shipping === 0 ? 'FREE' : inr(t.shipping)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15.5px;border-top:1px solid var(--border);padding-top:6px;"><span>Total</span><span>${inr(t.total)}</span></div>
+    `;
+  }
+
+  window.addToCart = (id) => {
+    const prod = allProducts.find(p => p.id === id);
+    if (!prod || prod.stock <= 0) return;
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+      if (existing.qty < prod.stock) existing.qty += 1;
+    } else {
+      cart.push({ id: prod.id, name: prod.name, price: prod.price, image_url: prod.image_url, qty: 1 });
+    }
+    saveCart();
+    openCartDrawer();
+  };
+
+  window.updateQty = (id, delta) => {
+    const item = cart.find(c => c.id === id);
+    const prod = allProducts.find(p => p.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+    else if (prod && item.qty > prod.stock) item.qty = prod.stock;
+    saveCart();
+  };
+
+  window.removeCartItem = (id) => {
+    cart = cart.filter(c => c.id !== id);
+    saveCart();
+  };
+
+  function openCartDrawer() {
+    document.getElementById('drawerBackdrop').classList.add('open');
+    document.getElementById('cartDrawer').classList.add('open');
+  }
+  function closeCartDrawer() {
+    document.getElementById('drawerBackdrop').classList.remove('open');
+    document.getElementById('cartDrawer').classList.remove('open');
+  }
+
+  document.getElementById('openCartBtn').onclick = openCartDrawer;
+  document.getElementById('closeCartBtn').onclick = closeCartDrawer;
+  document.getElementById('drawerBackdrop').onclick = closeCartDrawer;
+
+  window.openProductDetail = (id) => {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('pmTitle').textContent = p.name;
+    const specs = Array.isArray(p.specs) ? p.specs : [];
+    document.getElementById('pmBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+        <img src="${esc(safeUrl(p.image_url) || 'https://elegets.in/elegets-logo-cut.png')}" style="width:100%;height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600;">${esc(p.category)} • SKU: ${esc(p.sku)}</div>
+          <div style="font-size:22px;font-weight:700;color:var(--navy);margin:8px 0;">${inr(p.price)} ${p.mrp > p.price ? `<span style="font-size:14px;color:var(--muted);text-decoration:line-through;">${inr(p.mrp)}</span>` : ''}</div>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">${esc(p.short_desc || '')}</p>
+          ${specs.length ? `<ul style="padding-left:18px;font-size:13px;margin-bottom:14px;">${specs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+          <button type="button" class="btn btn-primary" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id});closeModal('productModal');" style="width:100%;">${p.stock > 0 ? 'Add to Cart' : 'Out of Stock'}</button>
+        </div>
+      </div>
+    `;
+    openModal('productModal');
+  };
+
+  function renderProducts() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sort = document.getElementById('sortSelect').value;
+    let list = allProducts.filter(p => {
+      const catMatch = activeCategory === 'ALL' || p.category === activeCategory;
+      const qMatch = !q || `${p.name} ${p.sku} ${p.category} ${p.short_desc || ''}`.toLowerCase().includes(q);
+      return catMatch && qMatch;
+    });
+
+    if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+    else if (sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+    else if (sort === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name));
+
+    const grid = document.getElementById('productsGrid');
+    if (list.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted);">No products match your search or category filter.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(p => {
+      const disc = p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return `
+        <article class="p-card">
+          <div class="p-img-wrap" onclick="openProductDetail(${p.id})">
+            <img src="${esc(safeUrl(p.image_url) || 'https://elegets.in/elegets-logo-cut.png')}" alt="${esc(p.name)}">
+            ${disc > 0 ? `<span class="p-discount">${disc}% OFF</span>` : ''}
+          </div>
+          <div class="p-body">
+            <div class="p-meta">${esc(p.category)} • ${esc(p.sku)}</div>
+            <div class="p-title" onclick="openProductDetail(${p.id})">${esc(p.name)}</div>
+            <div class="p-desc">${esc((p.short_desc || '').slice(0, 90))}${(p.short_desc || '').length > 90 ? '...' : ''}</div>
+            <div class="p-price-row">
+              <span class="p-price">${inr(p.price)}</span>
+              ${p.mrp > p.price ? `<span class="p-mrp">${inr(p.mrp)}</span>` : ''}
+              <span class="p-stock ${p.stock > 0 ? 'in-stock' : 'out-stock'}">${p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}</span>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%;" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">
+              <i class="fas fa-cart-plus"></i> ${p.stock > 0 ? 'Add to Cart' : 'Unavailable'}
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderCategories() {
+    const cats = ['ALL', ...new Set(allProducts.map(p => p.category))];
+    document.getElementById('categoryPills').innerHTML = cats.map(c =>
+      `<button type="button" class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${esc(c)}')">${c === 'ALL' ? 'All Products' : esc(c)}</button>`
+    ).join('');
+  }
+  window.setCategory = (cat) => {
+    activeCategory = cat;
+    renderCategories();
+    renderProducts();
+  };
+
+  document.getElementById('searchInput').addEventListener('input', renderProducts);
+  document.getElementById('sortSelect').addEventListener('change', renderProducts);
+
+  // Coupon Apply
+  document.getElementById('applyCouponBtn').addEventListener('click', () => {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const msg = document.getElementById('couponMsg');
+    if (!code) {
+      appliedOffer = null;
+      msg.innerHTML = '';
+      renderCart();
+      return;
+    }
+    const found = allOffers.find(o => o.code.toUpperCase() === code && (!o.expires_at || new Date(o.expires_at).getTime() > Date.now()));
+    if (!found) {
+      msg.innerHTML = '<span style="color:var(--red);">Invalid or expired offer code.</span>';
+      return;
+    }
+    const sub = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+    if (sub < Number(found.min_order_amount || 0)) {
+      msg.innerHTML = `<span style="color:var(--amber);">Minimum order ${inr(found.min_order_amount)} required for ${esc(found.code)}.</span>`;
+      return;
+    }
+    appliedOffer = found;
+    msg.innerHTML = `<span style="color:var(--green);">Applied: ${esc(found.title)}</span>`;
+    renderCart();
+  });
+
+  // Auth Modal Logic
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('signUpOnlyFields').style.display = mode === 'signup' ? 'block' : 'none';
+    document.getElementById('authTitle').textContent = mode === 'signup' ? 'Create Your Elegets Account' : 'Sign In to Elegets Store';
+    document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Create Account' : 'Sign In';
+    document.getElementById('tabSignInBtn').className = mode === 'signin' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('tabSignUpBtn').className = mode === 'signup' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('authAlert').innerHTML = '';
+  }
+  document.getElementById('authNavBtn').onclick = () => { setAuthMode('signin'); openModal('authModal'); };
+  document.getElementById('tabSignInBtn').onclick = () => setAuthMode('signin');
+  document.getElementById('tabSignUpBtn').onclick = () => setAuthMode('signup');
+
+  document.getElementById('forgotPwdBtn').onclick = async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    const al = document.getElementById('authAlert');
+    if (!email) { al.innerHTML = '<div class="alert alert-err">Enter your email first to reset password.</div>'; return; }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      al.innerHTML = '<div class="alert alert-ok">Password reset link sent to your email.</div>';
+    } catch (e) {
+      al.innerHTML = `<div class="alert alert-err">${esc(e.message)}</div>`;
+    }
+  };
+
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const al = document.getElementById('authAlert');
+    const email = document.getElementById('authEmail').value.trim();
+    const pwd = document.getElementById('authPassword').value;
+    al.innerHTML = '';
+    try {
+      if (authMode === 'signup') {
+        const name = document.getElementById('authName').value.trim();
+        const phone = document.getElementById('authPhone').value.trim();
+        const line1 = document.getElementById('authAddrLine').value.trim();
+        const city = document.getElementById('authCity').value.trim();
+        const pin = document.getElementById('authPin').value.trim();
+        const state = document.getElementById('authState').value.trim();
+        if (!name || !phone || !line1 || !city || !pin || !state) {
+          al.innerHTML = '<div class="alert alert-err">Please fill all account &amp; address fields.</div>';
+          return;
+        }
+        const cred = await auth.createUserWithEmailAndPassword(email, pwd);
+        await cred.user.updateProfile({ displayName: name });
+        await callUserApi({
+          action: 'upsert_profile',
+          full_name: name,
+          phone,
+          email,
+          saved_addresses: [{ label: 'Home / Default', line1, city, state, pincode: pin }]
+        });
+      } else {
+        await auth.signInWithEmailAndPassword(email, pwd);
+      }
+      closeModal('authModal');
+    } catch (err) {
+      al.innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+    }
+  });
+
+  // Checkout Opening
+  let selectedPayMethod = '';
+  function renderPaymentMethods(total) {
+    const opts = [];
+    if (storeSettings.upi_qr_enabled) opts.push({ key: 'UPI_QR', title: 'Direct UPI QR / GPay / PhonePe', desc: 'Scan QR and enter UTR reference (Instant verification)' });
+    if (storeSettings.razorpay_enabled) opts.push({ key: 'RAZORPAY', title: 'Online Payment (Razorpay)', desc: 'Cards, UPI, NetBanking & Wallets' });
+    if (storeSettings.cod_enabled) opts.push({ key: 'COD', title: 'Cash on Delivery (COD)', desc: 'Pay in cash or UPI upon delivery' });
+
+    if (opts.length === 0) {
+      document.getElementById('paymentMethodsList').innerHTML = '<div class="alert alert-err">Payments are currently disabled by the store administrator.</div>';
+      document.getElementById('placeOrderBtn').disabled = true;
+      return;
+    }
+    document.getElementById('placeOrderBtn').disabled = false;
+    if (!opts.some(o => o.key === selectedPayMethod)) selectedPayMethod = opts[0].key;
+
+    document.getElementById('paymentMethodsList').innerHTML = opts.map(o => `
+      <label class="pay-option ${selectedPayMethod === o.key ? 'selected' : ''}" onclick="selectPayMethod('${o.key}')">
+        <input type="radio" name="payMethod" value="${o.key}" ${selectedPayMethod === o.key ? 'checked' : ''} style="margin-top:3px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:600;">${esc(o.title)}</div>
+          <div style="font-size:12px;color:var(--muted);">${esc(o.desc)}</div>
+        </div>
+      </label>
+    `).join('');
+
+    const upiBox = document.getElementById('upiQrCheckoutBox');
+    if (selectedPayMethod === 'UPI_QR') {
+      upiBox.style.display = 'block';
+      const upiId = storeSettings.upi_id || '6302085024-6@ybl';
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(storeSettings.upi_name || 'Elegets Electronics')}&am=${total.toFixed(2)}&cu=INR`;
+      document.getElementById('coUpiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+      document.getElementById('coUpiAmtLabel').textContent = inr(total);
+      document.getElementById('coUpiIdLabel').textContent = upiId;
+    } else {
+      upiBox.style.display = 'none';
+    }
+  }
+
+  window.selectPayMethod = (key) => {
+    selectedPayMethod = key;
+    renderPaymentMethods(calcTotals().total);
+  };
+
+  document.getElementById('proceedCheckoutBtn').addEventListener('click', async () => {
+    if (!auth.currentUser) {
+      closeCartDrawer();
+      setAuthMode('signin');
+      document.getElementById('authAlert').innerHTML = '<div class="alert alert-info">Please sign in or create an account to place your order and track it anytime.</div>';
+      openModal('authModal');
+      return;
+    }
+    closeCartDrawer();
+    document.getElementById('checkoutAlert').innerHTML = '';
+
+    // Populate user profile & saved addresses
+    try {
+      const res = await callUserApi({ action: 'get_profile' });
+      userProfile = res.profile;
+    } catch {}
+
+    document.getElementById('coName').value = userProfile?.full_name || auth.currentUser.displayName || '';
+    document.getElementById('coPhone').value = userProfile?.phone || '';
+
+    const addrs = Array.isArray(userProfile?.saved_addresses) ? userProfile.saved_addresses : [];
+    const selWrap = document.getElementById('savedAddrSection');
+    const sel = document.getElementById('savedAddrSelect');
+    if (addrs.length > 0) {
+      selWrap.style.display = 'block';
+      sel.innerHTML = addrs.map((a, idx) => `<option value="${idx}">${esc(a.label || 'Saved')}: ${esc(a.line1)}, ${esc(a.city)} - ${esc(a.pincode)}</option>`).join('') + '<option value="new">+ Enter a new address</option>';
+      const fillAddr = (idx) => {
+        if (idx === 'new') {
+          document.getElementById('coLine1').value = '';
+          document.getElementById('coCity').value = '';
+          document.getElementById('coState').value = '';
+          document.getElementById('coPin').value = '';
+        } else {
+          const a = addrs[Number(idx)];
+          if (a) {
+            document.getElementById('coLine1').value = a.line1 || '';
+            document.getElementById('coCity').value = a.city || '';
+            document.getElementById('coState').value = a.state || '';
+            document.getElementById('coPin').value = a.pincode || '';
+          }
+        }
+      };
+      fillAddr(0);
+      sel.onchange = () => fillAddr(sel.value);
+    } else {
+      selWrap.style.display = 'none';
+    }
+
+    const t = calcTotals();
+    document.getElementById('coSummaryBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between;"><span>Items (${cart.reduce((s, i) => s + i.qty, 0)})</span><span>${inr(t.subtotal)}</span></div>
+      ${t.discount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--green);"><span>Discount (${esc(appliedOffer.code)})</span><span>-${inr(t.discount)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between;"><span>Shipping</span><span>${t.shipping === 0 ? 'FREE' : inr(t.shipping)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);"><span>Order Total</span><span>${inr(t.total)}</span></div>
+    `;
+    renderPaymentMethods(t.total);
+    openModal('checkoutModal');
+  });
+
+  document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const al = document.getElementById('checkoutAlert');
+    const btn = document.getElementById('placeOrderBtn');
+    const utr = document.getElementById('coUtrInput').value.trim();
+
+    if (selectedPayMethod === 'UPI_QR' && utr.length < 4) {
+      al.innerHTML = '<div class="alert alert-err">Please enter your UPI Transaction / UTR number.</div>';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Processing Order...';
+    al.innerHTML = '';
+
+    try {
+      const res = await callUserApi({
+        action: 'place_order',
+        items: cart.map(c => ({ product_id: c.id, qty: c.qty })),
+        customer_name: document.getElementById('coName').value.trim(),
+        customer_phone: document.getElementById('coPhone').value.trim(),
+        customer_email: auth.currentUser.email,
+        shipping_address: {
+          label: 'Shipping',
+          line1: document.getElementById('coLine1').value.trim(),
+          city: document.getElementById('coCity').value.trim(),
+          state: document.getElementById('coState').value.trim(),
+          pincode: document.getElementById('coPin').value.trim()
+        },
+        payment_method: selectedPayMethod,
+        payment_reference: selectedPayMethod === 'UPI_QR' ? utr : null,
+        offer_code: appliedOffer ? appliedOffer.code : null,
+        save_address_to_profile: document.getElementById('coSaveAddr').checked
+      });
+
+      if (selectedPayMethod === 'RAZORPAY' && res.razorpay) {
+        const rzp = new window.Razorpay({
+          key: res.razorpay.key_id,
+          amount: res.razorpay.amount_paise,
+          currency: 'INR',
+          order_id: res.razorpay.order_id,
+          name: 'Elegets Electronics',
+          description: `Order ${res.order.order_number}`,
+          prefill: { name: res.order.customer_name, email: res.order.customer_email, contact: res.order.customer_phone },
+          theme: { color: '#0D253F' },
+          handler: async (resp) => {
+            await callUserApi({
+              action: 'verify_razorpay_order',
+              order_number: res.order.order_number,
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature
+            });
+            cart = [];
+            saveCart();
+            window.location.href = `account.html?placed=${encodeURIComponent(res.order.order_number)}`;
+          },
+          modal: {
+            ondismiss: () => {
+              cart = [];
+              saveCart();
+              window.location.href = `account.html?placed=${encodeURIComponent(res.order.order_number)}&pay=pending`;
+            }
+          }
+        });
+        rzp.open();
+        btn.disabled = false;
+        btn.textContent = 'Confirm & Place Order';
+        return;
+      }
+
+      cart = [];
+      saveCart();
+      window.location.href = `account.html?placed=${encodeURIComponent(res.order.order_number)}`;
+    } catch (err) {
+      al.innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+      btn.disabled = false;
+      btn.textContent = 'Confirm & Place Order';
+    }
+  });
+
+  // Auth State Observer
+  auth.onAuthStateChanged((user) => {
+    const signInBtn = document.getElementById('authNavBtn');
+    const accBtn = document.getElementById('accountNavBtn');
+    if (user) {
+      signInBtn.style.display = 'none';
+      accBtn.style.display = 'inline-flex';
+      document.getElementById('navUserName').textContent = (user.displayName || user.email.split('@')[0]).slice(0, 18);
+    } else {
+      signInBtn.style.display = 'inline-flex';
+      accBtn.style.display = 'none';
+    }
+  });
+
+  // Initial Load
+  async function initStore() {
+    renderCart();
+    const [prodRes, offerRes, setRes] = await Promise.all([
+      sb.from('shop_products').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+      sb.from('shop_offers').select('*').eq('is_active', true),
+      sb.from('shop_settings').select('*').eq('id', 1).maybeSingle()
+    ]);
+
+    allProducts = prodRes.data || [];
+    allOffers = offerRes.data || [];
+    if (setRes.data) storeSettings = { ...storeSettings, ...setRes.data };
+
+    if (storeSettings.store_notice) {
+      document.getElementById('storeNoticeText').innerHTML = `<i class="fas fa-truck"></i> ${esc(storeSettings.store_notice)}`;
+    }
+    if (allOffers.length > 0) {
+      document.getElementById('offersStrip').style.display = 'block';
+      document.getElementById('offersStripInner').innerHTML = '<strong>Active Offers:</strong> ' + allOffers.map(o =>
+        `<span class="offer-pill" onclick="navigator.clipboard?.writeText('${esc(o.code)}');document.getElementById('couponInput').value='${esc(o.code)}';">${esc(o.code)} — ${esc(o.title)}</span>`
+      ).join('');
+    }
+    renderCategories();
+    renderProducts();
+  }
+  initStore();
+
+  // Custom Project Request Modal Logic (matches projects.html)
+  document.getElementById('openProjReqBtn').onclick = () => {
+    document.getElementById('prAlert').innerHTML = '';
+    document.getElementById('prSuccessBox').style.display = 'none';
+    document.getElementById('prForm').style.display = 'block';
+    if (auth.currentUser) {
+      document.getElementById('prEmail').value = auth.currentUser.email || '';
+      if (auth.currentUser.displayName) document.getElementById('prName').value = auth.currentUser.displayName;
+    }
+    openModal('projectRequestModal');
+  };
+  document.getElementById('prSelect').addEventListener('change', (e) => {
+    const isCust = e.target.value === 'Custom';
+    document.getElementById('prCustomFields').style.display = isCust ? 'block' : 'none';
+    document.getElementById('prCustomName').required = isCust;
+    document.getElementById('prCustomDesc').required = isCust;
+  });
+  document.getElementById('prForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('prSubmitBtn');
+    const al = document.getElementById('prAlert');
+    al.innerHTML = '';
+    btn.disabled = true;
+    btn.textContent = 'Submitting Request...';
+    const selProj = document.getElementById('prSelect').value;
+    const isCust = selProj === 'Custom';
+    const platform = document.querySelector('input[name="prPlatform"]:checked')?.value || 'None';
+    const payload = {
+      full_name: document.getElementById('prName').value.trim(),
+      email: document.getElementById('prEmail').value.trim(),
+      phone: document.getElementById('prPhone').value.trim(),
+      alternate_phone: document.getElementById('prAltPhone').value.trim() || null,
+      college_name: document.getElementById('prCollege').value.trim(),
+      degree: document.getElementById('prDegree').value,
+      department: document.getElementById('prDept').value.trim(),
+      year_of_study: document.getElementById('prYear').value,
+      roll_number: document.getElementById('prRoll').value.trim() || null,
+      address_line: document.getElementById('prAddr').value.trim(),
+      city: document.getElementById('prCity').value.trim(),
+      state: document.getElementById('prState').value.trim(),
+      pincode: document.getElementById('prPin').value.trim(),
+      selected_project: selProj,
+      custom_project_name: isCust ? document.getElementById('prCustomName').value.trim() : null,
+      custom_project_description: isCust ? document.getElementById('prCustomDesc').value.trim() : null,
+      platform_type: platform,
+      extra_features: document.getElementById('prExtra').value.trim() || null,
+      status: 'Created',
+      amount: 'Will get shortly after accepting project',
+      amount_paid: 0,
+      balance: 0
+    };
+    try {
+      const { data: inserted, error } = await sb.from('projects').insert([payload]).select('id').single();
+      if (error) throw error;
+      const pid = inserted?.id || '';
+      document.getElementById('prForm').style.display = 'none';
+      document.getElementById('prSuccessBox').style.display = 'block';
+      document.getElementById('prSuccessBox').innerHTML = `
+        <div class="alert alert-ok">
+          <strong>Project Request Submitted!</strong><br>
+          Your Project Tracking ID is <strong>#${esc(pid)}</strong>.<br>
+          Kindly check your email (including Spam/Promotions folder) for updates.
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="../tracking.html?type=project&id=${encodeURIComponent(pid)}" class="btn btn-primary">Track Status</a>
+          <a href="../project_portal.html?id=${encodeURIComponent(pid)}" class="btn btn-outline">Open Project &amp; Payment Portal</a>
+        </div>`;
+    } catch (err) {
+      al.innerHTML = `<div class="alert alert-err">Failed to submit project request: ${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Project Request';
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account &amp; Order Tracking | Elegets Store</title>
+  <link rel="icon" href="https://elegets.in/elegets-logo-cut.png" type="image/png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0D253F;
+      --cyan: #01B4E4;
+      --bg: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --green: #059669;
+      --red: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--navy);
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .brand img {
+      height: 34px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: #FEF2F2;
+      color: var(--red);
+      border-color: #FECACA;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .b-blue {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    .b-green {
+      background: #ECFDF5;
+      color: #047857;
+    }
+
+    .b-amber {
+      background: #FFFBEB;
+      color: #B45309;
+    }
+
+    .b-red {
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 18px 0 12px;
+    }
+
+    .stepper::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 6%;
+      right: 6%;
+      height: 3px;
+      background: #E2E8F0;
+      z-index: 0;
+    }
+
+    .step {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      flex: 1;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: #64748B;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step.done .step-dot {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .step.curr .step-dot {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 0 0 4px #DBEAFE;
+    }
+
+    .step-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width:640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .alert-ok {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .alert-err {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav">
+      <a href="index.html" class="brand">
+        <img src="https://elegets.in/elegets-logo-cut.png" alt="Elegets">
+        <span>Elegets Store — Account</span>
+      </a>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="index.html" class="btn btn-outline"><i class="fas fa-store"></i> Back to Shop</a>
+        <button type="button" id="logoutBtn" class="btn btn-danger" style="display:none;"><i
+            class="fas fa-sign-out-alt"></i> Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="placedBanner"></div>
+
+    <!-- Sign-in Gate -->
+    <div id="loginGate" class="card" style="max-width:440px;margin:40px auto;display:none;">
+      <h2 style="margin-bottom:8px;">Sign In to Your Account</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">View your orders, live shipment tracking, saved
+        addresses, and support tickets.</p>
+      <div id="gateAlert"></div>
+      <form id="gateForm">
+        <div class="field"><label>Email</label><input type="email" id="gEmail" required></div>
+        <div class="field"><label>Password</label><input type="password" id="gPwd" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+      <div style="margin-top:12px;font-size:13px;text-align:center;">
+        New customer? <a href="index.html" style="color:var(--cyan);font-weight:600;">Create an account in the Store</a>
+      </div>
+    </div>
+
+    <!-- Authenticated Account Shell -->
+    <div id="accountApp" style="display:none;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 id="accWelcome" style="margin-bottom:2px;">Welcome</h2>
+          <div id="accEmail" style="font-size:13px;color:var(--muted);"></div>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="loadAllData()"><i class="fas fa-sync-alt"></i>
+          Refresh</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="ordersTab"><i class="fas fa-box"></i> My Orders &amp;
+          Tracking</button>
+        <button type="button" class="tab-btn" data-tab="addressesTab"><i class="fas fa-map-marker-alt"></i> Saved
+          Addresses &amp; Profile</button>
+        <button type="button" class="tab-btn" data-tab="ticketsTab"><i class="fas fa-headset"></i> Complaints &amp;
+          Support Tickets</button>
+      </div>
+
+      <div id="ordersTab" class="tab-pane">
+        <div id="ordersList">Loading your orders...</div>
+      </div>
+
+      <div id="addressesTab" class="tab-pane" style="display:none;">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Profile Details</h3>
+          <div id="profAlert"></div>
+          <form id="profileForm" class="grid-2">
+            <div class="field"><label>Full Name</label><input id="pName" required></div>
+            <div class="field"><label>Phone Number</label><input id="pPhone" required></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Save Profile</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Saved Shipping Addresses</h3>
+          <div id="savedAddrList" style="margin-bottom:18px;"></div>
+          <h4 style="font-size:14px;margin-bottom:10px;">Add New Address</h4>
+          <form id="addAddrForm">
+            <div class="grid-2">
+              <div class="field"><label>Label (e.g. Home, Lab, Office)</label><input id="aLabel" required
+                  placeholder="Home"></div>
+              <div class="field"><label>Pincode</label><input id="aPin" required pattern="\d{6}"></div>
+            </div>
+            <div class="field"><label>Address Line</label><input id="aLine1" required
+                placeholder="House/Door No, Street, Area"></div>
+            <div class="grid-2">
+              <div class="field"><label>City</label><input id="aCity" required></div>
+              <div class="field"><label>State</label><input id="aState" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Address</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="ticketsTab" class="tab-pane" style="display:none;">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Raise a Support Ticket / Complaint</h3>
+          <div id="ticketAlert"></div>
+          <form id="ticketForm">
+            <div class="grid-2">
+              <div class="field">
+                <label>Category</label>
+                <select id="tCat">
+                  <option>Order Issue</option>
+                  <option>Defective / DOA Component</option>
+                  <option>Shipping / Delay</option>
+                  <option>Payment / Refund</option>
+                  <option>General Support</option>
+                </select>
+              </div>
+              <div class="field"><label>Order Number (Optional)</label><input id="tOrderNo"
+                  placeholder="e.g. ELG-2026-123456"></div>
+            </div>
+            <div class="field"><label>Subject *</label><input id="tSubj" required
+                placeholder="Brief summary of the issue"></div>
+            <div class="field"><label>Detailed Description *</label><textarea id="tMsg" rows="3" required
+                placeholder="Describe your issue clearly..."></textarea></div>
+            <button type="submit" class="btn btn-primary">Submit Ticket</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">My Support Tickets</h3>
+          <div id="ticketsList">Loading tickets...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="shop-config.js"></script>
+  <script>
+    const { auth, esc, inr, callUserApi } = window.ElegetsShop;
+    let profileData = { full_name: '', phone: '', saved_addresses: [] };
+
+    const ORDER_STEPS = ['PLACED', 'CONFIRMED', 'PACKED', 'SHIPPED', 'DELIVERED'];
+
+    function acctBadgeClass(st) {
+      const s = String(st || '').toUpperCase();
+      if (['CANCELLED', 'FAILED', 'REJECTED', 'REFUNDED', 'CLOSED'].includes(s)) return 'b-red';
+      if (['PENDING', 'PENDING_VERIFICATION', 'PAYMENT PENDING', 'OPEN', 'IN_PROGRESS', 'PLACED'].includes(s)) return 'b-amber';
+      if (['PAID', 'DELIVERED', 'RESOLVED'].includes(s)) return 'b-green';
+      return 'b-blue';
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('.tab-pane').forEach(p => p.style.display = p.id === id ? 'block' : 'none');
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('placed')) {
+      if (params.get('pay') === 'pending') {
+        document.getElementById('placedBanner').innerHTML = `<div class="alert" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;"><i class="fas fa-clock"></i> Order <strong>${esc(params.get('placed'))}</strong> was saved with <strong>Payment Pending</strong>. Click <strong>Complete Payment</strong> below to finish paying.</div>`;
+      } else {
+        document.getElementById('placedBanner').innerHTML = `<div class="alert alert-ok"><i class="fas fa-check-circle"></i> Order <strong>${esc(params.get('placed'))}</strong> placed successfully! Track its live progress below.</div>`;
+      }
+    }
+    if (window.location.hash === '#addresses') switchTab('addressesTab');
+    if (window.location.hash === '#tickets') switchTab('ticketsTab');
+
+    function renderOrderStepper(status) {
+      if (status === 'CANCELLED') {
+        return '<div class="alert alert-err" style="margin:10px 0 0;">Order Cancelled</div>';
+      }
+      const idx = Math.max(0, ORDER_STEPS.indexOf(status));
+      return `<div class="stepper">${ORDER_STEPS.map((st, i) => {
+        const cls = i < idx ? 'done' : (i === idx ? 'curr' : '');
+        return `<div class="step ${cls}"><div class="step-dot">${i < idx ? '✓' : i + 1}</div><div class="step-lbl">${st}</div></div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderAddresses() {
+      const addrs = Array.isArray(profileData.saved_addresses) ? profileData.saved_addresses : [];
+      const el = document.getElementById('savedAddrList');
+      if (addrs.length === 0) {
+        el.innerHTML = '<p style="font-size:13px;color:var(--muted);">No saved addresses yet.</p>';
+        return;
+      }
+      el.innerHTML = addrs.map((a, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+        <div style="font-size:13px;">
+          <strong>${esc(a.label || 'Saved')}</strong> — ${esc(a.line1)}, ${esc(a.city)}, ${esc(a.state)} - ${esc(a.pincode)}
+        </div>
+        <button type="button" class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="deleteAddress(${idx})">Remove</button>
+      </div>
+    `).join('');
+    }
+
+    window.deleteAddress = async (idx) => {
+      const addrs = [...(profileData.saved_addresses || [])];
+      addrs.splice(idx, 1);
+      const res = await callUserApi({
+        action: 'upsert_profile',
+        full_name: profileData.full_name,
+        phone: profileData.phone,
+        email: auth.currentUser.email,
+        saved_addresses: addrs
+      });
+      profileData = res.profile;
+      renderAddresses();
+    };
+
+    window.loadAllData = async () => {
+      const [ordRes, profRes, tktRes] = await Promise.all([
+        callUserApi({ action: 'list_my_orders' }),
+        callUserApi({ action: 'get_profile' }),
+        callUserApi({ action: 'list_my_tickets' })
+      ]);
+
+      if (profRes.profile) {
+        profileData = profRes.profile;
+        document.getElementById('pName').value = profileData.full_name || '';
+        document.getElementById('pPhone').value = profileData.phone || '';
+      }
+      renderAddresses();
+
+      const orders = ordRes.orders || [];
+      const oWrap = document.getElementById('ordersList');
+      if (orders.length === 0) {
+        oWrap.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">You have not placed any orders yet. <a href="index.html">Browse Store</a></div>';
+      } else {
+        oWrap.innerHTML = orders.map(o => {
+          const items = Array.isArray(o.items) ? o.items : [];
+          const addr = o.shipping_address || {};
+          const isPayPending = o.order_status !== 'CANCELLED' && o.payment_method !== 'COD' && ['PENDING', 'FAILED'].includes(o.payment_status);
+          const statusLabel = isPayPending ? 'Payment Pending' : o.order_status;
+          const statusBadgeCls = isPayPending ? 'b-amber' : acctBadgeClass(o.order_status);
+          const payBadgeCls = isPayPending ? 'b-amber' : acctBadgeClass(o.payment_status);
+          return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+              <div>
+                <h3 style="font-size:16px;">Order #${esc(o.order_number)}</h3>
+                <div style="font-size:12.5px;color:var(--muted);">Placed on ${esc(new Date(o.created_at).toLocaleString('en-IN'))} • ${esc(o.payment_method)} <span class="badge ${payBadgeCls}">${isPayPending ? 'Payment Pending' : esc(o.payment_status)}</span></div>
+              </div>
+              <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div style="font-size:17px;font-weight:700;color:var(--navy);">${inr(o.total_amount)}</div>
+                <span class="badge ${statusBadgeCls}">${esc(statusLabel)}</span>
+                ${isPayPending ? `<button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12.5px;" onclick="completeOrderPayment('${esc(o.order_number)}', this)"><i class="fas fa-credit-card"></i> Complete Payment</button>` : ''}
+              </div>
+            </div>
+            ${isPayPending ? '<div class="alert" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;margin:12px 0 0;">Payment is pending for this order. Complete your payment to confirm and start dispatch.</div>' : renderOrderStepper(o.order_status)}
+            <div style="font-size:13px;margin-top:10px;background:#F8FAFC;padding:10px 12px;border-radius:8px;">
+              ${items.map(it => `<div style="display:flex;justify-content:space-between;"><span>${esc(it.name)} × ${it.qty}</span><strong>${inr(it.line_total)}</strong></div>`).join('')}
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;">
+                Ship to: ${esc(addr.line1)}, ${esc(addr.city)}, ${esc(addr.state)} - ${esc(addr.pincode)}
+                ${o.tracking_number ? ` • <strong>Tracking (${esc(o.tracking_carrier || 'Courier')}):</strong> ${esc(o.tracking_number)}` : ''}
+                ${o.admin_notes ? `<div style="color:var(--navy);margin-top:4px;"><strong>Update Note:</strong> ${esc(o.admin_notes)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      const tickets = tktRes.tickets || [];
+      const tWrap = document.getElementById('ticketsList');
+      if (tickets.length === 0) {
+        tWrap.innerHTML = '<p style="font-size:13px;color:var(--muted);">No support tickets raised yet.</p>';
+      } else {
+        tWrap.innerHTML = tickets.map(t => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong>${esc(t.ticket_number)} — ${esc(t.subject)}</strong>
+            <span class="badge ${acctBadgeClass(t.status)}">${esc(t.status)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:4px 0;">${esc(t.category)} ${t.order_number ? '• Order ' + esc(t.order_number) : ''} • ${esc(new Date(t.created_at).toLocaleString('en-IN'))}</div>
+          <p style="font-size:13px;margin-top:6px;">${esc(t.message)}</p>
+          ${t.admin_reply ? `<div class="alert alert-ok" style="margin:10px 0 0;"><strong>Elegets Support Reply:</strong> ${esc(t.admin_reply)}</div>` : ''}
+        </div>
+      `).join('');
+      }
+    };
+
+    window.completeOrderPayment = async (orderNumber, btn) => {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening...';
+      try {
+        const res = await callUserApi({ action: 'retry_razorpay_order', order_number: orderNumber });
+        const rzp = new window.Razorpay({
+          key: res.razorpay.key_id,
+          amount: res.razorpay.amount_paise,
+          currency: 'INR',
+          order_id: res.razorpay.order_id,
+          name: 'Elegets Electronics',
+          description: `Order ${res.order.order_number}`,
+          prefill: { name: res.order.customer_name, email: res.order.customer_email, contact: res.order.customer_phone },
+          theme: { color: '#0D253F' },
+          handler: async (resp) => {
+            await callUserApi({
+              action: 'verify_razorpay_order',
+              order_number: res.order.order_number,
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature
+            });
+            document.getElementById('placedBanner').innerHTML = `<div class="alert alert-ok"><i class="fas fa-check-circle"></i> Payment completed for Order <strong>${esc(res.order.order_number)}</strong>!</div>`;
+            await loadAllData();
+          },
+          modal: {
+            ondismiss: () => {
+              btn.disabled = false;
+              btn.innerHTML = orig;
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        alert(err.message || 'Could not start payment.');
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    };
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await callUserApi({
+        action: 'upsert_profile',
+        full_name: document.getElementById('pName').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        email: auth.currentUser.email,
+        saved_addresses: profileData.saved_addresses || []
+      });
+      profileData = res.profile;
+      document.getElementById('profAlert').innerHTML = '<div class="alert alert-ok">Profile updated.</div>';
+    });
+
+    document.getElementById('addAddrForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newAddr = {
+        label: document.getElementById('aLabel').value.trim(),
+        line1: document.getElementById('aLine1').value.trim(),
+        city: document.getElementById('aCity').value.trim(),
+        state: document.getElementById('aState').value.trim(),
+        pincode: document.getElementById('aPin').value.trim()
+      };
+      const addrs = [newAddr, ...(profileData.saved_addresses || [])];
+      const res = await callUserApi({
+        action: 'upsert_profile',
+        full_name: profileData.full_name || auth.currentUser.displayName || 'Customer',
+        phone: profileData.phone || '',
+        email: auth.currentUser.email,
+        saved_addresses: addrs
+      });
+      profileData = res.profile;
+      e.target.reset();
+      renderAddresses();
+    });
+
+    document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const al = document.getElementById('ticketAlert');
+      al.innerHTML = '';
+      try {
+        await callUserApi({
+          action: 'create_ticket',
+          category: document.getElementById('tCat').value,
+          order_number: document.getElementById('tOrderNo').value.trim(),
+          subject: document.getElementById('tSubj').value.trim(),
+          message: document.getElementById('tMsg').value.trim(),
+          customer_name: profileData.full_name || auth.currentUser.displayName || 'Customer'
+        });
+        e.target.reset();
+        al.innerHTML = '<div class="alert alert-ok">Support ticket submitted! Our team will respond shortly.</div>';
+        await loadAllData();
+      } catch (err) {
+        al.innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById('gateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await auth.signInWithEmailAndPassword(document.getElementById('gEmail').value.trim(), document.getElementById('gPwd').value);
+      } catch (err) {
+        document.getElementById('gateAlert').innerHTML = `<div class="alert alert-err">${esc(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById('logoutBtn').onclick = () => auth.signOut();
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        document.getElementById('loginGate').style.display = 'none';
+        document.getElementById('accountApp').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'inline-flex';
+        document.getElementById('accWelcome').textContent = `Hello, ${user.displayName || user.email.split('@')[0]}`;
+        document.getElementById('accEmail').textContent = user.email;
+        loadAllData();
+      } else {
+        document.getElementById('loginGate').style.display = 'block';
+        document.getElementById('accountApp').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+
+</html>
