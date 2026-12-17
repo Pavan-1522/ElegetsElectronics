@@ -871,6 +871,7 @@
                 </a>
                 <ul class="nav-links" id="navLinks">
                     <li><a href="index.html">Home</a></li>
+                    <li><a href="shop/index.html">Shop</a></li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="careers.html">Careers</a></li>
                     <li><a href="intern.html">Internships</a></li>
@@ -891,6 +892,16 @@
                 <h1>Submit Your Project Request</h1>
                 <p>Tell us about your academic or custom hardware, IoT, AI, or software project. Our engineering team
                     will review and get back to you.</p>
+                <div style="margin-top:1.4rem;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                    <a href="elegets-projects-brochure.pdf" target="_blank" rel="noopener noreferrer"
+                        style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:50px;background:#01B4E4;color:#071729;font-weight:700;text-decoration:none;font-size:0.92rem;">
+                        <i class="fas fa-file-pdf"></i> View Project Brochure (40 Projects)
+                    </a>
+                    <a href="elegets-projects-brochure.pdf" download="Elegets-Engineering-Projects-Brochure.pdf"
+                        style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:50px;background:rgba(255,255,255,0.12);color:#ffffff;border:1.5px solid rgba(255,255,255,0.4);font-weight:600;text-decoration:none;font-size:0.92rem;">
+                        <i class="fas fa-download"></i> Download Brochure PDF
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -1046,30 +1057,25 @@
                             </div>
                             <div class="form-grid">
                                 <div class="form-group full-width">
+                                    <label for="projectSearchInput" class="form-label">Search Projects (40 Catalogue Projects + Custom)</label>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                                        <input type="search" id="projectSearchInput" class="form-control"
+                                            placeholder="Search by project #, name, or keyword (e.g. 05, LoRa, AI, robot, RFID)..."
+                                            style="flex:1;min-width:220px;">
+                                        <select id="projectCategoryFilter" class="form-control" style="max-width:250px;">
+                                            <option value="ALL">All Topics (40 Projects)</option>
+                                            <option value="Energy, water & weather">Energy, water &amp; weather</option>
+                                            <option value="Transport & traffic">Transport &amp; traffic</option>
+                                            <option value="Industry & robotics">Industry &amp; robotics</option>
+                                            <option value="Safety & smart homes">Safety &amp; smart homes</option>
+                                            <option value="Payments & public services">Payments &amp; public services</option>
+                                        </select>
+                                    </div>
+                                    <div id="projectMatchCount" style="font-size:0.82rem;color:#64748b;margin-bottom:8px;">Showing all 40 catalogue projects + Custom</div>
                                     <label for="selected_project" class="form-label">Select Project <span
                                             class="required-star">*</span></label>
                                     <select id="selected_project" name="selected_project" class="form-control" required>
                                         <option value="">-- Choose a Project --</option>
-                                        <option value="Smart Factory IoT Monitoring & Predictive Maintenance">Smart
-                                            Factory IoT Monitoring &amp; Predictive Maintenance</option>
-                                        <option value="Wearable Health & Vitals Monitoring System">Wearable Health &amp;
-                                            Vitals Monitoring System</option>
-                                        <option value="Autonomous Agricultural Drone / Precision Farming">Autonomous
-                                            Agricultural Drone / Precision Farming</option>
-                                        <option value="Smart Home Automation & Connected Hub">Smart Home Automation
-                                            &amp; Connected Hub (ESP32 / Zigbee)</option>
-                                        <option value="Edge AI Vision & Security Surveillance System">Edge AI Vision
-                                            &amp; Security Surveillance System</option>
-                                        <option value="Smart EV Charging & Load Management Controller">Smart EV Charging
-                                            &amp; Load Management Controller</option>
-                                        <option value="Smart Traffic & Street Light Automation System">Smart Traffic
-                                            &amp; Street Light Automation System</option>
-                                        <option value="Automotive CAN Bus Diagnostic Tool with ai analysis">Automotive
-                                            &amp; CAN Bus Diagnostic Tool with ai analysis</option>
-                                        <option value="Solar Tracking & Smart Energy Meter">Solar Tracking &amp; Smart
-                                            Energy Meter</option>
-                                        <option value="Custom">Custom (Enter Your Own Project Name &amp; Description)
-                                        </option>
                                     </select>
                                 </div>
 
@@ -1257,11 +1263,91 @@
             const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ib3JnbHZsZ2FmbmdsenFjem90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MjE2MzEsImV4cCI6MjA2ODQ5NzYzMX0.dDt-_pcuEcyuvBlNvpMCspPXW04AU-KeFjIpQcWXXXk';
             const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-            // --- Custom Project Toggle ---
+            // --- 40 Catalogue Projects + Search & Topic Filter ---
+            const CATALOGUE_PROJECTS = [
+                { num: '01', cat: 'Energy, water & weather', title: 'IoT water quality and pipeline leak detection' },
+                { num: '02', cat: 'Transport & traffic', title: 'All-weather road defect and obstacle alerts' },
+                { num: '03', cat: 'Payments & public services', title: 'Smart bus pass verification' },
+                { num: '04', cat: 'Safety & smart homes', title: 'Smart cane for people with visual impairments' },
+                { num: '05', cat: 'Energy, water & weather', title: 'Smart renewable energy system' },
+                { num: '06', cat: 'Industry & robotics', title: 'Predictive cold chain monitoring with industrial IoT' },
+                { num: '07', cat: 'Safety & smart homes', title: 'Women’s safety alerts with live GPS' },
+                { num: '08', cat: 'Industry & robotics', title: 'Capacitive sensor for edible oil testing' },
+                { num: '09', cat: 'Industry & robotics', title: 'Industrial machine health monitoring' },
+                { num: '10', cat: 'Transport & traffic', title: 'Fingerprint and licence verification for ignition' },
+                { num: '11', cat: 'Payments & public services', title: 'Automatic sanitary pad dispenser' },
+                { num: '12', cat: 'Energy, water & weather', title: 'AI slot booking for EV charging stations' },
+                { num: '13', cat: 'Energy, water & weather', title: 'AI energy monitoring and payments' },
+                { num: '14', cat: 'Transport & traffic', title: 'AI parking and space booking' },
+                { num: '15', cat: 'Transport & traffic', title: 'Automatic railway signalling' },
+                { num: '16', cat: 'Payments & public services', title: 'Contactless RFID payments' },
+                { num: '17', cat: 'Safety & smart homes', title: 'AI voice assistant' },
+                { num: '18', cat: 'Safety & smart homes', title: 'Smart home automation' },
+                { num: '19', cat: 'Safety & smart homes', title: 'Smart home automation and monitoring' },
+                { num: '20', cat: 'Safety & smart homes', title: 'AI smart dustbin' },
+                { num: '21', cat: 'Transport & traffic', title: 'AI traffic signal control (VAC)' },
+                { num: '22', cat: 'Payments & public services', title: 'AI shopping basket' },
+                { num: '23', cat: 'Payments & public services', title: 'Smart Public Distribution System (PDS)' },
+                { num: '24', cat: 'Energy, water & weather', title: 'LoRa water tank monitoring and control' },
+                { num: '25', cat: 'Safety & smart homes', title: 'AI smart helmet' },
+                { num: '26', cat: 'Transport & traffic', title: 'Vehicle tracking and monitoring' },
+                { num: '27', cat: 'Energy, water & weather', title: 'AI weather monitoring and forecasting' },
+                { num: '28', cat: 'Transport & traffic', title: 'Raspberry Pi vehicle-to-vehicle (V2V) communication' },
+                { num: '29', cat: 'Safety & smart homes', title: 'Real-time safety supervisor on Raspberry Pi' },
+                { num: '30', cat: 'Energy, water & weather', title: 'Predictive battery management' },
+                { num: '31', cat: 'Industry & robotics', title: 'Firefighting robot' },
+                { num: '32', cat: 'Industry & robotics', title: 'AI surveillance robot' },
+                { num: '33', cat: 'Industry & robotics', title: 'AI line-following robot' },
+                { num: '34', cat: 'Payments & public services', title: 'RFID library management' },
+                { num: '35', cat: 'Payments & public services', title: 'RFID attendance for colleges and hostels' },
+                { num: '36', cat: 'Payments & public services', title: 'Water dispenser with UPI or RFID payment' },
+                { num: '37', cat: 'Transport & traffic', title: 'Smart toll gate with AI fraud detection' },
+                { num: '38', cat: 'Industry & robotics', title: 'Automated waste segregation' },
+                { num: '39', cat: 'Industry & robotics', title: 'Colour sorting for factories and warehouses' },
+                { num: '40', cat: 'Energy, water & weather', title: 'AI fault detection for power lines' }
+            ];
+
             const selectedProjectEl = document.getElementById('selected_project');
+            const projectSearchInput = document.getElementById('projectSearchInput');
+            const projectCategoryFilter = document.getElementById('projectCategoryFilter');
+            const projectMatchCount = document.getElementById('projectMatchCount');
             const customProjectBox = document.getElementById('customProjectBox');
             const customNameEl = document.getElementById('custom_project_name');
             const customDescEl = document.getElementById('custom_project_description');
+
+            const renderProjectOptions = () => {
+                const q = (projectSearchInput.value || '').trim().toLowerCase();
+                const cat = projectCategoryFilter.value;
+                const prev = selectedProjectEl.value;
+                const filtered = CATALOGUE_PROJECTS.filter(p => {
+                    const catOk = cat === 'ALL' || p.cat === cat;
+                    const qOk = !q || `${p.num} ${p.title} ${p.cat}`.toLowerCase().includes(q);
+                    return catOk && qOk;
+                });
+
+                selectedProjectEl.innerHTML = '<option value="">-- Choose a Project --</option>';
+                filtered.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = `#${p.num} - ${p.title}`;
+                    opt.textContent = `#${p.num} — ${p.title} (${p.cat})`;
+                    selectedProjectEl.appendChild(opt);
+                });
+                const customOpt = document.createElement('option');
+                customOpt.value = 'Custom';
+                customOpt.textContent = 'Custom (Enter Your Own Project Name & Description)';
+                selectedProjectEl.appendChild(customOpt);
+
+                if (prev && Array.from(selectedProjectEl.options).some(o => o.value === prev)) {
+                    selectedProjectEl.value = prev;
+                } else if (filtered.length === 1 && q) {
+                    selectedProjectEl.value = `#${filtered[0].num} - ${filtered[0].title}`;
+                }
+                projectMatchCount.textContent = `Showing ${filtered.length} of 40 catalogue projects + Custom`;
+            };
+
+            projectSearchInput.addEventListener('input', renderProjectOptions);
+            projectCategoryFilter.addEventListener('change', renderProjectOptions);
+            renderProjectOptions();
 
             const syncCustomFields = () => {
                 const isCustom = selectedProjectEl.value === 'Custom';

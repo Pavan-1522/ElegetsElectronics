@@ -576,18 +576,16 @@
       </div>
       <div class="grid-2">
         <div class="field"><label>Roll Number (Optional)</label><input id="prRoll"></div>
-        <div class="field"><label>Select Project *</label>
-          <select id="prSelect" required>
-            <option value="">Choose a project or Custom</option>
-            <option>Smart IoT Energy Meter &amp; Theft Detection</option>
-            <option>AI-Based Smart Agriculture &amp; Automated Irrigation</option>
-            <option>Autonomous Obstacle Avoiding &amp; Fire Fighting Robot</option>
-            <option>EV Battery Management System (BMS) with IoT</option>
-            <option>Industrial IoT Predictive Maintenance Monitor</option>
-            <option>VLSI Low-Power ALU / RISC-V Core Design</option>
-            <option value="Custom">Custom (Enter Your Own Idea)</option>
-          </select>
-        </div>
+        <div class="field"><label>Search Project (40 Projects + Custom)</label><input type="search" id="prSearch" placeholder="Type # or keyword (e.g. LoRa, AI, RFID)..."></div>
+      </div>
+      <div class="field">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Select Project *</span>
+          <a href="../elegets-projects-brochure.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);font-size:12px;text-decoration:none;"><i class="fas fa-file-pdf"></i> View Brochure PDF</a>
+        </label>
+        <select id="prSelect" required>
+          <option value="">Choose a project or Custom</option>
+        </select>
       </div>
       <div id="prCustomFields" style="display:none;background:#F0F9FF;border:1px dashed var(--cyan);border-radius:10px;padding:12px;margin-bottom:12px;">
         <div class="field"><label>Custom Project Name *</label><input id="prCustomName" placeholder="Enter your project title"></div>
@@ -1139,6 +1137,61 @@
   initStore();
 
   // Custom Project Request Modal Logic (matches projects.html)
+  const PR_CATALOG = [
+    '01 - IoT water quality and pipeline leak detection',
+    '02 - All-weather road defect and obstacle alerts',
+    '03 - Smart bus pass verification',
+    '04 - Smart cane for people with visual impairments',
+    '05 - Smart renewable energy system',
+    '06 - Predictive cold chain monitoring with industrial IoT',
+    '07 - Women’s safety alerts with live GPS',
+    '08 - Capacitive sensor for edible oil testing',
+    '09 - Industrial machine health monitoring',
+    '10 - Fingerprint and licence verification for ignition',
+    '11 - Automatic sanitary pad dispenser',
+    '12 - AI slot booking for EV charging stations',
+    '13 - AI energy monitoring and payments',
+    '14 - AI parking and space booking',
+    '15 - Automatic railway signalling',
+    '16 - Contactless RFID payments',
+    '17 - AI voice assistant',
+    '18 - Smart home automation',
+    '19 - Smart home automation and monitoring',
+    '20 - AI smart dustbin',
+    '21 - AI traffic signal control (VAC)',
+    '22 - AI shopping basket',
+    '23 - Smart Public Distribution System (PDS)',
+    '24 - LoRa water tank monitoring and control',
+    '25 - AI smart helmet',
+    '26 - Vehicle tracking and monitoring',
+    '27 - AI weather monitoring and forecasting',
+    '28 - Raspberry Pi vehicle-to-vehicle (V2V) communication',
+    '29 - Real-time safety supervisor on Raspberry Pi',
+    '30 - Predictive battery management',
+    '31 - Firefighting robot',
+    '32 - AI surveillance robot',
+    '33 - AI line-following robot',
+    '34 - RFID library management',
+    '35 - RFID attendance for colleges and hostels',
+    '36 - Water dispenser with UPI or RFID payment',
+    '37 - Smart toll gate with AI fraud detection',
+    '38 - Automated waste segregation',
+    '39 - Colour sorting for factories and warehouses',
+    '40 - AI fault detection for power lines'
+  ];
+  function renderPrOptions() {
+    const q = (document.getElementById('prSearch')?.value || '').trim().toLowerCase();
+    const sel = document.getElementById('prSelect');
+    const prev = sel.value;
+    const filtered = PR_CATALOG.filter(t => !q || t.toLowerCase().includes(q));
+    sel.innerHTML = '<option value="">Choose a project or Custom</option>' +
+      filtered.map(t => `<option value="#${esc(t)}">#${esc(t)}</option>`).join('') +
+      '<option value="Custom">Custom (Enter Your Own Idea)</option>';
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
+  document.getElementById('prSearch').addEventListener('input', renderPrOptions);
+  renderPrOptions();
+
   document.getElementById('openProjReqBtn').onclick = () => {
     document.getElementById('prAlert').innerHTML = '';
     document.getElementById('prSuccessBox').style.display = 'none';

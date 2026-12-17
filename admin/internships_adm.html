@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
     <link rel="icon" href="elegets-logo-cut.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -41,129 +44,328 @@
             color: var(--dark);
             padding-top: 82px;
         }
-        h1, h2, h3, h4, h5 { font-family: var(--font-primary); font-weight: 700; color: var(--primary); }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5 {
+            font-family: var(--font-primary);
+            font-weight: 700;
+            color: var(--primary);
+        }
 
         .admin-header {
-            position: fixed; top: 0; left: 0; width: 100%;
-            background: rgba(13, 37, 63, 0.96); backdrop-filter: blur(10px);
-            z-index: 1000; padding: 14px 0;
-            box-shadow: var(--shadow-sm); border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(13, 37, 63, 0.96);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 14px 0;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .admin-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+        .admin-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
         .brand {
-            display: flex; align-items: center; gap: 10px;
-            color: var(--white); font-weight: 700; font-size: 1.35rem; text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            font-weight: 700;
+            font-size: 1.35rem;
+            text-decoration: none;
             font-family: var(--font-primary);
         }
-        .brand img { width: 38px; height: 38px; }
-        .nav-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+        .brand img {
+            width: 38px;
+            height: 38px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
         .nav-pill {
-            color: rgba(255, 255, 255, 0.88); text-decoration: none;
-            font-size: 0.9rem; font-weight: 500; padding: 7px 14px;
-            border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
             transition: var(--transition);
         }
-        .nav-pill:hover, .nav-pill.active {
-            background: var(--secondary); color: var(--primary-dark);
-            border-color: var(--secondary); font-weight: 600;
+
+        .nav-pill:hover,
+        .nav-pill.active {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            border-color: var(--secondary);
+            font-weight: 600;
         }
 
         .page-banner {
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: var(--white); padding: 36px 0 64px;
+            color: var(--white);
+            padding: 36px 0 64px;
         }
-        .page-banner h1 { color: var(--white); font-size: 2rem; margin-bottom: 0.35rem; }
-        .page-banner p { color: rgba(255, 255, 255, 0.78); margin: 0; font-size: 0.96rem; }
 
-        .main-wrap { margin-top: -40px; padding-bottom: 60px; }
+        .page-banner h1 {
+            color: var(--white);
+            font-size: 2rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .page-banner p {
+            color: rgba(255, 255, 255, 0.78);
+            margin: 0;
+            font-size: 0.96rem;
+        }
+
+        .main-wrap {
+            margin-top: -40px;
+            padding-bottom: 60px;
+        }
 
         .panel-card {
-            background: var(--white); border-radius: var(--border-radius);
-            padding: 1.5rem; box-shadow: var(--shadow-sm);
-            border: 1px solid rgba(13, 37, 63, 0.06); margin-bottom: 1.5rem;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(13, 37, 63, 0.06);
+            margin-bottom: 1.5rem;
         }
 
         .tabs-bar {
-            display: flex; gap: 0.5rem; border-bottom: 2px solid var(--medium-gray);
-            margin-bottom: 1.5rem; flex-wrap: wrap;
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--medium-gray);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
         }
+
         .tab-btn {
-            padding: 0.7rem 1.35rem; background: none; border: none;
-            border-bottom: 3px solid transparent; margin-bottom: -2px;
-            font-weight: 600; font-family: var(--font-primary); font-size: 0.98rem;
-            color: var(--gray); cursor: pointer; transition: var(--transition);
+            padding: 0.7rem 1.35rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            font-weight: 600;
+            font-family: var(--font-primary);
+            font-size: 0.98rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
         }
-        .tab-btn.active { color: var(--primary); border-bottom-color: var(--secondary); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--secondary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
 
         .kpi-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-            gap: 1rem; margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
         }
+
         .kpi-card {
-            background: var(--light); border-radius: var(--border-radius);
-            padding: 1rem 1.15rem; border: 1px solid var(--medium-gray);
-            display: flex; align-items: center; gap: 0.9rem;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 1rem 1.15rem;
+            border: 1px solid var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
         }
+
         .kpi-icon {
-            width: 44px; height: 44px; border-radius: 10px;
-            display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
         }
-        .kpi-val { font-family: var(--font-primary); font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
-        .kpi-lbl { font-size: 0.74rem; color: var(--gray); text-transform: uppercase; font-weight: 600; }
+
+        .kpi-val {
+            font-family: var(--font-primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .kpi-lbl {
+            font-size: 0.74rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
 
         .controls-grid {
-            display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.85rem; margin-bottom: 1.25rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
         }
 
-        .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
         .data-table th {
-            background: var(--light-gray); color: var(--primary);
-            font-family: var(--font-primary); font-weight: 600; font-size: 0.78rem;
-            text-transform: uppercase; padding: 0.85rem 0.75rem;
-            border-bottom: 2px solid var(--medium-gray); white-space: nowrap;
+            background: var(--light-gray);
+            color: var(--primary);
+            font-family: var(--font-primary);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            padding: 0.85rem 0.75rem;
+            border-bottom: 2px solid var(--medium-gray);
+            white-space: nowrap;
         }
+
         .data-table td {
-            padding: 0.9rem 0.75rem; border-bottom: 1px solid var(--light-gray); vertical-align: top;
+            padding: 0.9rem 0.75rem;
+            border-bottom: 1px solid var(--light-gray);
+            vertical-align: top;
         }
-        .data-table tbody tr:hover { background-color: #f8fbff; }
+
+        .data-table tbody tr:hover {
+            background-color: #f8fbff;
+        }
 
         .status-badge {
-            display: inline-block; padding: 4px 10px; border-radius: 50px;
-            font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
         }
-        .st-Received { background: #e2e8f0; color: #334155; }
-        .st-Review { background: #dbeafe; color: #1d4ed8; }
-        .st-Shortlisted { background: #ede9fe; color: #6d28d9; }
-        .st-Interview { background: #fef3c7; color: #b45309; }
-        .st-Selected { background: #dcfce7; color: #15803d; }
-        .st-Rejected { background: #fee2e2; color: #b91c1c; }
 
-        .action-btns { display: flex; gap: 6px; }
-        .btn-icon {
-            width: 33px; height: 33px; border-radius: 8px;
-            border: 1px solid var(--medium-gray); background: var(--white);
-            display: inline-flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: var(--transition);
+        .st-Received {
+            background: #e2e8f0;
+            color: #334155;
         }
-        .btn-icon.mail { color: #0f766e; }
-        .btn-icon.mail:hover { background: #0f766e; color: #fff; border-color: #0f766e; }
-        .btn-icon.edit { color: #0d6efd; }
-        .btn-icon.edit:hover { background: #0d6efd; color: #fff; border-color: #0d6efd; }
-        .btn-icon.delete { color: #dc3545; }
-        .btn-icon.delete:hover { background: #dc3545; color: #fff; border-color: #dc3545; }
+
+        .st-Review {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .st-Shortlisted {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .st-Interview {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .st-Selected {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .st-Rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            width: 33px;
+            height: 33px;
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+            background: var(--white);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-icon.mail {
+            color: #0f766e;
+        }
+
+        .btn-icon.mail:hover {
+            background: #0f766e;
+            color: #fff;
+            border-color: #0f766e;
+        }
+
+        .btn-icon.edit {
+            color: #0d6efd;
+        }
+
+        .btn-icon.edit:hover {
+            background: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+        }
+
+        .btn-icon.delete {
+            color: #dc3545;
+        }
+
+        .btn-icon.delete:hover {
+            background: #dc3545;
+            color: #fff;
+            border-color: #dc3545;
+        }
 
         .email-preview-frame {
-            border: 1px solid var(--medium-gray); border-radius: 10px;
-            background: #f4f6f9; max-height: 400px; overflow-y: auto; padding: 14px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 10px;
+            background: #f4f6f9;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 14px;
         }
 
         @media (max-width: 768px) {
-            .controls-grid { grid-template-columns: 1fr; }
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <header class="admin-header">
@@ -176,9 +378,12 @@
                 <div class="nav-actions">
                     <a href="index.html" class="nav-pill"><i class="fas fa-home me-1"></i> Dashboard</a>
                     <a href="project_admin.html" class="nav-pill"><i class="fas fa-microchip me-1"></i> Projects</a>
-                    <a href="internships_adm.html" class="nav-pill active"><i class="fas fa-graduation-cap me-1"></i> Internships</a>
-                    <a href="../intern.html" target="_blank" class="nav-pill"><i class="fas fa-external-link-alt me-1"></i> Public Page</a>
-                    <button type="button" data-admin-logout class="nav-pill bg-transparent"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
+                    <a href="internships_adm.html" class="nav-pill active"><i class="fas fa-graduation-cap me-1"></i>
+                        Internships</a>
+                    <a href="../intern.html" target="_blank" class="nav-pill"><i
+                            class="fas fa-external-link-alt me-1"></i> Public Page</a>
+                    <button type="button" data-admin-logout class="nav-pill bg-transparent"><i
+                            class="fas fa-sign-out-alt me-1"></i> Logout</button>
                 </div>
             </nav>
         </div>
@@ -188,7 +393,8 @@
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <h1><i class="fas fa-graduation-cap me-2"></i>Internships &amp; Candidates Management</h1>
-                <p>Review applied candidates &amp; resumes, update selection status, send status emails, and manage internship postings.</p>
+                <p>Review applied candidates &amp; resumes, update selection status, send status emails, and manage
+                    internship postings.</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#sqlSetupModal">
@@ -221,29 +427,50 @@
             <div id="candidates-tab" class="tab-content active">
                 <div class="kpi-grid">
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background:#e0f2fe;color:#0369a1;"><i class="fas fa-user-graduate"></i></div>
-                        <div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Total Applied</div></div>
+                        <div class="kpi-icon" style="background:#e0f2fe;color:#0369a1;"><i
+                                class="fas fa-user-graduate"></i></div>
+                        <div>
+                            <div class="kpi-val" id="kpiTotal">0</div>
+                            <div class="kpi-lbl">Total Applied</div>
+                        </div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background:#f1f5f9;color:#475569;"><i class="fas fa-inbox"></i></div>
-                        <div><div class="kpi-val" id="kpiReceived">0</div><div class="kpi-lbl">Received</div></div>
+                        <div class="kpi-icon" style="background:#f1f5f9;color:#475569;"><i class="fas fa-inbox"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-val" id="kpiReceived">0</div>
+                            <div class="kpi-lbl">Received</div>
+                        </div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background:#fef3c7;color:#b45309;"><i class="fas fa-star"></i></div>
-                        <div><div class="kpi-val" id="kpiShortlisted">0</div><div class="kpi-lbl">Shortlisted / Int.</div></div>
+                        <div class="kpi-icon" style="background:#fef3c7;color:#b45309;"><i class="fas fa-star"></i>
+                        </div>
+                        <div>
+                            <div class="kpi-val" id="kpiShortlisted">0</div>
+                            <div class="kpi-lbl">Shortlisted / Int.</div>
+                        </div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background:#dcfce7;color:#15803d;"><i class="fas fa-check-circle"></i></div>
-                        <div><div class="kpi-val" id="kpiSelected">0</div><div class="kpi-lbl">Selected</div></div>
+                        <div class="kpi-icon" style="background:#dcfce7;color:#15803d;"><i
+                                class="fas fa-check-circle"></i></div>
+                        <div>
+                            <div class="kpi-val" id="kpiSelected">0</div>
+                            <div class="kpi-lbl">Selected</div>
+                        </div>
                     </div>
                     <div class="kpi-card">
-                        <div class="kpi-icon" style="background:#fee2e2;color:#b91c1c;"><i class="fas fa-times-circle"></i></div>
-                        <div><div class="kpi-val" id="kpiRejected">0</div><div class="kpi-lbl">Rejected</div></div>
+                        <div class="kpi-icon" style="background:#fee2e2;color:#b91c1c;"><i
+                                class="fas fa-times-circle"></i></div>
+                        <div>
+                            <div class="kpi-val" id="kpiRejected">0</div>
+                            <div class="kpi-lbl">Rejected</div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="controls-grid">
-                    <input type="text" id="candSearch" class="form-control" placeholder="Search candidate name, email, college, role, interest...">
+                    <input type="text" id="candSearch" class="form-control"
+                        placeholder="Search candidate name, email, college, role, interest...">
                     <select id="candStatusFilter" class="form-select">
                         <option value="ALL">All Statuses</option>
                         <option value="Application Received">Application Received</option>
@@ -263,7 +490,9 @@
                 </div>
 
                 <div class="table-responsive" id="candidatesTableContainer">
-                    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary"></div>
+                    </div>
                 </div>
             </div>
 
@@ -272,10 +501,14 @@
                 <h4 class="mb-3">Post a New Internship</h4>
                 <form id="internshipForm">
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input type="text" class="form-control" name="title" required></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input type="text" class="form-control" name="company" value="Elegets Electronics" required></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input type="text" class="form-control" name="location" required></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input type="text" class="form-control" name="duration" placeholder="e.g., 3 Months" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input type="text"
+                                class="form-control" name="title" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input type="text"
+                                class="form-control" name="company" value="Elegets Electronics" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input type="text"
+                                class="form-control" name="location" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input type="text"
+                                class="form-control" name="duration" placeholder="e.g., 3 Months" required></div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Type *</label>
                             <select class="form-select" name="type" required>
@@ -286,9 +519,12 @@
                                 <option value="Hybrid">Hybrid</option>
                             </select>
                         </div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input type="text" class="form-control" name="stipend" placeholder="e.g., ₹10,000/month"></div>
-                        <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea class="form-control" name="description" rows="4" required></textarea></div>
-                        <div class="col-12"><button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-1"></i> Publish Internship</button></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input type="text"
+                                class="form-control" name="stipend" placeholder="e.g., ₹10,000/month"></div>
+                        <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea
+                                class="form-control" name="description" rows="4" required></textarea></div>
+                        <div class="col-12"><button type="submit" class="btn btn-primary px-4"><i
+                                    class="fas fa-paper-plane me-1"></i> Publish Internship</button></div>
                     </div>
                 </form>
             </div>
@@ -302,10 +538,14 @@
                     <form id="editInternshipForm">
                         <input type="hidden" id="editId" name="id">
                         <div class="row g-3">
-                            <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input type="text" class="form-control" name="title" required></div>
-                            <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input type="text" class="form-control" name="company" required></div>
-                            <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input type="text" class="form-control" name="location" required></div>
-                            <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input type="text" class="form-control" name="duration" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Title *</label><input
+                                    type="text" class="form-control" name="title" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Company *</label><input
+                                    type="text" class="form-control" name="company" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Location *</label><input
+                                    type="text" class="form-control" name="location" required></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Duration *</label><input
+                                    type="text" class="form-control" name="duration" required></div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Type *</label>
                                 <select class="form-select" name="type" required>
@@ -315,10 +555,13 @@
                                     <option value="Hybrid">Hybrid</option>
                                 </select>
                             </div>
-                            <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input type="text" class="form-control" name="stipend"></div>
-                            <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea class="form-control" name="description" rows="4" required></textarea></div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Stipend</label><input
+                                    type="text" class="form-control" name="stipend"></div>
+                            <div class="col-12"><label class="form-label fw-semibold">Description *</label><textarea
+                                    class="form-control" name="description" rows="4" required></textarea></div>
                             <div class="col-12 d-flex gap-2">
-                                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save Changes</button>
+                                <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-1"></i> Save
+                                    Changes</button>
                                 <button type="button" id="cancelEdit" class="btn btn-outline-secondary">Cancel</button>
                             </div>
                         </div>
@@ -333,7 +576,8 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header" style="background: var(--primary); color: #fff;">
-                    <h5 class="modal-title text-white"><i class="fas fa-envelope-open-text me-2"></i>Send Internship Status Email</h5>
+                    <h5 class="modal-title text-white"><i class="fas fa-envelope-open-text me-2"></i>Send Internship
+                        Status Email</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -358,8 +602,10 @@
                             <input type="text" id="mailSubject" class="form-control">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Additional Message / Interview Link / Joining Date (Optional)</label>
-                            <input type="text" id="mailCustomNote" class="form-control" placeholder="e.g., Interview on 12 Dec at 11:00 AM via Google Meet: https://...">
+                            <label class="form-label fw-semibold small">Additional Message / Interview Link / Joining
+                                Date (Optional)</label>
+                            <input type="text" id="mailCustomNote" class="form-control"
+                                placeholder="e.g., Interview on 12 Dec at 11:00 AM via Google Meet: https://...">
                         </div>
                         <div class="col-12">
                             <div class="form-check">
@@ -383,7 +629,8 @@
                         <a id="mailtoFallbackBtn" href="#" class="btn btn-outline-primary btn-sm">
                             <i class="fas fa-external-link-alt me-1"></i> Open Mail App
                         </a>
-                        <a id="whatsappCandBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm text-white" style="background:#16a34a;">
+                        <a id="whatsappCandBtn" href="#" target="_blank" rel="noopener noreferrer"
+                            class="btn btn-sm text-white" style="background:#16a34a;">
                             <i class="fab fa-whatsapp me-1"></i> Send WhatsApp
                         </a>
                     </div>
@@ -403,11 +650,13 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-database me-2"></i>Supabase <code>internship_applications</code> Table SQL</h5>
+                    <h5 class="modal-title"><i class="fas fa-database me-2"></i>Supabase
+                        <code>internship_applications</code> Table SQL</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="small text-muted">Run this SQL once in your Supabase SQL Editor if <code>internship_applications</code> does not exist yet:</p>
+                    <p class="small text-muted">Run this SQL once in your Supabase SQL Editor if
+                        <code>internship_applications</code> does not exist yet:</p>
                     <pre class="bg-dark text-light p-3 rounded small" style="white-space: pre-wrap;">CREATE TABLE IF NOT EXISTS public.internship_applications (
   id BIGSERIAL PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -934,4 +1183,5 @@ CREATE POLICY "Allow public delete" ON public.internship_applications FOR DELETE
         });
     </script>
 </body>
+
 </html>
