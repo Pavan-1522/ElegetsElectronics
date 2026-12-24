@@ -322,7 +322,7 @@
                 </div>
                 <div class="terms-scroll mb-3">
                     <ol class="mb-0 ps-3">
-                        <li><strong>30% Non-Refundable Advance:</strong> A minimum <strong>30% advance</strong> of the
+                        <li><strong id="termsAdvTitle">30% Non-Refundable Advance:</strong> An advance of <strong id="termsAdvPctText">30%</strong> of the
                             total project amount is required to confirm your order and start engineering/procurement.
                             This advance is <strong>strictly non-refundable</strong> once paid.</li>
                         <li><strong>No Modifications After Output Acceptance:</strong> Once you review and accept the
@@ -336,7 +336,7 @@
                             securely packed prior to dispatch. Elegets Electronics is <strong>not responsible for
                                 physical damage, transit mishandling, improper power connections, or component damage
                                 after delivery</strong>.</li>
-                        <li><strong>Balance Payment Before Dispatch:</strong> The remaining <strong>70% balance</strong>
+                        <li><strong>Balance Payment Before Dispatch:</strong> The remaining <strong id="termsRemPctText">70% balance</strong>
                             must be cleared in full before final shipment, source code, or documentation handover.</li>
                         <li><strong>Component Availability &amp; Timeline:</strong> Minor equivalent component
                             substitutions may be used if a specific sensor/module is out of stock, without affecting
@@ -348,7 +348,7 @@
                         <input class="form-check-input" type="checkbox" id="acceptTermsChk">
                         <label class="form-check-label fw-semibold small" for="acceptTermsChk">
                             I have read, understood, and agree to all Terms &amp; Conditions above (including the
-                            non-refundable 30% advance, no post-acceptance modifications, working video confirmation,
+                            non-refundable <span id="termsChkPctText">30%</span> advance, no post-acceptance modifications, working video confirmation,
                             and post-delivery damage policy).
                         </label>
                     </div>
@@ -364,7 +364,7 @@
                 </h5>
                 <div class="billing-grid">
                     <div class="bill-tile"><small>Total Project Amount</small><strong id="billTotal">-</strong></div>
-                    <div class="bill-tile"><small>30% Min. Advance</small><strong id="billAdvance">-</strong></div>
+                    <div class="bill-tile"><small id="billAdvanceLabel">30% Min. Advance</small><strong id="billAdvance">-</strong></div>
                     <div class="bill-tile"><small>Verified Paid</small><strong class="text-success"
                             id="billPaid">₹0</strong></div>
                     <div class="bill-tile"><small>Remaining Balance</small><strong class="text-danger"
@@ -512,7 +512,15 @@
                 const totalNum = numericAmount(p.amount);
                 const paidNum = parseFloat(p.amount_paid) || 0;
                 const balNum = totalNum !== null ? Math.max(0, totalNum - paidNum) : (parseFloat(p.balance) || 0);
-                const minAdvance = totalNum !== null ? Math.ceil(totalNum * 0.30) : 0;
+                const advPct = Math.min(100, Math.max(1, parseFloat(p.advance_percentage) || 30));
+                const remPct = Math.max(0, 100 - advPct);
+                const minAdvance = totalNum !== null ? Math.ceil(totalNum * (advPct / 100)) : 0;
+
+                if (document.getElementById('termsAdvTitle')) document.getElementById('termsAdvTitle').textContent = `${advPct}% Non-Refundable Advance:`;
+                if (document.getElementById('termsAdvPctText')) document.getElementById('termsAdvPctText').textContent = `${advPct}%`;
+                if (document.getElementById('termsRemPctText')) document.getElementById('termsRemPctText').textContent = `${remPct}% balance`;
+                if (document.getElementById('termsChkPctText')) document.getElementById('termsChkPctText').textContent = `${advPct}%`;
+                if (document.getElementById('billAdvanceLabel')) document.getElementById('billAdvanceLabel').textContent = `${advPct}% Required Advance`;
 
                 document.getElementById('billTotal').textContent = totalNum !== null ? `₹${totalNum.toLocaleString('en-IN')}` : esc(p.amount || 'Pending Quote');
                 document.getElementById('billAdvance').textContent = totalNum !== null ? `₹${minAdvance.toLocaleString('en-IN')}` : 'Pending';
@@ -544,8 +552,9 @@
                     payArea.innerHTML = `<div class="alert alert-warning mb-0 small"><i class="fas fa-pause-circle me-1"></i> ${esc(payCfg.pause_message || 'Payments are temporarily paused by Elegets Electronics. Please check back shortly or contact us.')}</div>`;
                 } else {
                     const needAdvance = paidNum < minAdvance;
-                    const minAllowed = needAdvance ? Math.max(1, minAdvance - paidNum) : 1;
-                    const defaultAmt = needAdvance ? minAllowed : balNum;
+                    const advanceDue = Math.min(balNum, Math.max(1, minAdvance - paidNum));
+                    const minAllowed = needAdvance ? advanceDue : 1;
+                    const defaultAmt = needAdvance ? advanceDue : balNum;
 
                     const razorpayBlock = payCfg.razorpay_enabled
                         ? `<div class="p-3 rounded-3 bg-white border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -574,8 +583,8 @@
                                 <div>
                                     <form id="upiProofForm">
                                         <div class="mb-2">
-                                            <label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label>
-                                            <input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required>
+                                            <label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">${needAdvance ? `(Fixed ${advPct}% Advance: ₹${advanceDue.toLocaleString('en-IN')})` : `(Min ₹${minAllowed})`}</span></label>
+                                            <input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" ${needAdvance ? 'readonly' : ''} required>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label small fw-semibold mb-1">UPI Transaction / UTR Reference ID <span class="text-danger">*</span></label>
@@ -592,25 +601,25 @@
                                     </form>
                                 </div>
                            </div>`
-                        : (payCfg.razorpay_enabled ? `<div class="mb-2"><label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">(Min ₹${minAllowed})</span></label><input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" required></div>` : `<div class="alert alert-warning mb-0 small">No payment methods are currently enabled. Please contact Elegets Electronics.</div>`);
+                        : (payCfg.razorpay_enabled ? `<div class="mb-2"><label class="form-label small fw-semibold mb-1">Amount to Pay (₹) <span class="text-muted">${needAdvance ? `(Fixed ${advPct}% Advance: ₹${advanceDue.toLocaleString('en-IN')})` : `(Min ₹${minAllowed})`}</span></label><input type="number" id="payAmountInput" class="form-control" min="${minAllowed}" max="${balNum}" step="1" value="${defaultAmt}" ${needAdvance ? 'readonly' : ''} required></div>` : `<div class="alert alert-warning mb-0 small">No payment methods are currently enabled. Please contact Elegets Electronics.</div>`);
 
                     payArea.innerHTML = `
                         <div class="p-3 rounded-3 border bg-light">
-                            <label class="form-label fw-semibold small mb-2">Step 1: Choose Payment Amount</label>
+                            <label class="form-label fw-semibold small mb-2">Step 1: ${needAdvance ? `Pay ${advPct}% Advance Amount` : 'Choose Payment Amount'}</label>
                             <div class="d-flex gap-3 flex-wrap mb-3">
                                 ${needAdvance ? `
                                     <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="payOpt" id="optAdvance" value="${minAllowed}" checked>
-                                        <label class="form-check-label small fw-semibold" for="optAdvance">30% Advance (₹${minAllowed.toLocaleString('en-IN')})</label>
-                                    </div>` : ''}
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="payOpt" id="optFull" value="${balNum}" ${!needAdvance ? 'checked' : ''}>
-                                    <label class="form-check-label small fw-semibold" for="optFull">Full Balance (₹${balNum.toLocaleString('en-IN')})</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="payOpt" id="optCustom" value="custom">
-                                    <label class="form-check-label small fw-semibold" for="optCustom">Custom Partial Amount</label>
-                                </div>
+                                        <input class="form-check-input" type="radio" name="payOpt" id="optAdvance" value="${advanceDue}" checked>
+                                        <label class="form-check-label small fw-semibold" for="optAdvance">${advPct}% Advance Only (₹${advanceDue.toLocaleString('en-IN')})</label>
+                                    </div>` : `
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payOpt" id="optFull" value="${balNum}" checked>
+                                        <label class="form-check-label small fw-semibold" for="optFull">Full Balance (₹${balNum.toLocaleString('en-IN')})</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payOpt" id="optCustom" value="custom">
+                                        <label class="form-check-label small fw-semibold" for="optCustom">Custom Partial Amount</label>
+                                    </div>`}
                             </div>
                             ${razorpayBlock}
                             ${upiBlock}
@@ -629,7 +638,12 @@
                         amtInput.addEventListener('input', updateUpiQr);
                         document.querySelectorAll('input[name="payOpt"]').forEach(r => {
                             r.addEventListener('change', () => {
-                                if (r.value !== 'custom') amtInput.value = r.value;
+                                if (r.value === 'custom') {
+                                    amtInput.readOnly = false;
+                                } else {
+                                    amtInput.value = r.value;
+                                    amtInput.readOnly = needAdvance || r.id === 'optFull';
+                                }
                                 updateUpiQr();
                             });
                         });
@@ -725,12 +739,13 @@
                 }
 
                 const p = currentProject;
+                const advPct = Math.min(100, Math.max(1, parseFloat(p.advance_percentage) || 30));
                 const oldPaid = parseFloat(p.amount_paid) || 0;
                 const totalNum = numericAmount(p.amount) || 0;
                 const newPaid = oldPaid + amt;
                 const newBal = Math.max(0, totalNum - newPaid);
                 const payType = oldPaid === 0 && newBal > 0 ? 'ADVANCE' : (newBal === 0 ? 'FULL' : 'PARTIAL');
-                const payLabel = payType === 'ADVANCE' ? 'Advance (30%+)' : (payType === 'FULL' ? 'Full / Final' : 'Partial');
+                const payLabel = payType === 'ADVANCE' ? `Advance (${advPct}%)` : (payType === 'FULL' ? 'Full / Final' : 'Partial');
                 let completedOrFailed = false;
 
                 let orderInfo = null;
@@ -852,9 +867,10 @@
                         }
                     }
 
+                    const advPct = Math.min(100, Math.max(1, parseFloat(currentProject.advance_percentage) || 30));
                     const oldPaid = parseFloat(currentProject.amount_paid) || 0;
                     const totalNum = numericAmount(currentProject.amount) || 0;
-                    const payType = oldPaid === 0 && amt < totalNum ? 'Advance (30%+)' : (oldPaid + amt >= totalNum ? 'Full / Final' : 'Partial');
+                    const payType = oldPaid === 0 && amt < totalNum ? `Advance (${advPct}%)` : (oldPaid + amt >= totalNum ? 'Full / Final' : 'Partial');
 
                     const { error } = await supabase.rpc('submit_upi_payment_proof', {
                         p_id: currentProject.id,

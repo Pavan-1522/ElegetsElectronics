@@ -450,7 +450,12 @@
                                     <input type="number" step="0.01" min="0" id="edit_balance" name="balance" class="form-control" value="0">
                                     <small class="text-muted">Auto-calculates if Amount is numeric</small>
                                 </div>
-                                <div class="col-12">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Advance % Required</label>
+                                    <input type="number" step="1" min="1" max="100" id="edit_advance_percentage" name="advance_percentage" class="form-control" value="30" required>
+                                    <small class="text-muted">e.g. 30, 40, 50 (% of total)</small>
+                                </div>
+                                <div class="col-md-9">
                                     <label class="form-label fw-semibold">Admin Notes / Remarks (Optional)</label>
                                     <input type="text" id="edit_admin_notes" name="admin_notes" class="form-control" placeholder="Internal notes or message to include in email...">
                                 </div>
@@ -623,7 +628,7 @@
                             <label class="form-label fw-semibold small">Email Type</label>
                             <select id="mailTemplateType" class="form-select">
                                 <option value="status">Project Status &amp; Summary</option>
-                                <option value="advance">Advance Payment Request (30% Advance)</option>
+                                <option value="advance">Advance Payment Request (Configured %)</option>
                                 <option value="reminder">Payment Reminder (Balance Due)</option>
                             </select>
                         </div>
@@ -684,7 +689,7 @@
                         <label class="form-label fw-semibold small">Select WhatsApp Template</label>
                         <select id="waTemplateType" class="form-select">
                             <option value="status">Project Status &amp; Summary</option>
-                            <option value="advance">Advance Payment Request (30% Advance)</option>
+                            <option value="advance">Advance Payment Request (Configured %)</option>
                             <option value="reminder">Payment Reminder (Balance Due)</option>
                         </select>
                     </div>
@@ -1137,7 +1142,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 if (!p) return;
 
                 const fields = [
-                    'id', 'status', 'amount', 'amount_paid', 'balance', 'admin_notes',
+                    'id', 'status', 'amount', 'amount_paid', 'balance', 'advance_percentage', 'admin_notes',
                     'shipping_status', 'shipping_carrier', 'shipping_tracking_id', 'working_video_url',
                     'full_name', 'email', 'phone', 'alternate_phone',
                     'college_name', 'degree', 'department', 'year_of_study', 'roll_number',
@@ -1146,7 +1151,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 ];
                 fields.forEach(f => {
                     const el = document.getElementById(`edit_${f}`);
-                    if (el) el.value = p[f] ?? '';
+                    if (el) el.value = p[f] ?? (f === 'advance_percentage' ? 30 : '');
                 });
 
                 document.getElementById('editTermsStatus').innerHTML = p.terms_accepted
@@ -1226,6 +1231,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
 
                 formData.amount_paid = parseFloat(formData.amount_paid) || 0;
                 formData.balance = parseFloat(formData.balance) || 0;
+                formData.advance_percentage = Math.min(100, Math.max(1, parseFloat(formData.advance_percentage) || 30));
                 if (formData.selected_project !== 'Custom') {
                     formData.custom_project_name = null;
                     formData.custom_project_description = null;
@@ -1257,8 +1263,9 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 const amtDisplay = isNumericAmt
                     ? `₹${totalNum.toLocaleString('en-IN')}`
                     : escapeHtml(amtRaw || 'Will get shortly after accepting project');
-                const advNum = isNumericAmt ? Math.ceil(totalNum * 0.30) : 0;
-                const advDisplay = isNumericAmt ? `₹${advNum.toLocaleString('en-IN')}` : '30% of Quoted Amount';
+                const advPct = Math.min(100, Math.max(1, parseFloat(p.advance_percentage) || 30));
+                const advNum = isNumericAmt ? Math.ceil(totalNum * (advPct / 100)) : 0;
+                const advDisplay = isNumericAmt ? `₹${advNum.toLocaleString('en-IN')}` : `${advPct}% of Quoted Amount`;
                 const paidNum = parseFloat(p.amount_paid) || 0;
                 const paidDisplay = `₹${paidNum.toLocaleString('en-IN')}`;
                 const balNum = parseFloat(p.balance) || 0;
@@ -1280,11 +1287,11 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 let headerSubtitle = `Project Status Update (Ref #${escapeHtml(p.id)})`;
                 let introHtml = `Thank you for partnering with <strong>Elegets Electronics</strong>. Here is the latest update and complete summary for your project request (<strong>Ref #${escapeHtml(p.id)}</strong>).`;
                 let paymentInstructionsHtml = '';
-                let primaryBtnText = 'Accept Terms &amp; Pay 30% Advance / Balance';
+                let primaryBtnText = `Accept Terms &amp; Pay ${advPct}% Advance / Balance`;
 
                 if (templateType === 'advance') {
-                    headerSubtitle = `Project Accepted — 30% Advance Payment Request (Ref #${escapeHtml(p.id)})`;
-                    introHtml = `Great news! Your project request <strong>"${escapeHtml(projectTitle)}" (Ref #${escapeHtml(p.id)})</strong> has been <strong>accepted</strong> by our engineering team. To confirm your slot and begin component procurement, we kindly request you to accept our Terms &amp; Conditions and complete the <strong>30% minimum advance payment (${advDisplay})</strong>.<br><br><strong>Important:</strong> Project development and hardware/software work will start immediately after your 30% advance payment is completed and verified.`;
+                    headerSubtitle = `Project Accepted — ${advPct}% Advance Payment Request (Ref #${escapeHtml(p.id)})`;
+                    introHtml = `Great news! Your project request <strong>"${escapeHtml(projectTitle)}" (Ref #${escapeHtml(p.id)})</strong> has been <strong>accepted</strong> by our engineering team. To confirm your slot and begin component procurement, we kindly request you to accept our Terms &amp; Conditions and complete the <strong>${advPct}% advance payment (${advDisplay})</strong>.<br><br><strong>Important:</strong> Project development and hardware/software work will start immediately after your ${advPct}% advance payment is completed and verified.`;
                     primaryBtnText = `Accept Terms &amp; Pay Advance (${advDisplay})`;
                     paymentInstructionsHtml = `
                       <tr>
@@ -1369,7 +1376,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
               <h3 style="margin:0 0 10px;font-size:14px;text-transform:uppercase;color:#0D253F;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Billing &amp; Payment Summary</h3>
               <table width="100%" cellpadding="10" cellspacing="0" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;font-size:13.5px;">
                 <tr><td style="color:#334155;">Total Project Amount</td><td align="right" style="font-weight:700;color:#0D253F;">${amtDisplay}</td></tr>
-                ${isNumericAmt ? `<tr><td style="color:#0369a1;">30% Minimum Advance</td><td align="right" style="font-weight:700;color:#0369a1;">${advDisplay}</td></tr>` : ''}
+                ${isNumericAmt ? `<tr><td style="color:#0369a1;">${advPct}% Required Advance</td><td align="right" style="font-weight:700;color:#0369a1;">${advDisplay}</td></tr>` : ''}
                 <tr><td style="color:#15803d;">Amount Paid</td><td align="right" style="font-weight:700;color:#15803d;">${paidDisplay}</td></tr>
                 <tr><td style="color:#b91c1c;border-top:1px solid #bae6fd;">Balance Due</td><td align="right" style="font-weight:700;color:#b91c1c;border-top:1px solid #bae6fd;">${balDisplay}</td></tr>
               </table>
@@ -1413,9 +1420,10 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 const tplType = document.getElementById('mailTemplateType').value;
                 const customNote = document.getElementById('mailCustomNote').value.trim();
 
+                const advPct = Math.min(100, Math.max(1, parseFloat(p.advance_percentage) || 30));
                 let subject = `Elegets Electronics: Project #${p.id} Update (${p.status})`;
                 if (tplType === 'advance') {
-                    subject = `Elegets Electronics: Project #${p.id} Accepted — 30% Advance Payment Request`;
+                    subject = `Elegets Electronics: Project #${p.id} Accepted — ${advPct}% Advance Payment Request`;
                 } else if (tplType === 'reminder') {
                     subject = `Elegets Electronics: Friendly Payment Reminder for Project #${p.id}`;
                 }
@@ -1429,7 +1437,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                     `Dear ${p.full_name},`,
                     ``,
                     tplType === 'advance'
-                        ? `Your project #${p.id} (${projectTitle}) is accepted. Project work will begin after 30% advance payment.`
+                        ? `Your project #${p.id} (${projectTitle}) is accepted. Project work will begin after ${advPct}% advance payment.`
                         : (tplType === 'reminder'
                             ? `Friendly reminder: Your project #${p.id} (${projectTitle}) has a pending balance of Rs. ${p.balance}.`
                             : `Here is the latest update for your project #${p.id} (${projectTitle}): Status is ${p.status}.`),
@@ -1456,15 +1464,16 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 const projectTitle = isCustom ? (p.custom_project_name || 'Custom Project') : p.selected_project;
                 const amtRaw = String(p.amount || '').trim();
                 const isNum = amtRaw !== '' && !Number.isNaN(Number(amtRaw));
-                const advAmt = isNum ? `₹${Math.ceil(Number(amtRaw) * 0.30).toLocaleString('en-IN')}` : '30% Advance';
+                const advPct = Math.min(100, Math.max(1, parseFloat(p.advance_percentage) || 30));
+                const advAmt = isNum ? `₹${Math.ceil(Number(amtRaw) * (advPct / 100)).toLocaleString('en-IN')}` : `${advPct}% Advance`;
                 const portalUrl = `https://elegets.in/project_portal.html?id=${p.id}`;
                 const trackUrl = `https://elegets.in/tracking.html?type=project&id=${p.id}`;
 
                 let header = `*Elegets Electronics — Project Update*`;
                 let bodyLine = `Your project *#${p.id} (${projectTitle})* status is now *${p.status}*.`;
                 if (tplType === 'advance') {
-                    header = `*Elegets Electronics — 30% Advance Payment Request*`;
-                    bodyLine = `Your project *#${p.id} (${projectTitle})* has been *Accepted*! Project work will begin once you complete the *30% advance (${advAmt})*.`;
+                    header = `*Elegets Electronics — ${advPct}% Advance Payment Request*`;
+                    bodyLine = `Your project *#${p.id} (${projectTitle})* has been *Accepted*! Project work will begin once you complete the *${advPct}% advance (${advAmt})*.`;
                 } else if (tplType === 'reminder') {
                     header = `*Elegets Electronics — Friendly Payment Reminder*`;
                     bodyLine = `Friendly reminder for project *#${p.id} (${projectTitle})*: Pending balance is *₹${(parseFloat(p.balance) || 0).toLocaleString('en-IN')}*.`;

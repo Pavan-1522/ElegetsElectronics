@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
 
     const { data: project, error: projErr } = await supabase
       .from('projects')
-      .select('id, email, amount, amount_paid, balance, terms_accepted')
+      .select('id, email, amount, amount_paid, balance, terms_accepted, advance_percentage')
       .eq('id', projectId)
       .single();
 
@@ -119,22 +119,19 @@ Deno.serve(async (req) => {
 
     if (action === 'create_order') {
       const paymentType = String(body.payment_type || 'ADVANCE').toUpperCase();
-      const minAdvance = Math.ceil(totalAmount * 0.30);
+      const advPct = Math.min(100, Math.max(1, Number(project.advance_percentage || 30)));
+      const minAdvance = Math.ceil(totalAmount * (advPct / 100));
+      const advanceDue = Math.min(remaining, Math.max(0, Number((minAdvance - paidSoFar).toFixed(2))));
       let payableInr = remaining;
 
       if (paymentType === 'FULL') {
         payableInr = remaining;
-      } else if (paymentType === 'ADVANCE') {
-        const reqAmt = Number(body.requested_amount || minAdvance);
-        const minAllowed = Math.min(minAdvance, remaining);
-        payableInr = Math.min(remaining, Math.max(minAllowed, Number.isFinite(reqAmt) ? reqAmt : minAllowed));
+      } else if (paymentType === 'ADVANCE' || advanceDue > 0) {
+        payableInr = advanceDue > 0 ? advanceDue : remaining;
       } else {
         const reqAmt = Number(body.requested_amount || 0);
         if (!Number.isFinite(reqAmt) || reqAmt < 1 || reqAmt > remaining) {
           return jsonResponse({ error: `Partial amount must be between 1 and ${remaining}` }, 400);
-        }
-        if (paidSoFar === 0 && reqAmt < Math.min(minAdvance, remaining)) {
-          return jsonResponse({ error: `Initial payment must be at least 30% (${minAdvance})` }, 400);
         }
         payableInr = Number(reqAmt.toFixed(2));
       }

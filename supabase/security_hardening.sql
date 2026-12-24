@@ -6,9 +6,12 @@
 -- and email-verified client project portal actions.
 -- =============================================================================
 
--- 0. Safe column additions for Payment Controls
+-- 0. Safe column additions for Payment Controls & Per-Project Advance %
 ALTER TABLE public.payment_settings
   ADD COLUMN IF NOT EXISTS razorpay_test_mode boolean NOT NULL DEFAULT false;
+
+ALTER TABLE public.projects
+  ADD COLUMN IF NOT EXISTS advance_percentage numeric(5,2) NOT NULL DEFAULT 30;
 
 -- 1. Table CHECK Constraints (prevent negative balances/amounts & invalid statuses)
 DO $$
