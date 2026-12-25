@@ -284,6 +284,21 @@
     <div class="container main-wrap">
         <div id="alertContainer"></div>
 
+        <!-- View Tabs -->
+        <ul class="nav nav-pills gap-2 mb-4" id="adminViewTabs">
+            <li class="nav-item">
+                <button type="button" class="nav-link active fw-semibold" id="tabBtnProjects">
+                    <i class="fas fa-list me-1"></i> All Project Requests
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link fw-semibold" id="tabBtnRecordPayment">
+                    <i class="fas fa-cash-register me-1"></i> Record Payment &amp; Transaction History
+                </button>
+            </li>
+        </ul>
+
+        <div id="tabProjectsView">
         <!-- KPI Summary -->
         <div class="kpi-grid">
             <div class="kpi-card">
@@ -405,6 +420,99 @@
                 <div class="text-center py-5">
                     <div class="spinner-border text-primary" role="status"></div>
                     <p class="mt-2 text-muted mb-0">Loading project requests...</p>
+                </div>
+            </div>
+        </div>
+        </div><!-- /#tabProjectsView -->
+
+        <!-- Record Payment & Transaction History Tab -->
+        <div id="tabPaymentRecordView" style="display:none;">
+            <div class="panel-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                    <div>
+                        <h5 class="mb-1"><i class="fas fa-cash-register me-2 text-success"></i>Record Project Payment &amp; Transaction History</h5>
+                        <small class="text-muted">Enter a Project ID to view billing details, full transaction history, and record Cash, UPI, Card, or Bank payments.</small>
+                    </div>
+                </div>
+                <form id="payLookupForm" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Project ID</label>
+                        <input type="number" min="1" id="payLookupProjectId" class="form-control" placeholder="e.g., 56" required>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" id="payLookupBtn" class="btn btn-primary px-4">
+                            <i class="fas fa-search me-1"></i> Load Project Details
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="payProjectEmptyMsg" class="panel-card text-center text-muted py-5">
+                <i class="fas fa-receipt fa-2x mb-2 text-secondary"></i>
+                <p class="mb-0">Enter a Project ID above (or click the <strong>₹</strong> icon on any project row) to view transaction history and record payments.</p>
+            </div>
+
+            <div id="payProjectWorkspace" style="display:none;">
+                <!-- Project & Billing Summary -->
+                <div class="panel-card" id="payProjDetailsCard"></div>
+
+                <div class="row g-4">
+                    <!-- Record Payment Form -->
+                    <div class="col-lg-5">
+                        <div class="panel-card h-100">
+                            <h5 class="mb-3"><i class="fas fa-plus-circle me-2 text-success"></i>Record New Payment</h5>
+                            <div id="manualPayAlert"></div>
+                            <form id="recordManualPaymentForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Payment Method <span class="text-danger">*</span></label>
+                                    <select id="recPayMethod" class="form-select" required>
+                                        <option value="Cash">Cash</option>
+                                        <option value="UPI">UPI</option>
+                                        <option value="Card">Card (Debit / Credit)</option>
+                                        <option value="Bank Transfer">Bank Transfer (NEFT / IMPS)</option>
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Payment Type <span class="text-danger">*</span></label>
+                                        <select id="recPayType" class="form-select" required>
+                                            <option value="Advance">Advance</option>
+                                            <option value="Partial">Partial</option>
+                                            <option value="Full / Final">Full / Final</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold">Amount (₹) <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" min="1" id="recPayAmount" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Receipt / UTR / Card Reference</label>
+                                    <input type="text" id="recPayRef" class="form-control" placeholder="Auto-generated for Cash if blank">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Remarks <span class="text-danger">*</span></label>
+                                    <input type="text" id="recPayRemarks" class="form-control" value="Admin recorded payment (Cash)" required>
+                                </div>
+                                <button type="submit" id="recPaySubmitBtn" class="btn btn-success w-100 fw-semibold">
+                                    <i class="fas fa-check-circle me-1"></i> Record Verified Payment
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="col-lg-7">
+                        <div class="panel-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0"><i class="fas fa-history me-2 text-primary"></i>Transaction History</h5>
+                                <button type="button" id="refreshPayHistBtn" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                                </button>
+                            </div>
+                            <div class="table-responsive" id="payHistoryTableWrap"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -827,6 +935,8 @@ CREATE TABLE IF NOT EXISTS public.project_payments (
   payment_status TEXT NOT NULL DEFAULT 'PENDING_VERIFICATION'
 );
 ALTER TABLE public.project_payments ADD COLUMN IF NOT EXISTS proof_url TEXT;
+ALTER TABLE public.project_payments ADD COLUMN IF NOT EXISTS payment_method TEXT;
+ALTER TABLE public.project_payments ADD COLUMN IF NOT EXISTS remarks TEXT;
 ALTER TABLE public.project_payments ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public insert payments" ON public.project_payments FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow public read payments" ON public.project_payments FOR SELECT USING (true);
@@ -1086,6 +1196,9 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                                 <div class="action-btns">
                                     <button class="btn-icon edit" data-action="edit" data-id="${p.id}" title="Edit Project">
                                         <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon" style="color:#059669;" data-action="pay" data-id="${p.id}" title="Record Cash / Payment & History">
+                                        <i class="fas fa-rupee-sign"></i>
                                     </button>
                                     <button class="btn-icon mail" data-action="mail" data-id="${p.id}" title="Send Professional Email">
                                         <i class="fas fa-envelope"></i>
@@ -1614,6 +1727,7 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 const { action, id } = btn.dataset;
 
                 if (action === 'edit') openEditModal(id);
+                else if (action === 'pay') openRecordPaymentForProject(id);
                 else if (action === 'mail') openMailModal(id);
                 else if (action === 'whatsapp') openWhatsappModal(id);
                 else if (action === 'delete') {
@@ -1640,6 +1754,261 @@ VALUES (1, true, false, true, '6302085024-6@ybl') ON CONFLICT (id) DO NOTHING;</
                 applyFiltersAndRender();
             });
             document.getElementById('refreshBtn').addEventListener('click', loadProjects);
+
+            // --- Record Payment & Transaction History Tab ---
+            const tabBtnProjects = document.getElementById('tabBtnProjects');
+            const tabBtnRecordPayment = document.getElementById('tabBtnRecordPayment');
+            const tabProjectsView = document.getElementById('tabProjectsView');
+            const tabPaymentRecordView = document.getElementById('tabPaymentRecordView');
+            let activePayProject = null;
+            let remarksManuallyEdited = false;
+
+            const switchMainTab = (tab) => {
+                const isPay = tab === 'payment';
+                tabProjectsView.style.display = isPay ? 'none' : 'block';
+                tabPaymentRecordView.style.display = isPay ? 'block' : 'none';
+                tabBtnProjects.classList.toggle('active', !isPay);
+                tabBtnRecordPayment.classList.toggle('active', isPay);
+            };
+            tabBtnProjects.addEventListener('click', () => switchMainTab('projects'));
+            tabBtnRecordPayment.addEventListener('click', () => switchMainTab('payment'));
+
+            const recPayMethod = document.getElementById('recPayMethod');
+            const recPayRemarks = document.getElementById('recPayRemarks');
+            recPayRemarks.addEventListener('input', () => { remarksManuallyEdited = true; });
+            recPayMethod.addEventListener('change', () => {
+                if (!remarksManuallyEdited || /^Admin recorded payment/i.test(recPayRemarks.value.trim())) {
+                    recPayRemarks.value = `Admin recorded payment (${recPayMethod.value})`;
+                    remarksManuallyEdited = false;
+                }
+            });
+
+            const loadProjectPaymentWorkspace = async (rawId) => {
+                const cleanId = String(rawId || '').trim().replace(/^#/, '');
+                if (!/^\d+$/.test(cleanId)) {
+                    document.getElementById('manualPayAlert').innerHTML = '<div class="alert alert-warning py-2 small">Please enter a valid numeric Project ID.</div>';
+                    return;
+                }
+
+                // Fetch fresh project row directly so it works even if not in memory
+                const { data: proj, error: projErr } = await supabase.from('projects').select('*').eq('id', Number(cleanId)).maybeSingle();
+                if (projErr || !proj) {
+                    document.getElementById('payProjectWorkspace').style.display = 'none';
+                    document.getElementById('payProjectEmptyMsg').style.display = 'block';
+                    document.getElementById('payProjectEmptyMsg').innerHTML = `<div class="alert alert-danger mb-0">No project found with ID <strong>#${escapeHtml(cleanId)}</strong>.</div>`;
+                    return;
+                }
+
+                activePayProject = proj;
+                document.getElementById('payProjectEmptyMsg').style.display = 'none';
+                document.getElementById('payProjectWorkspace').style.display = 'block';
+                document.getElementById('manualPayAlert').innerHTML = '';
+
+                const isCustom = proj.selected_project === 'Custom';
+                const projTitle = isCustom ? (proj.custom_project_name || 'Custom Project') : proj.selected_project;
+                const amtRaw = String(proj.amount || '').trim();
+                const isNumericAmt = amtRaw !== '' && !Number.isNaN(Number(amtRaw));
+                const totalNum = isNumericAmt ? Number(amtRaw) : 0;
+                const advPct = Math.min(100, Math.max(1, parseFloat(proj.advance_percentage) || 30));
+                const paidNum = parseFloat(proj.amount_paid) || 0;
+                const balNum = parseFloat(proj.balance) || 0;
+
+                document.getElementById('payProjDetailsCard').innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                        <div>
+                            <h5 class="mb-1">#${escapeHtml(proj.id)} — ${escapeHtml(projTitle)}</h5>
+                            <div class="small text-muted">
+                                <strong>${escapeHtml(proj.full_name)}</strong> &bull; ${escapeHtml(proj.email)} &bull; ${escapeHtml(proj.phone)}
+                            </div>
+                        </div>
+                        <span class="status-badge ${statusCssClass(proj.status)}">${escapeHtml(proj.status)}</span>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6 col-md-3"><div class="p-2 rounded border bg-light"><small class="text-muted d-block">Total Amount</small><strong>${isNumericAmt ? formatCurrency(totalNum) : escapeHtml(amtRaw || 'Pending')}</strong></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 rounded border bg-light"><small class="text-muted d-block">Advance Required</small><strong class="text-primary">${advPct}%${isNumericAmt ? ' (' + formatCurrency(Math.ceil(totalNum * (advPct / 100))) + ')' : ''}</strong></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 rounded border bg-light"><small class="text-muted d-block">Total Paid</small><strong class="text-success">${formatCurrency(paidNum)}</strong></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 rounded border bg-light"><small class="text-muted d-block">Balance Due</small><strong class="text-danger">${formatCurrency(balNum)}</strong></div></div>
+                    </div>`;
+
+                // Suggest smart default amount & payment type
+                const advNeeded = isNumericAmt ? Math.max(0, Math.ceil(totalNum * (advPct / 100)) - paidNum) : 0;
+                if (paidNum === 0 && advNeeded > 0) {
+                    document.getElementById('recPayType').value = 'Advance';
+                    document.getElementById('recPayAmount').value = advNeeded;
+                } else if (balNum > 0) {
+                    document.getElementById('recPayType').value = 'Full / Final';
+                    document.getElementById('recPayAmount').value = balNum;
+                } else {
+                    document.getElementById('recPayType').value = 'Partial';
+                    document.getElementById('recPayAmount').value = '';
+                }
+                recPayRemarks.value = `Admin recorded payment (${recPayMethod.value})`;
+                remarksManuallyEdited = false;
+
+                // Load Transaction History
+                const histWrap = document.getElementById('payHistoryTableWrap');
+                histWrap.innerHTML = '<div class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div> Loading history...</div>';
+                const { data: txns, error: txErr } = await supabase
+                    .from('project_payments')
+                    .select('*')
+                    .eq('project_id', proj.id)
+                    .order('created_at', { ascending: false });
+
+                if (txErr) {
+                    histWrap.innerHTML = `<div class="alert alert-danger small mb-0">${escapeHtml(txErr.message)}</div>`;
+                    return;
+                }
+                if (!txns || !txns.length) {
+                    histWrap.innerHTML = '<p class="text-muted small mb-0">No transactions recorded for this project yet.</p>';
+                    return;
+                }
+
+                histWrap.innerHTML = `
+                    <table class="table table-sm table-bordered align-middle mb-0" style="font-size:0.84rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Method &amp; Ref</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${txns.map(tx => {
+                                const isPend = tx.payment_status === 'PENDING_VERIFICATION' || tx.payment_status === 'PENDING';
+                                const badge = (tx.payment_status === 'VERIFIED' || tx.payment_status === 'SUCCESS') ? 'bg-success' : (tx.payment_status === 'REJECTED' || tx.payment_status === 'FAILED' ? 'bg-danger' : 'bg-warning text-dark');
+                                const methodLabel = tx.payment_method || (String(tx.cashfree_order_id || '').startsWith('CASH_') ? 'Cash' : (String(tx.cashfree_order_id || '').startsWith('pay_') ? 'Razorpay' : 'UPI'));
+                                return `
+                                    <tr>
+                                        <td>${escapeHtml(new Date(tx.created_at).toLocaleString('en-IN'))}</td>
+                                        <td><strong>${escapeHtml(methodLabel)}</strong><br><code>${escapeHtml(tx.cashfree_order_id || 'N/A')}</code>${tx.proof_url ? ` <a href="${escapeHtml(tx.proof_url)}" target="_blank" rel="noopener noreferrer">[Proof]</a>` : ''}</td>
+                                        <td>${escapeHtml(tx.payment_type || '-')}</td>
+                                        <td class="fw-bold">${formatCurrency(tx.amount)}</td>
+                                        <td><span class="badge ${badge}">${escapeHtml(tx.payment_status)}</span></td>
+                                        <td>${escapeHtml(tx.remarks || '-')}</td>
+                                        <td>
+                                            ${isPend ? `
+                                                <div class="d-flex gap-1">
+                                                    <button type="button" class="btn btn-xs btn-success py-0 px-2" data-hist-act="approve" data-pay-id="${tx.id}" data-pay-amt="${tx.amount}">Approve</button>
+                                                    <button type="button" class="btn btn-xs btn-danger py-0 px-2" data-hist-act="reject" data-pay-id="${tx.id}">Reject</button>
+                                                </div>` : '<span class="text-muted small">-</span>'}
+                                        </td>
+                                    </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>`;
+            };
+
+            const openRecordPaymentForProject = async (id) => {
+                switchMainTab('payment');
+                document.getElementById('payLookupProjectId').value = id;
+                await loadProjectPaymentWorkspace(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            document.getElementById('payLookupForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await loadProjectPaymentWorkspace(document.getElementById('payLookupProjectId').value);
+            });
+            document.getElementById('refreshPayHistBtn').addEventListener('click', async () => {
+                if (activePayProject) await loadProjectPaymentWorkspace(activePayProject.id);
+            });
+
+            document.getElementById('payHistoryTableWrap').addEventListener('click', async (ev) => {
+                const btn = ev.target.closest('[data-hist-act]');
+                if (!btn || !activePayProject) return;
+                const act = btn.dataset.histAct;
+                const payId = btn.dataset.payId;
+                const payAmt = parseFloat(btn.dataset.payAmt) || 0;
+                btn.disabled = true;
+
+                if (act === 'approve') {
+                    const curPaid = parseFloat(activePayProject.amount_paid) || 0;
+                    const newPaid = curPaid + payAmt;
+                    const amtRaw = String(activePayProject.amount || '').trim();
+                    const newBal = (amtRaw !== '' && !Number.isNaN(Number(amtRaw))) ? Math.max(0, Number(amtRaw) - newPaid) : Math.max(0, (parseFloat(activePayProject.balance) || 0) - payAmt);
+                    await supabase.from('project_payments').update({ payment_status: 'VERIFIED' }).eq('id', payId);
+                    await supabase.from('projects').update({ amount_paid: newPaid, balance: newBal }).eq('id', activePayProject.id);
+                } else if (act === 'reject') {
+                    await supabase.from('project_payments').update({ payment_status: 'REJECTED' }).eq('id', payId);
+                }
+                await loadProjects();
+                await loadProjectPaymentWorkspace(activePayProject.id);
+            });
+
+            document.getElementById('recordManualPaymentForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!activePayProject) return;
+                const btn = document.getElementById('recPaySubmitBtn');
+                const alertEl = document.getElementById('manualPayAlert');
+                const method = recPayMethod.value;
+                const payType = document.getElementById('recPayType').value;
+                const amt = parseFloat(document.getElementById('recPayAmount').value);
+                const rawRef = document.getElementById('recPayRef').value.trim();
+                const remarks = recPayRemarks.value.trim() || `Admin recorded payment (${method})`;
+
+                if (!Number.isFinite(amt) || amt <= 0) {
+                    alertEl.innerHTML = '<div class="alert alert-danger py-2 small">Enter a valid payment amount greater than zero.</div>';
+                    return;
+                }
+
+                const refCode = rawRef || `${method.toUpperCase().replace(/[^A-Z]/g, '')}_${Date.now()}`;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Recording...';
+                alertEl.innerHTML = '';
+
+                try {
+                    const fullRow = {
+                        project_id: activePayProject.id,
+                        amount: amt,
+                        payment_type: payType,
+                        cashfree_order_id: refCode,
+                        payment_status: 'VERIFIED',
+                        payment_method: method,
+                        remarks
+                    };
+                    let { error: insErr } = await supabase.from('project_payments').insert([fullRow]);
+                    if (insErr && /payment_method|remarks|column/i.test(insErr.message || '')) {
+                        // Fallback if optional columns have not been added via ALTER TABLE yet
+                        const fallbackRow = {
+                            project_id: activePayProject.id,
+                            amount: amt,
+                            payment_type: `${method} - ${payType} (${remarks})`,
+                            cashfree_order_id: refCode,
+                            payment_status: 'VERIFIED'
+                        };
+                        const retryRes = await supabase.from('project_payments').insert([fallbackRow]);
+                        insErr = retryRes.error;
+                    }
+                    if (insErr) throw insErr;
+
+                    const oldPaid = parseFloat(activePayProject.amount_paid) || 0;
+                    const newPaid = Number((oldPaid + amt).toFixed(2));
+                    const amtRaw = String(activePayProject.amount || '').trim();
+                    const newBal = (amtRaw !== '' && !Number.isNaN(Number(amtRaw)))
+                        ? Math.max(0, Number((Number(amtRaw) - newPaid).toFixed(2)))
+                        : Math.max(0, Number(((parseFloat(activePayProject.balance) || 0) - amt).toFixed(2)));
+
+                    const { error: updErr } = await supabase.from('projects').update({
+                        amount_paid: newPaid,
+                        balance: newBal
+                    }).eq('id', activePayProject.id);
+                    if (updErr) throw updErr;
+
+                    document.getElementById('recPayRef').value = '';
+                    alertEl.innerHTML = `<div class="alert alert-success py-2 small"><i class="fas fa-check-circle me-1"></i> Recorded <strong>${formatCurrency(amt)}</strong> via <strong>${escapeHtml(method)}</strong>! Balance updated to <strong>${formatCurrency(newBal)}</strong>.</div>`;
+                    await loadProjects();
+                    await loadProjectPaymentWorkspace(activePayProject.id);
+                } catch (err) {
+                    alertEl.innerHTML = `<div class="alert alert-danger py-2 small">Failed: ${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Record Verified Payment';
+                }
+            });
 
             // --- Payment Gateway Controls ---
             const payCtrlModal = new bootstrap.Modal(document.getElementById('paymentControlsModal'));

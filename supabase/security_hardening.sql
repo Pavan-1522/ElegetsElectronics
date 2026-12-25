@@ -13,6 +13,10 @@ ALTER TABLE public.payment_settings
 ALTER TABLE public.projects
   ADD COLUMN IF NOT EXISTS advance_percentage numeric(5,2) NOT NULL DEFAULT 30;
 
+ALTER TABLE public.project_payments
+  ADD COLUMN IF NOT EXISTS payment_method TEXT,
+  ADD COLUMN IF NOT EXISTS remarks TEXT;
+
 -- 1. Table CHECK Constraints (prevent negative balances/amounts & invalid statuses)
 DO $$
 BEGIN
